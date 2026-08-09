@@ -1118,12 +1118,12 @@ DRAT or LFSC proof. The \(n=10\), bound-11 UNSAT query timed out in the audited
 \(F(10)=13\).
 
 
-## Exact values through order 15 by lifting
+## Audited values through order 14 and the pending order-15 tower
 
-This is a second, cheaper route to orders 13 and 14, and the only route to
-order 15. It supersedes the pruned order-13 scan described above for the
-purpose of establishing the table; that scan is retained as an independent
-check, not deleted.
+This is a second, cheaper route to orders 13 and 14, and the only current route
+to the reported order-15 value. It supersedes the pruned order-13 scan
+described above for the purpose of establishing the audited table through
+order 14; that scan is retained as an independent check, not deleted.
 
 Two facts do the work. Every energy is a sum of `choose(n,2)` terms equal to
 `+1` or `-1`, so
@@ -1150,8 +1150,8 @@ expand_big.py            shared tables for the batched extension
 expand_prune.py          batched extension with the extreme-energy prune
 hashfilter.py            splits a canonical stream into disjoint passes
 sample_T.py              sharded geng pass collecting records below a threshold
-tower25.sh               the three-level tower that settles order 15
-full_final_check.py      independent recheck of the tower's last level
+tower25.sh               fail-closed three-level order-15 tower and receipt
+full_final_check.py      independent recheck and positive calibration
 class_count.py           switching classes, as opposed to rooted records
 mval.py                  recomputes M of a record, for witness checking
 minmax_search.py         exact M by full enumeration, and Paley construction
@@ -1181,21 +1181,48 @@ takes about 20 minutes. The lift returning 24 is what rules out `F(13) <= 18`,
 after which parity gives `F(13) = 20` and then `F(14) = 21` with no further
 computation.
 
-### Order 15
+### Order 15: pending fail-closed replay
+
+The earlier research run reported the counts below and an empty final level,
+but its shell did not enable `pipefail` in every child pipeline and it did not
+commit a complete execution receipt. The mathematical implication is valid;
+the execution is not promoted to the audited table until the hardened replay
+completes.
+
+Run the cheap corruption control first:
+
+```bash
+bash verification/tower25.sh --self-test
+```
+
+Expected output:
+
+```text
+corruption_control=upstream_pipeline_failure_detected
+artifact_count_control=PASSED
+sha256_control=PASSED
+tower25_self_test=PASSED
+```
+
+Then run the complete replay:
 
 ```bash
 PASSES=8 JOBS=16 bash verification/tower25.sh
 ```
 
-Needs nauty, numpy, about 15 GB of scratch and 15 to 20 hours on 16 cores.
+It needs nauty, NumPy, about 15 GB of scratch and 15 to 20 hours on 16 cores.
 `PASSES` trades disk against wall time; the default 8 keeps the sorts inside a
-15 GB budget. Level sizes, printed as it runs:
+15 GB budget. The script asserts, rather than merely prints, these reported
+level sizes:
 
 ```text
-|T12(M<=24)| = 82502142
-|T13(M<=24)| = 282202131
-|T14(M<=25)| = 1313164
-T15(M<=25) EMPTY  =>  F(15) = 27
+|T12(M<=24)|=82502142
+|T13(M<=24)|=282202131
+|T14(M<=25)|=1313164
+T15(M<=25)=EMPTY
+independent_final_check=PASSED
+receipt=tower25_receipt.txt sha256=<64 lowercase hexadecimal digits>
+TOWER25_DONE
 ```
 
 The empty final level says no order-15 signing has maximum at most 25. Parity
@@ -1203,23 +1230,32 @@ lifts that to 27, and extending the order-14 Paley matrix over all `2^14` sign
 rows attains 27 exactly, with maxima `27,29,31,33,35` occurring `28, 1820,
 4732, 1456, 156` times.
 
+The tower uses `set -Eeuo pipefail` both in the driver and in every `xargs`
+child. It requires every numbered shard, writes large stages atomically,
+checks the three expected level counts, and records per-stage and per-worker
+line counts and SHA-256 hashes. A producer failure cannot be replaced by a
+successful downstream `sort`.
+
 ### Rechecking the last level on its own
 
 ```bash
-python3 verification/full_final_check.py T14_thresh25.g6 --res 0 --mod 1
+python3 verification/full_final_check.py T14_thresh21.g6 \
+  --threshold 27 --require-hit
+python3 verification/full_final_check.py T14_thresh25.g6 \
+  --threshold 25 --res 0 --mod 1
 ```
 
-This re-lifts every order-14 record and reports any extension with `M <= 25`.
-It shares no code with the tower. Shard it with `--res`/`--mod` to run in
-parallel; twelve shards finish in a few minutes. Expected output per shard is
-`hits<=25=0`.
+This re-lifts every order-14 record and reports any extension at the requested
+threshold. It shares no lifting code with the tower. The first command must
+recover the known Paley extension at 27. Shard the second command with
+`--res`/`--mod` to run in parallel; twelve shards finish in a few minutes.
+Expected output per threshold-25 shard is `hits<=25=0`. The tower sums the
+shard `seen` counts and requires exactly 1,313,164 source records.
 
 The prune inside it is a relaxation: a sign row is rejected only when it
 already violates the threshold on one of the `K` most extreme energies, which
 is a necessary condition, so it can keep too many candidates but never discard
-a real one. Survivors are then checked over all `2^14` sign vectors. Raising
-the threshold to 27 recovers the Paley witness, which is the control that its
-null result at 25 is not vacuous.
+a real one. Survivors are then checked over all `2^14` sign vectors.
 
 ### Trust boundary
 
@@ -1227,6 +1263,8 @@ The order-12 seed trusts nauty's isomorph-free generation, as the earlier
 scans do. Everything above order 12 is arithmetic on that seed: no solver, no
 timeout inference, and no pruning filter that can discard a candidate. The
 `T14_thresh25.g6` level is 19.7 MB and is not stored in the repository; it is
-regenerated by `tower25.sh`. The small levels that are stored are
-`order12_minimisers.g6`, `T13_thresh21.g6`, `T14_thresh21.g6` and
-`T14_thresh23.g6`.
+regenerated by `tower25.sh`. The final receipt binds the committed source tree,
+Python and NumPy versions, nauty executable paths, stage counts, shard hashes,
+and independent replay logs. It does not replace the stated nauty completeness
+trust boundary. The small levels that are stored are `order12_minimisers.g6`,
+`T13_thresh21.g6`, `T14_thresh21.g6` and `T14_thresh23.g6`.

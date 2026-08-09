@@ -20,7 +20,6 @@ N = 14                      # order of the source matrices
 M_VERT = N - 1              # graphs are on 13 vertices
 NPAIRS = M_VERT * (M_VERT - 1) // 2
 NB = (NPAIRS + 5) // 6
-THRESH = 25
 K = 192
 
 
@@ -39,6 +38,10 @@ def build():
 
 
 def decode(line):
+    if len(line) != 1 + NB:
+        raise ValueError(f"invalid graph6 record length {len(line)}: {line!r}")
+    if ord(line[0]) != M_VERT + 63:
+        raise ValueError(f"unexpected graph6 order byte: {line!r}")
     b = line.encode()
     body = np.frombuffer(b[1:1 + NB], dtype=np.uint8) - 63
     bits = np.unpackbits(body.astype(np.uint8)).reshape(NB, 8)[:, 2:8]
@@ -50,7 +53,13 @@ def main():
     ap.add_argument("infile")
     ap.add_argument("--res", type=int, default=0)
     ap.add_argument("--mod", type=int, default=1)
+    ap.add_argument("--threshold", type=int, default=25)
+    ap.add_argument("--require-hit", action="store_true")
     a = ap.parse_args()
+
+    if a.mod <= 0 or not 0 <= a.res < a.mod:
+        ap.error("require 0 <= --res < --mod")
+    threshold = a.threshold
 
     X, Q, base = build()
     half = 1 << (N - 1)
@@ -72,7 +81,7 @@ def main():
             E = base - 2.0 * (Q @ decode(line))
             top = np.argpartition(-np.abs(E), K)[:K]
             Dk = np.ascontiguousarray(X[top]) @ VhT          # (K, half)
-            ok = (np.abs(E[top][:, None] + Dk) <= THRESH).all(axis=0)
+            ok = (np.abs(E[top][:, None] + Dk) <= threshold).all(axis=0)
             cand = np.flatnonzero(ok)
             if cand.size == 0:
                 continue
@@ -82,12 +91,14 @@ def main():
             mn = float(Mv.min())
             if best_overall is None or mn < best_overall:
                 best_overall = mn
-            if mn <= THRESH:
+            if mn <= threshold:
                 hits.append((line, int(mn)))
     print(f"res={a.res} seen={seen} prune_survivors={survivors} "
-          f"best_full_M={best_overall} hits<=25={len(hits)}", flush=True)
+          f"best_full_M={best_overall} hits<={threshold}={len(hits)}", flush=True)
     for h in hits[:5]:
         print(f"   HIT {h[0]} M={h[1]}", flush=True)
+    if a.require_hit and not hits:
+        raise SystemExit("required at least one threshold hit, found none")
 
 
 if __name__ == "__main__":

@@ -2,8 +2,9 @@
 
 For each n with a known/found optimum A:
   rho   = ||A||_op / sqrt(n-1)        1.0 <=> conference (flattest possible)
-  m     = M(A) / (0.5 * n * ||A||)    alignment fraction; 2/pi = 0.6366 is the
-                                      Nesterov rounding floor for ANY matrix
+  m     = M(A) / (0.5 * n * ||A||)    alignment fraction
+  floor = 2/(pi*rho)                   consequence of the universal Gaussian
+                                      lower bound; it is 2/pi only at rho=1
   ratio = M(A) / n^{3/2}
 """
 import math, numpy as np, itertools
@@ -13,9 +14,11 @@ def stats(A, label):
     n = A.shape[0]
     M = verify(A, n)
     rho = float(np.abs(np.linalg.eigvalsh(A.astype(float))).max())
+    rho_normalized = rho / math.sqrt(n - 1)
     print(f"{label:<26} n={n:3d} M={M:5d} ratio={M/n**1.5:.4f} "
-          f"||A||/sqrt(n-1)={rho/math.sqrt(n-1):.4f} "
-          f"m=M/(n||A||/2)={M/(0.5*n*rho):.4f}", flush=True)
+          f"||A||/sqrt(n-1)={rho_normalized:.4f} "
+          f"m=M/(n||A||/2)={M/(0.5*n*rho):.4f} "
+          f"gaussian_floor={2/(math.pi*rho_normalized):.4f}", flush=True)
 
 def paley_prime(q):
     res = {(k*k) % q for k in range(1, q)}

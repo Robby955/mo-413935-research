@@ -2,9 +2,13 @@
 
 Same spectral profile as a conference matrix (A^2 = n I), but no arithmetic
 structure.  Compares against:
-  2/pi   = 0.6366  Nesterov rounding floor (any such A)
+  2/pi   = 0.6366  Gaussian lower-bound floor for an exactly flat parent
   sqrt(15)/4 = 0.9682  my first-moment/annealed cap for Haar-flat A
   ~0.94-0.95         what Paley conference matrices actually achieve
+
+The balanced parent has trace zero, so deleting its diagonal leaves x^T A x
+unchanged for every sign vector.  The zeroed matrix is no longer exactly flat;
+the reported denominator n^(3/2) is the spectral ceiling of the parent model.
 """
 import math, numpy as np
 
@@ -26,7 +30,7 @@ def cube_max(A, restarts, rng, iters=600):
         best = max(best, float(v.max()))
     return best
 
-print(f"{'n':>5} {'m=max/n^1.5':>12}   (2/pi=0.6366, annealed cap=0.9682)")
+print(f"{'n':>5} {'parent-normalized':>17}   (flat floor=0.6366, Haar cap=0.9682)")
 for n in [64, 128, 256, 512, 1024]:
     rng = np.random.default_rng(413935 + n)
     vals = []

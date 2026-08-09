@@ -30,9 +30,11 @@
 For a symmetric zero-diagonal sign matrix, let $M(A)$ be the largest absolute
 value of its quadratic form on the Boolean cube, and put
 $F(n)=\min_A M(A)$.  We give an auditable account of the exact values through
-order fifteen, including explicit computational trust boundaries.  Direct
-enumeration stops at order twelve; orders thirteen through fifteen follow from
-a one-vertex lift together with a parity law, and give $F(15)=27$.  We also
+order fourteen, including explicit computational trust boundaries.  Direct
+enumeration stops at order twelve; orders thirteen and fourteen follow from
+a one-vertex lift together with a parity law.  We also record an exhaustive
+order-fifteen computation reporting $F(15)=27$, whose mathematical reduction
+is complete but whose fail-closed replay receipt is still pending.  We
 prove an exact energy-weighted covering formula for one-vertex extension,
 record finite non-heredity of optimizers, and give a sharp completion theorem
 for one fixed oriented-Hadamard frame which implies $F(16)\le30$.
@@ -43,7 +45,10 @@ The asymptotic question whether $F(n)/n^{3/2}$ converges remains open.
 \fbox{\parbox{0.91\linewidth}{\textbf{Status.}
 This is a focused manuscript draft.  Every unconditional analytic statement
 is proved below.  Claims labelled computer-assisted depend on the stated
-enumeration boundary.  No result here proves convergence or nonconvergence.}}
+enumeration boundary.  The order-fifteen lower certificate is not part of the
+audited theorem frontier until the hardened replay described in Section
+\ref{sec:prov} completes.  No result here proves convergence or
+nonconvergence.}}
 \end{center}
 
 \section{Problem and elementary structure}
@@ -117,7 +122,7 @@ predicted parities for $n=2,\dots,15$ are
  \text{odd, odd, even, even, odd, odd, even, even, odd, odd, even, even, odd,
  odd,}
 \]
-and the fourteen known values $1,3,4,4,5,9,10,12,13,17,18,20,21,27$ agree in
+and the thirteen audited values $1,3,4,4,5,9,10,12,13,17,18,20,21$ agree in
 every position.  Three of those fourteen values, at $n=13$, $n=14$ and
 $n=15$, are established below using the law rather than merely checked
 against it.
@@ -137,22 +142,20 @@ adjoining the negatives converts absolute correlation to nearest-codeword
 distance.  This identity is exact but does not by itself control the
 second-order deficit of size $n^{3/2}$.
 
-\section{Exact values through order fifteen}
+\section{Audited exact values and the reported order-fifteen tower}
 
-\begin{theorem}[Exact finite sequence]
-The exact values from order two through order fifteen are
+\begin{theorem}[Audited exact finite sequence]
+The audited exact values from order two through order fourteen are
 \[
-\begin{array}{c|rrrrrrrrrrrrrr}
-n&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\ \hline
-F(n)&1&3&4&4&5&9&10&12&13&17&18&20&21&27.
+\begin{array}{c|rrrrrrrrrrrrr}
+n&2&3&4&5&6&7&8&9&10&11&12&13&14\\ \hline
+F(n)&1&3&4&4&5&9&10&12&13&17&18&20&21.
 \end{array}
 \]
 Every lower bound through order twelve is computer-assisted, with the
 enumeration boundary recorded in Section \ref{sec:prov}.  Orders thirteen and
 fourteen use no enumeration beyond order twelve: they follow from $F(12)=18$
-by Proposition \ref{prop:1314}.  Order fifteen uses no enumeration beyond
-order twelve either, but does require the lift of Lemma \ref{lem:lift} to be
-iterated three times; this is Proposition \ref{prop:15}.
+by Proposition \ref{prop:1314}.
 \end{theorem}
 
 \begin{proof}[Certificate architecture]
@@ -321,8 +324,14 @@ Direct enumeration is unavailable at order fifteen: it would require scoring
 the $50{,}502{,}031{,}367{,}952$ graphs on thirteen vertices.  Iterating the
 lift instead keeps every level inside a complete set.
 
-\begin{proposition}[Order fifteen]\label{prop:15}
-$F(15)=27$.
+\begin{proposition}[Order fifteen: upper bound and pending lower certificate]\label{prop:15}
+Unconditionally, $F(15)\le27$.  If a complete fail-closed lift verifies
+\[
+ |\mathcal B_{12}(24)|=82{,}502{,}142,\qquad
+ |\mathcal B_{13}(24)|=282{,}202{,}131,\qquad
+ |\mathcal B_{14}(25)|=1{,}313{,}164,
+\]
+and $\mathcal B_{15}(25)=\varnothing$, then $F(15)=27$.
 \end{proposition}
 
 \begin{proof}
@@ -335,31 +344,39 @@ integer of the correct parity.  For the target $T=25$ at order fifteen this
 gives thresholds $24$ at orders twelve and thirteen and $25$ at orders
 fourteen and fifteen.
 
-Seeding with the complete order-twelve enumeration and extending three times,
-with isomorph-free reduction by \texttt{labelg} at each level, gives
+The reported run seeded with the complete order-twelve enumeration and
+extended three times, with isomorph-free reduction by \texttt{labelg} at each
+level.  It returned
 \[
  |\mathcal B_{12}(24)|=82{,}502{,}142,\quad
  |\mathcal B_{13}(24)|=282{,}202{,}131,\quad
  |\mathcal B_{14}(25)|=1{,}313{,}164,
 \]
-and then $\mathcal B_{15}(25)=\emptyset$.  By \eqref{eq:crit} no signing of
-order fifteen has $M\le25$, so $F(15)\ge26$, and Lemma \ref{lem:parity} with
+and then $\mathcal B_{15}(25)=\emptyset$.  Conditional on those exhaustive
+outputs being complete, \eqref{eq:crit} says that no signing of order fifteen
+has $M\le25$, so $F(15)\ge26$, and Lemma \ref{lem:parity} with
 $\binom{15}2=105$ odd gives $F(15)\ge27$.
 
 For the upper bound, extend the order-fourteen conference matrix $C$ by each
 of the $2^{14}$ sign rows and scan every energy exactly.  The multiset of
 maxima is $27,29,31,33,35$ with multiplicities $28,1820,4732,1456,156$, so
-$E(C)=27$ and $F(15)\le27$.  Hence $F(15)=27$.
+$E(C)=27$ and $F(15)\le27$ unconditionally.  Together with the conditional
+lower bound this gives the stated implication.
 \end{proof}
 
 \begin{corollary}[Order sixteen]\label{cor:16}
-$F(16)\in\{28,30\}$.
+Unconditionally, $F(16)\le30$.  Conditional on the order-fifteen certificate
+in Proposition \ref{prop:15},
+\[
+ F(16)\in\{28,30\}.
+\]
 \end{corollary}
 
 \begin{proof}
-Lemma \ref{lem:punct} gives $F(16)\ge F(15)=27$, and Lemma \ref{lem:parity}
-with $\binom{16}2=120$ even gives $F(16)\ge28$.  The pinned oriented-Hadamard
-completion of Section \ref{sec:hadamard} gives $F(16)\le30$.
+The pinned oriented-Hadamard completion of Section \ref{sec:hadamard} gives
+$F(16)\le30$ without using the order-fifteen computation.  Conditional on
+$F(15)=27$, Lemma \ref{lem:punct} gives $F(16)\ge27$, and Lemma
+\ref{lem:parity} with $\binom{16}2=120$ even gives $F(16)\ge28$.
 \end{proof}
 
 \begin{remark}
@@ -374,11 +391,13 @@ not a small step.
 The three extension levels are the only expensive step, and the last one is
 cheap: a sign row can be rejected as soon as it violates the threshold on any
 one energy, so screening against the most extreme energies first removes
-almost every candidate before the full scan.  The final level was recomputed
-by a separately written routine that re-lifted all $1{,}313{,}164$ records of
-$\mathcal B_{14}(25)$ and again found nothing at $M\le25$.  That routine was
-calibrated by raising the threshold to $27$, where it recovers the witness
-above, so its null result is not vacuous.
+almost every candidate before the full scan.  The reported run also used a
+separately written routine to re-lift all $1{,}313{,}164$ reported records of
+$\mathcal B_{14}(25)$ and found nothing at $M\le25$.  This is not independent
+evidence that the input catalogue was complete.  The hardened replay enables
+\texttt{pipefail} in every child pipeline, asserts every shard and level
+count, hashes all stages, and calibrates the independent final checker at
+threshold $27$ before accepting its null result at threshold $25$.
 \end{remark}
 
 \begin{remark}[Independent check of the lift]\label{rem:liftcheck}
@@ -628,15 +647,23 @@ The first command reruns the unpruned enumeration at orders ten and eleven;
 adding \texttt{12} settles $F(12)=18$ in about twenty minutes and is the only
 enumeration the table needs.  The second returns $24$, which is the content of
 Proposition \ref{prop:1314}, and the third exhibits the two order-twelve
-records as one switching class.  Order fifteen is the expensive step,
+records as one switching class.  Order fifteen is the expensive pending
+certificate.  Its cheap corruption control is
+\begin{verbatim}
+bash verification/tower25.sh --self-test
+\end{verbatim}
+and the complete replay is
 \begin{verbatim}
 PASSES=8 JOBS=16 bash verification/tower25.sh
 \end{verbatim}
 needing nauty, about fifteen gigabytes of scratch, and fifteen to twenty hours
-on sixteen cores; its final level can be rechecked alone in about twenty
-minutes with \texttt{verification/full\_final\_check.py}.  Exact commands,
-pinned counts, expected outputs, corruption controls, and the producer trust
-boundary are recorded in \texttt{verification/README.md}.
+on sixteen cores.  It writes a receipt only after checking the three complete
+level counts, shard hashes and producer exits, a positive threshold-$27$
+calibration, and an independent replay of the final lift.  Until that receipt
+is committed, the reported $F(15)=27$ and the conditional two-value bracket at
+order sixteen are not part of the audited table.  Exact commands, pinned
+counts, expected outputs, corruption controls, and the producer trust boundary
+are recorded in \texttt{verification/README.md}.
 
 These finite results identify optimizer-sensitive composition as the main
 structural difficulty.  They do not determine an asymptotic constant and do
