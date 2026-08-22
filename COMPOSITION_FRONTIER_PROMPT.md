@@ -74,8 +74,8 @@ construction proves only
 F(16) <= 30.
 ```
 
-Do not promote this to equality. Do not import unbanked claims about F(15) or
-higher orders.
+Do not promote this to equality. The banked exact table now ends at
+F(15) = 27. Do not import unbanked claims about order 16 or higher.
 
 ## The convergence criterion
 

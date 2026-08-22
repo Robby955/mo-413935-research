@@ -1058,6 +1058,89 @@ trust boundary is nauty's completeness for unlabeled graphs. The full local
 receipt is `order13_full_receipt.txt`; it is documentary only and is not read
 by the verifier.
 
+## Exact value at order 15
+
+`research_order15_certify.py` requires NumPy. The value was decided by a
+threshold tower run to completion on 2026-08-07: a complete geng pass over
+all 1,018,997,864 residual graphs on 11 vertices kept the 82,502,142
+order-12 signings with maximum at most 24, two one-vertex expansion levels
+with `labelg` canonical deduplication kept 282,202,131 order-13 signings
+with maximum at most 24 and then 1,313,164 order-14 signings with maximum
+at most 25, and the order-15 level is empty. Extending the order-14 Paley
+conference matrix by its best sign row gives a witness with maximum exactly
+27, and order-15 energies are odd, so
+
+```text
+F(15) = 27.
+```
+
+The committed catalogue `order15_level14_catalogue.g6.gz` is the complete
+final tower level, digest-pinned. The tower driver, both run logs, and the
+sizing notes are committed under `order15_tower/`; the run logs are also
+digest-pinned by the certifier. The quick pass checks the witness spin cube
+in pure integer arithmetic, the energy parity, an edge-flip corruption
+control, the four order-14 signings with maximum at most 23 together with
+their exact extension minima 27, 29, 29, 29 (which reproves that the
+threshold-23 level at order 15 is empty), the catalogue digest, record
+count, and membership, and the tower receipts:
+
+```bash
+python3 verification/research_order15_certify.py
+```
+
+Expected output:
+
+```text
+order15_witness_M=27 maximizers=66 edge_flip_control_M=29
+order15_energy_parity=odd
+order14_record=L}akqXXWomdULJ M=21 extension_minimum=27
+order14_record=L?MRL\]lBczHyK M=23 extension_minimum=29
+order14_record=LoSoCurpp]iuYj M=23 extension_minimum=29
+order14_record=LrluUGNgQcbNHn M=23 extension_minimum=29
+threshold23_extension_floor=27 => level15_threshold23_empty
+tower_receipts=pinned levels 1018997864->82502142->282202131->1313164->0
+catalogue_records=1313164 sha256=a0f0c0d2e21f382b... threshold23_records_present=4
+certified_value=F(15)<=27 and F(15) odd; run --full for the bound F(15)>=27
+certificate_boundary=tower_catalogue_completeness (geng pass + two labelg-deduplicated expansion levels, receipts pinned)
+deterministic_seed=413935
+order15_verification=PASSED
+```
+
+The full pass replays the deciding tower level exactly: it checks that
+every one of the 1,313,164 catalogue records has maximum at most 25 and
+that no one-vertex extension of any record has maximum at most 25, then
+re-verifies a deterministic subsample in pure Python integer arithmetic:
+
+```bash
+python3 verification/research_order15_certify.py --full --jobs 4
+```
+
+The additional expected output lines are:
+
+```text
+catalogue_signing_maxima=[21,25] records=1313164 extension_survivors=0
+pure_python_cross_check=21_records
+level15_threshold25=EMPTY
+certified_value=F(15)=27
+```
+
+Bulk energy evaluations use float32 matrix products as an exact container
+for small integers; every intermediate value is an integer of magnitude at
+most 196, far below the binary32 exactness threshold, and every threshold
+decision is made on exactly recovered integers. The full local receipt is
+`order15_full_receipt.txt`; it is documentary only and is not read by the
+verifier.
+
+Certificate boundary: the replayed level proves that no order-15 signing
+with maximum at most 25 extends any catalogue member. That no order-15
+signing with maximum at most 25 exists at all additionally requires
+completeness of the catalogue, which rests on the pinned tower receipts:
+nauty geng completeness at order 12, the two recorded expansion levels, and
+labelg canonical deduplication. The committed driver
+`order15_tower/tower25.sh` re-derives the full tower from scratch in about
+a day of machine time; `order15_tower/tower23.sh` re-derives the
+threshold-23 tower behind the independent lower bound `F(15) >= 25`.
+
 ## Exhaustive values through n = 10
 
 `research_exact_small_n.py` requires Brendan McKay's nauty `geng` executable.

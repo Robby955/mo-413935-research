@@ -2747,19 +2747,27 @@ nauty's eight shards cover the unlabeled residual graphs.  The proof does not
 use the scanner's above-threshold energy histogram, a seeded incumbent, or a
 solver status.
 
-A separate quarantined reconstruction also matched the complete order-14
-$M=21$ and $M=23$ layers and gives the computational bracket
-$F(15)\in\{25,27\}$.  Indeed, if an order-15 signing had maximum at most
-23, then each order-14 deletion would have odd maximum 21 or 23; the
-reconstructed extension minima 27 and 29 rule this out.  Extending $C_{14}$
-gives $F(15)\le27$, and order-15 parity leaves only 25 or 27.  That layer
-driver has not yet been integrated into the repository, so the main
-exact-value table stops at order 14.  The exact value $F(15)$ remains open;
-the unclassified branch consists of order-13 predecessors with
-$(M,\delta_{\rm w})=(24,0)$.
-An external sweep of that branch is ongoing, but its v2 artifacts are not in
-the ingested bank.  No partial count or eventual conclusion from that run is
-used here.
+The threshold-25 tower completed on 2026-08-07 and decides the next order:
+
+\[
+ \boxed{F(15)=27.}                                      \tag{25.3c}
+\]
+
+A complete geng pass over all 1,018,997,864 residual graphs gives the
+82,502,142 order-12 signings with $M\le24$; two one-vertex expansion levels
+with labelg canonical deduplication give 282,202,131 order-13 signings with
+$M\le24$ and then 1,313,164 order-14 signings with $M\le25$; and the
+order-15 level is empty.  Since every order-15 signing with $M\le25$ would
+restrict to an order-14 signing with $M\le25$, emptiness gives $F(15)\ge27$
+by parity, and extending $C_{14}$ by its best sign row gives the matching
+witness with maximum exactly 27.  The certificate
+`verification/research_order15_certify.py` replays the deciding level in
+full from the committed digest-pinned catalogue
+`verification/order15_level14_catalogue.g6.gz` and checks the witness in
+pure integer arithmetic; the tower driver and run receipts are committed
+under `verification/order15_tower/`.  Completeness of the two lower tower
+levels is the pinned trust boundary; the driver re-derives them in about a
+day of machine time.
 
 ### Theorem 25 (exact negative-replica supermultiplicativity)
 

@@ -20,7 +20,7 @@ The question is whether `F(n) / n^(3/2)` converges. The limit remains open.
 The project is now split into two narrower manuscripts:
 
 - [Finite structure in a min-max quadratic sign problem](paper/mo-413935-finite-results.pdf)
-  covers the exact values through order 14, computational certificate
+  covers the exact values through order 15, computational certificate
   boundaries, optimizer non-heredity, the weighted Bellman identity, and the
   pinned framed-Hadamard theorem proving `F(16) <= 30`.
 - [Relative-gauge composition for quadratic sign discrepancy](paper/mo-413935-composition-framework.pdf)
@@ -51,20 +51,25 @@ The audited universal bounds are
 
 The exact finite sequence is
 
-| `n` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `F(n)` | 1 | 3 | 4 | 4 | 5 | 9 | 10 | 12 | 13 | 17 | 18 | 20 | 21 |
+| `n` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `F(n)` | 1 | 3 | 4 | 4 | 5 | 9 | 10 | 12 | 13 | 17 | 18 | 20 | 21 | 27 |
 
-The lower certificates at orders 11 and 13 are computer-assisted. Their
-completeness trusts nauty's isomorph-free graph generation; all stream counts,
-digests, producer exits, surviving records, and explicit witnesses are checked
-separately. The order-16 result is only
+The lower certificates at orders 11, 13, and 15 are computer-assisted. Their
+completeness trusts nauty's isomorph-free graph generation and canonical
+deduplication; all stream counts, digests, producer exits, surviving records,
+and explicit witnesses are checked separately. The order-15 value comes from a
+threshold tower: no order-15 signing has maximum at most 25, and extending the
+order-14 Paley conference matrix by its best sign row gives 27 exactly. The
+final tower level is replayed in full from a committed, digest-pinned
+catalogue of all 1,313,164 order-14 signings with maximum at most 25. The
+order-16 result is only
 
 ```math
 F(16)\le 30.
 ```
 
-No exact value of `F(15)` or `F(16)` is claimed here.
+No exact value of `F(16)` is claimed here.
 
 Other banked results include:
 
@@ -151,6 +156,7 @@ python3 verification/verify_attempt.py
 python3 verification/research_exact_small_n.py --max-n 10
 python3 verification/research_order11_certify.py
 python3 verification/research_order13_certify.py
+python3 verification/research_order15_certify.py
 python3 verification/research_cross_block_composition.py
 python3 verification/verify_nonlinear_bellman.py
 python3 verification/verify_relative_profile_composition.py
@@ -160,9 +166,13 @@ python3 verification/verify_framed_hadamard_lift_30.py
 ```
 
 Some exhaustive checks require nauty, NetworkX, NumPy, or `z3-solver`; the
-order-13 full-stream scan is expensive. The verification guide gives exact
-dependencies, expected output, deterministic seeds, stream digests,
-corruption controls, and trust boundaries.
+order-13 full-stream scan is expensive. The order-15 certificate replays its
+deciding tower level in full with
+`python3 verification/research_order15_certify.py --full --jobs 4`; the
+lower tower levels can be re-derived from the committed driver in
+`verification/order15_tower/` in about a day of machine time. The
+verification guide gives exact dependencies, expected output, deterministic
+seeds, stream digests, corruption controls, and trust boundaries.
 
 The framed order-16 construction also has an independent strict-C verifier:
 

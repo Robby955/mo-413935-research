@@ -83,7 +83,8 @@ not an active asymptotic objective.
 The following are retained as proved results, finite models, or closed routes,
 but are not independent research programs in this phase:
 
-- exact values through order 14 and the order-16 upper bound `F(16) <= 30`;
+- exact values through order 15 (F(15) = 27 by the completed threshold-25
+  tower) and the order-16 upper bound `F(16) <= 30`;
 - the weighted Bellman identities and finite optimizer non-heredity;
 - scalar cube, elliptope, graphon, spectral, cumulant, and moment relaxations;
 - scalar negative-replica transport and graph-plus-rectangular transport;

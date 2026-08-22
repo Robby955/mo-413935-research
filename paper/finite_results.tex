@@ -29,7 +29,7 @@
 For a symmetric zero-diagonal sign matrix, let $M(A)$ be the largest absolute
 value of its quadratic form on the Boolean cube, and put
 $F(n)=\min_A M(A)$.  We give an auditable account of the exact values through
-order fourteen, including explicit computational trust boundaries.  We also
+order fifteen, including explicit computational trust boundaries.  We also
 prove an exact energy-weighted covering formula for one-vertex extension,
 record finite non-heredity of optimizers, and give a sharp completion theorem
 for one fixed oriented-Hadamard frame which implies $F(16)\le30$.
@@ -94,18 +94,18 @@ adjoining the negatives converts absolute correlation to nearest-codeword
 distance.  This identity is exact but does not by itself control the
 second-order deficit of size $n^{3/2}$.
 
-\section{Exact values through order fourteen}
+\section{Exact values through order fifteen}
 
 \begin{theorem}[Exact finite sequence]
-The exact values from order two through order fourteen are
+The exact values from order two through order fifteen are
 \[
-\begin{array}{c|rrrrrrrrrrrrr}
-n&2&3&4&5&6&7&8&9&10&11&12&13&14\\ \hline
-F(n)&1&3&4&4&5&9&10&12&13&17&18&20&21.
+\begin{array}{c|rrrrrrrrrrrrrr}
+n&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\ \hline
+F(n)&1&3&4&4&5&9&10&12&13&17&18&20&21&27.
 \end{array}
 \]
-The lower bounds at orders eleven and thirteen are computer-assisted with
-the nauty completeness boundary described below.
+The lower bounds at orders eleven, thirteen, and fifteen are
+computer-assisted with the nauty completeness boundary described below.
 \end{theorem}
 
 \begin{proof}[Certificate architecture]
@@ -137,6 +137,22 @@ thirteen-vertex principal submatrix of the order-fourteen Paley conference
 matrix has maximum twenty, so $F(13)=20$.  Monotonicity and parity give
 $F(14)\ge21$, while direct evaluation of that conference matrix gives
 maximum twenty-one.
+
+For order fifteen, a threshold tower decides the value.  A complete nauty
+pass over the same $1{,}018{,}997{,}864$ residual graphs keeps the
+$82{,}502{,}142$ order-twelve signings with maximum at most twenty-four.
+Two one-vertex expansion levels with canonical deduplication keep the
+$282{,}202{,}131$ order-thirteen signings with maximum at most twenty-four
+and then the $1{,}313{,}164$ order-fourteen signings with maximum at most
+twenty-five.  Every order-fifteen signing with maximum at most twenty-five
+restricts to a member of that final level, and a complete scan of all
+$2^{13}$ projective extensions of every member finds none with maximum at
+most twenty-five.  Parity excludes twenty-six, so $F(15)\ge27$.  Extending
+the order-fourteen conference matrix by its best sign row gives maximum
+exactly twenty-seven, hence $F(15)=27$.  The final tower level is banked as
+a digest-pinned catalogue, and its complete extension scan is replayed
+exactly by the public certificate; completeness of the two lower levels is
+the recorded tower boundary.
 
 The exhaustive lower certificates trust nauty's completeness and canonical
 isomorph-free generation.  They do not infer infeasibility from a solver
@@ -328,14 +344,18 @@ The principal commands are:
 python3 verification/research_exact_small_n.py --max-n 10
 python3 verification/research_order11_certify.py
 python3 verification/research_order13_certify.py --full-stream --jobs 8
+python3 verification/research_order15_certify.py --full --jobs 4
 python3 verification/research_cross_block_composition.py
 python3 verification/verify_nonlinear_bellman.py
 python3 verification/verify_framed_hadamard_lift_30.py
 \end{verbatim}
 The order-eleven and order-thirteen complete lower scans require nauty and
-are much more expensive than witness verification.  Exact commands, pinned
-counts, expected outputs, corruption controls, and the producer trust boundary
-are recorded in \texttt{verification/README.md}.
+are much more expensive than witness verification.  The order-fifteen
+certificate replays the deciding tower level from a committed digest-pinned
+catalogue; re-deriving the lower tower levels from the committed driver
+takes about a day of machine time.  Exact commands, pinned counts, expected
+outputs, corruption controls, and the producer trust boundary are recorded
+in \texttt{verification/README.md}.
 
 These finite results identify optimizer-sensitive composition as the main
 structural difficulty.  They do not determine an asymptotic constant and do

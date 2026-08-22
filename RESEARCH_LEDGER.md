@@ -1145,14 +1145,22 @@ The scanner source is `verification/order12_threshold_scan.c`; the verifier
 and pinned shard receipts are in
 `verification/research_order13_certify.py`.
 
-The accompanying layer bank was not accepted wholesale.  A separate fresh
-reconstruction does verify the bracket $F(15)\in\{25,27\}$, but the banked
-scripts do not reproduce that tower and the clean driver is not yet in this
-repository.  Exact $F(15)$ is still blocked on the order-13
-predecessors with $(M,\delta_{\rm w})=(24,0)$.
-An external sweep of that branch is ongoing.  Its v2 artifacts are not in the
-ingested bank, so neither a partial count nor any eventual order-15 verdict is
-promoted here.
+The order-15 branch closed on 2026-08-07 and was banked on 2026-08-22.  The
+threshold-25 tower ran to completion: the complete geng pass gives
+$|T_{12}(24)|=82{,}502{,}142$, two labelg-deduplicated expansion levels give
+$|T_{13}(24)|=282{,}202{,}131$ and $|T_{14}(25)|=1{,}313{,}164$, and
+$T_{15}(25)$ is empty.  With the Paley extension witness of maximum 27 and
+odd order-15 parity this gives
+
+\[
+ \boxed{F(15)=27.}
+\]
+
+The banked certificate is `verification/research_order15_certify.py` with
+the committed catalogue `verification/order15_level14_catalogue.g6.gz` and
+the driver plus receipts in `verification/order15_tower/`.  The deciding
+level and the witness are replayed exactly; completeness of the two lower
+levels is the pinned trust boundary.
 
 ## 19. Square-order Paley audit
 
