@@ -59,6 +59,32 @@ self-contained prompt for a public frontier model is in
 [COMPOSITION_FRONTIER_PROMPT.md](COMPOSITION_FRONTIER_PROMPT.md). The earlier
 [broad prompt](FRONTIER_MODEL_PROMPT.md) is retained for provenance.
 
+## First cases
+
+For `n = 2` there is a single edge. Whatever its label, its score is `+1`
+or `-1`, so every assignment has absolute score exactly 1 and `F(2) = 1`.
+
+For `n = 3` the player defeats the designer completely: whatever the three
+labels, the player can make all three edges score the same sign. The reason
+is the identity
+
+```math
+(x_1x_2)(x_1x_3)(x_2x_3)=1,
+```
+
+which says the three products induced by any vertex assignment always have
+product `+1`. Given labels `(a_12, a_13, a_23)`, either the labels have
+product `+1`, and the player matches all three edges for a score of `+3`,
+or their negation does, and the player anti-matches all three for `-3`.
+Either way `F(3) = 3`, the maximum possible.
+
+![The two triangle classes](figures/first_cases.svg)
+
+At `n = 4` this stops: the best design holds the worst case to `F(4) = 4`,
+below the maximum possible score of 6. The designer gains ground for the
+first time, and the rest of the table measures exactly how much ground the
+designer can keep gaining as `n` grows.
+
 ## Current rigorous frontier
 
 The audited universal bounds are
@@ -235,3 +261,6 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error \
 
 Rob Sneiderman directs and preserves the project. Proofs, computational
 certificates, nonclaims, and failed routes are retained for independent audit.
+The search programs were developed with AI assistance and independently
+verified as described above; the author is solely responsible for all results
+and claims.

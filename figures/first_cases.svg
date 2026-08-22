@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" font-family="Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="660" height="300" fill="#ffffff"/>
+  <text x="330" y="30" text-anchor="middle" font-size="15" fill="#24292f">The two triangle classes: the player always wins all three edges</text>
+
+  <!-- left triangle: all edges +1, all vertices +1, Q = 3 -->
+  <line x1="150" y1="70" x2="70" y2="210" stroke="#1a7f37" stroke-width="3"/>
+  <line x1="150" y1="70" x2="230" y2="210" stroke="#1a7f37" stroke-width="3"/>
+  <line x1="70" y1="210" x2="230" y2="210" stroke="#1a7f37" stroke-width="3"/>
+  <circle cx="150" cy="70" r="16" fill="#ffffff" stroke="#24292f" stroke-width="2"/>
+  <circle cx="70" cy="210" r="16" fill="#ffffff" stroke="#24292f" stroke-width="2"/>
+  <circle cx="230" cy="210" r="16" fill="#ffffff" stroke="#24292f" stroke-width="2"/>
+  <text x="150" y="76" text-anchor="middle" font-size="16" fill="#24292f">+</text>
+  <text x="70" y="216" text-anchor="middle" font-size="16" fill="#24292f">+</text>
+  <text x="230" y="216" text-anchor="middle" font-size="16" fill="#24292f">+</text>
+  <text x="150" y="250" text-anchor="middle" font-size="13" fill="#24292f">every edge scores +1</text>
+  <text x="150" y="270" text-anchor="middle" font-size="13" fill="#24292f">Q = 3</text>
+
+  <!-- right triangle: edges +1, +1, -1; vertices +, -, -; Q = -3 -->
+  <line x1="510" y1="70" x2="430" y2="210" stroke="#1a7f37" stroke-width="3"/>
+  <line x1="510" y1="70" x2="590" y2="210" stroke="#1a7f37" stroke-width="3"/>
+  <line x1="430" y1="210" x2="590" y2="210" stroke="#cf222e" stroke-width="3" stroke-dasharray="7 5"/>
+  <circle cx="510" cy="70" r="16" fill="#ffffff" stroke="#24292f" stroke-width="2"/>
+  <circle cx="430" cy="210" r="16" fill="#ffffff" stroke="#24292f" stroke-width="2"/>
+  <circle cx="590" cy="210" r="16" fill="#ffffff" stroke="#24292f" stroke-width="2"/>
+  <text x="510" y="76" text-anchor="middle" font-size="16" fill="#24292f">+</text>
+  <text x="430" y="216" text-anchor="middle" font-size="16" fill="#24292f">&#8722;</text>
+  <text x="590" y="216" text-anchor="middle" font-size="16" fill="#24292f">&#8722;</text>
+  <text x="510" y="250" text-anchor="middle" font-size="13" fill="#24292f">every edge scores &#8722;1</text>
+  <text x="510" y="270" text-anchor="middle" font-size="13" fill="#24292f">Q = &#8722;3</text>
+
+  <!-- legend -->
+  <line x1="255" y1="120" x2="290" y2="120" stroke="#1a7f37" stroke-width="3"/>
+  <text x="298" y="125" font-size="12" fill="#24292f">wants agreement (+1)</text>
+  <line x1="255" y1="150" x2="290" y2="150" stroke="#cf222e" stroke-width="3" stroke-dasharray="7 5"/>
+  <text x="298" y="155" font-size="12" fill="#24292f">wants disagreement (&#8722;1)</text>
+</svg>
