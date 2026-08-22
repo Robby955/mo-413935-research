@@ -78,6 +78,33 @@ Finite computation remains useful when it distinguishes candidate labeled
 states or tests a proposed theorem. Growing the exact-value table by itself is
 not an active asymptotic objective.
 
+## Order-16 program (next finite target)
+
+The banked results leave `F(16) = 28` or `F(16) = 30`. The two outcomes cost
+very differently, so the program is ordered:
+
+1. Witness hunt first. `F(16) = 28` is settled by one explicit order-16
+   signing with maximum 28. Seeds worth exhausting before any tower run:
+   the pinned framed-Hadamard family (`verification/verify_framed_hadamard_lift_30.py`),
+   two-row extensions of the order-14 Paley conference matrix, and one-row
+   extensions of order-15 signings with maximum 27. All evaluations are
+   exact integer scans of the projective spin cube.
+2. Sizing probe second. Proving `F(16) = 30` needs the threshold tower with
+   parity-forced levels 26 / 26 / 27 / 27 at orders 12 / 13 / 14 / 15: its
+   final level is exactly the set of order-15 minimizers. The unknown is
+   `|T_12(26)|` (between 82,502,142 and the 1,018,997,864 total) and the
+   level-13 blowup. Measure both the way `order15_tower/F15_chain.txt`
+   sized the threshold-25 tower: a complete geng count at threshold 26 plus
+   sampled per-source extension keep-rates. No tower run before a sizing
+   estimate exists.
+3. The tower itself only if the sizing is sane. The energy-pruning stage
+   ports to GPU batching; canonical labeling, deduplication sorts, and disk
+   are the expected bottlenecks.
+
+Order 17 is out of scope: it would need order-16 catalogues at deeper
+thresholds as an intermediate level and is strictly harder than the
+undecided order-16 computation.
+
 ## Banked, not active
 
 The following are retained as proved results, finite models, or closed routes,
