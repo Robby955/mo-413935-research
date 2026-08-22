@@ -6,7 +6,7 @@ Ivanisvili's [MathOverflow question](https://mathoverflow.net/questions/413935/m
 For a symmetric zero-diagonal sign matrix `A`, define
 
 ```math
-Q_A(x)=\sum_{1\le i<j\le n}a_{ij}x_ix_j,
+Q_A(x)=\sum_{1\le i\lt j\le n}a_{ij}x_ix_j,
 \qquad
 M(A)=\max_{x\in\{-1,1\}^n}|Q_A(x)|,
 \qquad
