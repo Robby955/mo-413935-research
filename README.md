@@ -54,8 +54,10 @@ The exact finite sequence is
 | `n` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `F(n)` | 1 | 3 | 4 | 4 | 5 | 9 | 10 | 12 | 13 | 17 | 18 | 20 | 21 | 27 |
+| `F(n)/n^1.5` | 0.354 | 0.577 | 0.500 | 0.358 | 0.340 | 0.486 | 0.442 | 0.444 | 0.411 | 0.466 | 0.433 | 0.427 | 0.401 | 0.465 |
 
-The lower certificates at orders 11, 13, and 15 are computer-assisted. Their
+The normalized row is rounded to three decimals; whether it converges
+is the open question. The lower certificates at orders 11, 13, and 15 are computer-assisted. Their
 completeness trusts nauty's isomorph-free graph generation and canonical
 deduplication; all stream counts, digests, producer exits, surviving records,
 and explicit witnesses are checked separately. The order-15 value comes from a
