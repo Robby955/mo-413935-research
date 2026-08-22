@@ -15,6 +15,27 @@ F(n)=\min_A M(A).
 
 The question is whether `F(n) / n^(3/2)` converges. The limit remains open.
 
+## The game
+
+The definition is exactly a two-move, zero-sum game, and this reading is a
+restatement, not a new formulation. A designer moves first and labels every
+edge of the complete graph on `n` vertices with `+1` (the endpoints want to
+agree) or `-1` (they want to disagree). A player moves second, sees the
+labels, and assigns `+1` or `-1` to every vertex; each edge scores the
+product of its label with its endpoints' signs. The player tries to push
+the total score as far from zero as possible, in either direction; the
+designer tries to make every assignment score near zero. `M(A)` is the
+player's best response to the wiring `A`, and `F(n)` is the value of the
+game under best play on both sides.
+
+The two universal bounds have a game meaning. The lower bound
+`F(n) >= n sqrt(n-1) / pi` is proved by an averaging argument: a player who
+commits to a randomized assignment before seeing the wiring already forces
+this much imbalance against every design. The upper bound near
+`n^(3/2) / 2` comes from explicit conference-matrix designs against a fully
+informed player. The open convergence question asks, in these terms, how
+much seeing the board is worth in the limit.
+
 ## Focused outputs
 
 The project is now split into two narrower manuscripts:
