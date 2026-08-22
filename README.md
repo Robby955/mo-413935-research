@@ -69,7 +69,8 @@ order-16 result is only
 F(16)\le 30.
 ```
 
-No exact value of `F(16)` is claimed here.
+Monotonicity from `F(15) = 27` and even order-16 parity leave only
+`F(16) = 28` or `F(16) = 30`. Neither value is claimed here.
 
 Other banked results include:
 
