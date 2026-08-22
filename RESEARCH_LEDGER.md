@@ -1162,6 +1162,19 @@ the driver plus receipts in `verification/order15_tower/`.  The deciding
 level and the witness are replayed exactly; completeness of the two lower
 levels is the pinned trust boundary.
 
+Order 16 was reduced the same day.  Parity, monotonicity, and the
+framed-Hadamard bound leave $F(16)\in\{28,30\}$.  An exhaustive completion
+search over the committed order-14 catalogue shows that exactly 163 of its
+1{,}313{,}164 signings admit extension rows of order-15 maximum 27 (316
+rows), that no pair completion reaches maximum 28 (minimum 30, attained),
+and that the Paley special case bottoms at 32.  Hence every order-16
+signing with maximum at most 28 has all 120 pair-deletions at maximum
+exactly 27, and its order-15 deletions are minimizers all of whose
+deletions have maximum 27.  The 316 extensions collapse to exactly 30
+rooted classes, the complete census of order-15 minimizers with a deletion
+of maximum at most 25 (`verification/order15_minimizers_rooted.g6`).
+Certificate: `verification/research_order16_reduction.py`.
+
 ## 19. Square-order Paley audit
 
 The reported Boolean ceiling attainment for Paley conference matrices of

@@ -32,7 +32,10 @@ $F(n)=\min_A M(A)$.  We give an auditable account of the exact values through
 order fifteen, including explicit computational trust boundaries.  We also
 prove an exact energy-weighted covering formula for one-vertex extension,
 record finite non-heredity of optimizers, and give a sharp completion theorem
-for one fixed oriented-Hadamard frame which implies $F(16)\le30$.
+for one fixed oriented-Hadamard frame which implies $F(16)\le30$.  A
+completion search over the banked order-14 catalogue then reduces the
+remaining decision $F(16)\in\{28,30\}$ to a rigidity question about
+order-15 minimizers, alongside a complete census of the non-rigid ones.
 The asymptotic question whether $F(n)/n^{3/2}$ converges remains open.
 \end{abstract}
 
@@ -336,6 +339,54 @@ closed substitution state; orientation relative to the cross frame is
 essential.  The theorem is restricted to one frame.  It neither proves
 $F(16)=30$ nor supplies an iterable amplification law.
 
+\section{A reduction at order sixteen}
+
+Monotonicity from $F(15)=27$, even order-16 parity, and the completion
+theorem of the previous section leave exactly two candidates,
+\[
+ F(16)\in\{28,30\}.
+\]
+Neither value is claimed here, but the first case is now tightly
+constrained.
+
+\begin{theorem}[Pair-deletion rigidity]
+Every order-16 signing $W$ with $M(W)\le28$ has all $\binom{16}{2}=120$
+order-14 pair-deletions at maximum exactly $27$.  Consequently every
+order-15 deletion of $W$ is a minimizer all of whose own deletions have
+maximum $27$.
+\end{theorem}
+
+\begin{proof}[Certificate architecture]
+Each order-15 deletion of $W$ has odd maximum at most $28$, hence exactly
+$27$.  Suppose some pair-deletion $B$ had maximum at most $25$.  Then $B$
+lies, up to switching and relabeling, in the complete order-14 catalogue of
+the order-15 certificate, and the two rows of $W$ incident to the deleted
+pair must each extend $B$ to order-15 maximum exactly $27$.  An exhaustive
+scan finds that exactly $163$ of the $1{,}313{,}164$ catalogue members
+admit such extension rows, with $316$ rows in all, and a complete check of
+every completion (both rows and the mutual coupling sign, over all $2^{15}$
+spin states, in exact integer arithmetic) finds none of maximum at most
+$28$.  The completion minimum is $30$, attained; the special case in which
+the pair-deletion is the order-14 conference matrix bottoms at $32$.
+\end{proof}
+
+\begin{theorem}[Census of non-rigid minimizers]
+Exactly $30$ rooted canonical classes of order-15 signings have maximum
+$27$ and some vertex-deletion of maximum at most $25$; the $316$
+extensions above exhaust them.  Each member is re-verified at maximum
+exactly $27$.
+\end{theorem}
+
+Two remarks bound the claim.  The census counts rooted classes, with the
+same caveat as the tower levels: distinct rooted records may coincide
+under another choice of root.  And the reduction inherits the catalogue
+completeness chain of the order-15 certificate.  What remains open at
+order sixteen is precisely the rigid case: an order-15 minimizer all of
+whose deletions have maximum $27$ would be needed to build a signing of
+maximum $28$, and no such minimizer is currently known.  The completion
+minimum $30$ gives an independent second family attaining the
+framed-Hadamard ceiling.
+
 \section{Reproducibility and scope}
 
 The repository contains source-built verifiers for all statements above.
@@ -345,6 +396,7 @@ python3 verification/research_exact_small_n.py --max-n 10
 python3 verification/research_order11_certify.py
 python3 verification/research_order13_certify.py --full-stream --jobs 8
 python3 verification/research_order15_certify.py --full --jobs 4
+python3 verification/research_order16_reduction.py --jobs 4
 python3 verification/research_cross_block_composition.py
 python3 verification/verify_nonlinear_bellman.py
 python3 verification/verify_framed_hadamard_lift_30.py

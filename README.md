@@ -70,7 +70,20 @@ F(16)\le 30.
 ```
 
 Monotonicity from `F(15) = 27` and even order-16 parity leave only
-`F(16) = 28` or `F(16) = 30`. Neither value is claimed here.
+`F(16) = 28` or `F(16) = 30`. Neither value is claimed here. An exact
+reduction narrows the first case: any order-16 signing with maximum at most
+28 has all 120 of its order-14 pair-deletions at maximum exactly 27. This
+follows from an exhaustive completion search over the committed order-14
+catalogue: exactly 163 of its 1,313,164 signings admit extension rows of
+order-15 maximum 27 (316 rows in all), and no completion of any such pair
+reaches maximum 28; the completion minimum is 30, independently matching
+the framed-Hadamard ceiling. The 316 extensions collapse to exactly 30
+rooted canonical classes of order-15 minimizers, the complete list of
+minimizers having a deletion of maximum at most 25
+(`verification/order15_minimizers_rooted.g6`). Deciding `F(16)` is thereby
+reduced to order-15 minimizers all of whose deletions have maximum 27; none
+is currently known. Replay with
+`python3 verification/research_order16_reduction.py --jobs 4`.
 
 Other banked results include:
 
