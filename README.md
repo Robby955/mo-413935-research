@@ -15,6 +15,17 @@ F(n)=\min_A M(A).
 
 The question is whether `F(n) / n^(3/2)` converges. The limit remains open.
 
+## Research film
+
+[![Watch the MO 413935 research film](figures/mo-413935-research-film-poster.png)](media/mo-413935-research-film.mp4)
+
+A 1 minute 50 second visual introduction to the signed-graph game, the exact
+frontier through `F(15) = 27`, and the still-undecided case
+`F(16) ∈ {28, 30}`.
+
+[Watch the full film (1080p)](media/mo-413935-research-film.mp4) ·
+[Watch the 7-second visual loop](media/mo-413935-hero-loop.mp4)
+
 ## The game
 
 The definition is exactly a two-move, zero-sum game, and this reading is a
