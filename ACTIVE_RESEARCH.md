@@ -89,7 +89,16 @@ very differently, so the program is ordered:
    two-row extensions of the order-14 Paley conference matrix, and one-row
    extensions of order-15 signings with maximum 27. All evaluations are
    exact integer scans of the projective spin cube.
-2. Sizing probe second. Proving `F(16) = 30` needs the threshold tower with
+2. Sizing probe second. Measured 2026-08-22: a complete geng pass gives
+   exactly `|T_12(26)| = 339,627,212` (all 1,018,997,864 residual graphs
+   processed, 33.3% kept). Sampled keep-rates: 218.0 raw extensions per
+   source at level 12->13 (threshold 26, 20,000 sources) and 1.83 at level
+   13->14 (threshold 27, 4,000 children), projecting roughly 5.7 billion
+   order-13 classes and 750 million order-14 classes, with about a
+   terabyte of raw intermediate stream. Feasible as a one-to-two-week
+   engineered run once the pruning stage is ported to GPU batching;
+   validate the port by replaying the threshold-25 tower first.
+   Original step text follows. Proving `F(16) = 30` needs the threshold tower with
    parity-forced levels 26 / 26 / 27 / 27 at orders 12 / 13 / 14 / 15: its
    final level is exactly the set of order-15 minimizers. The unknown is
    `|T_12(26)|` (between 82,502,142 and the 1,018,997,864 total) and the

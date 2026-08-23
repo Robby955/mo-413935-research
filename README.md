@@ -118,6 +118,9 @@ order-16 result is only
 F(16)\le 30.
 ```
 
+One rung higher, the order-18 Paley conference matrix has maximum 33, so
+puncturing and even order-17 parity give `F(17) <= 32` unconditionally.
+
 Monotonicity from `F(15) = 27` and even order-16 parity leave only
 `F(16) = 28` or `F(16) = 30`. Neither value is claimed here. An exact
 reduction narrows the first case: any order-16 signing with maximum at most
