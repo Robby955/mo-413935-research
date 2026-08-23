@@ -17,14 +17,14 @@ The question is whether `F(n) / n^(3/2)` converges. The limit remains open.
 
 ## Research film
 
-[![Watch the MO 413935 research film](figures/mo-413935-research-film-poster.png)](media/mo-413935-research-film.mp4)
+[![Watch the MO 413935 research film](figures/mo-413935-research-film-poster.png)](https://cdn.jsdelivr.net/gh/Robby955/mo-413935-research@f88019e7f8561f51d14e6b9450b0bb08c1f9cf92/media/mo-413935-research-film.mp4)
 
 A 1 minute 50 second visual introduction to the signed-graph game, the exact
 frontier through `F(15) = 27`, and the still-undecided case
 `F(16) ∈ {28, 30}`.
 
-[Watch the full film (1080p)](media/mo-413935-research-film.mp4) ·
-[Watch the 7-second visual loop](media/mo-413935-hero-loop.mp4)
+[Watch the full film (1080p)](https://cdn.jsdelivr.net/gh/Robby955/mo-413935-research@f88019e7f8561f51d14e6b9450b0bb08c1f9cf92/media/mo-413935-research-film.mp4) ·
+[Watch the 7-second visual loop](https://cdn.jsdelivr.net/gh/Robby955/mo-413935-research@f88019e7f8561f51d14e6b9450b0bb08c1f9cf92/media/mo-413935-hero-loop.mp4)
 
 ## The game
 
