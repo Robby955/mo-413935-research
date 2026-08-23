@@ -61,6 +61,9 @@ self-contained prompt for a public frontier model is in
 
 ## First cases
 
+For `n = 1` there are no edges at all, so every score is zero and
+`F(1) = 0`.
+
 For `n = 2` there is a single edge. Whatever its label, its score is `+1`
 or `-1`, so every assignment has absolute score exactly 1 and `F(2) = 1`.
 
@@ -98,10 +101,10 @@ The audited universal bounds are
 
 The exact finite sequence is
 
-| `n` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `F(n)` | 1 | 3 | 4 | 4 | 5 | 9 | 10 | 12 | 13 | 17 | 18 | 20 | 21 | 27 |
-| `F(n)/n^1.5` | 0.354 | 0.577 | 0.500 | 0.358 | 0.340 | 0.486 | 0.442 | 0.444 | 0.411 | 0.466 | 0.433 | 0.427 | 0.401 | 0.465 |
+| `n` | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `F(n)` | 0 | 1 | 3 | 4 | 4 | 5 | 9 | 10 | 12 | 13 | 17 | 18 | 20 | 21 | 27 |
+| `F(n)/n^1.5` | 0.000 | 0.354 | 0.577 | 0.500 | 0.358 | 0.340 | 0.486 | 0.442 | 0.444 | 0.411 | 0.466 | 0.433 | 0.427 | 0.401 | 0.465 |
 
 The normalized row is rounded to three decimals; whether it converges
 is the open question. The lower certificates at orders 11, 13, and 15 are computer-assisted. Their
