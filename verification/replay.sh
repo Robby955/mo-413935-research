@@ -7,7 +7,7 @@ lake build Upper
 # one module at a time, avoiding a leanchecker crash on the combined imports.
 lake env lean Separation.lean
 lake env sh -ec '
-  for source in Frame.lean Upper/*.lean UpperBound.lean Separation/*.lean StrictUpper.lean CrossBridge.lean CrossMargin.lean Channel.lean FrameGrid.lean EntropyCost.lean Paired.lean; do
+  for source in Frame.lean Upper/*.lean UpperBound.lean Separation/*.lean StrictUpper.lean CrossBridge.lean CrossMargin.lean Channel.lean FrameGrid.lean EntropyCost.lean Paired.lean Widths.lean; do
     module=$(printf "%s" "$source" | sed "s/\.lean$//; s|/|.|g")
     leanchecker -v "$module"
   done

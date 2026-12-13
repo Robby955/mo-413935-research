@@ -139,6 +139,32 @@ probability estimates remain written arguments. These two modules are
 included in `./replay.sh` from `cross-tail-v1` onward, bringing the total
 to 48. The proof of `SignGap.strict_upper` is independent of both.
 
+## Gaussian widths and changes of order
+
+[The manuscript](../paper/mo-413935-gaussian-widths.pdf) compares the
+normalized optima at different orders. The noise parameter is `t`.
+Setting `t = 0` in the sign model gives the original problem.
+
+[Widths.lean](Widths.lean) contains the following checks.
+
+- `SignWidths.two_temperatures` combines two weighted sums of increment
+  differences given the overlap and exceptional-mass bounds in Section 1.
+  `width_budget` checks how the two errors fit into the allowed loss.
+- `SignWidths.cross_comparison` and `cross_split` compare the increment
+  variances in opposite directions for the two block constructions.
+- `SignNoise.modulus` passes from estimates on the scores to a bound on
+  the absolute difference after normalization. `sqrt_noise_shift` and
+  `sqrt_lower_shift` bound the two square-root errors.
+- `SignNoise.lower_increment` checks the final inequality of Theorem 7
+  for the split `t^4/25` given the greedy lower bound on the old score.
+  It uses the arcsine inequality in `angle_bound`. The stronger sine
+  formula in the paragraph after the proof is a written calculation.
+
+Run `./replay.sh` in this directory with the dependencies above. The
+Gaussian interpolation, [positivity principle](https://arxiv.org/abs/0708.2453),
+entropy estimate, rounding argument and asymptotic comparisons remain
+outside the Lean proof. The manuscript awaits independent review.
+
 ## Paired coordinates and the four-slope test
 
 [Theorem 1](../paper/mo-413935-paired-rows.pdf) gives an explicit gap of

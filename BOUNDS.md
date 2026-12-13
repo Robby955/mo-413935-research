@@ -97,6 +97,14 @@ this statement. A finite example alone determines neither limit.
 
 ## Work on convergence
 
+- [Gaussian widths and changes of order](paper/mo-413935-gaussian-widths.pdf)
+  gives a linear estimate in the fraction of vertices added at fixed
+  positive noise. The constant grows as the noise tends to zero.
+  Theorem 5 reduces the error in rounding the continuous relaxation at
+  zero noise from order `n^(-1/6)` to `n^(-1/4)`. Theorem 7 improves the
+  greedy lower estimate for a growing block of vanishing relative size.
+  These written results await review and leave both endpoints unchanged.
+  [Lean checks](verification/README.md#gaussian-widths-and-changes-of-order).
 - [A single split][split] reduces equality of the two limits to convergence
   of one signed series comparing orders `n`, `2n` and `3n`. Its convergence
   remains unproved.

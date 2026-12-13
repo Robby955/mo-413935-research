@@ -1,0 +1,475 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=0.94in,vmargin=0.85in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={Gaussian widths and changes of order for quadratic signs}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{1em}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\begin{document}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{1pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt}
+\begin{center}
+{\Large\bfseries Gaussian widths and changes of order for quadratic signs}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+For a real symmetric matrix $A$ of order $n$ with zero diagonal write
+\[
+ Q_A(x)=\sum_{i<j} A_{ij}x_ix_j,\quad
+ M(A)=\max_{x\in\{-1,1\}^n}\abs{Q_A(x)},\quad
+ F(n)=\min_{A_{ij}=\pm1,\ i<j} M(A).
+\]
+Paata Ivanisvili asks whether $a_n=F(n)/n^{3/2}$ converges. To compare different orders we study a family with $a_n$ as one endpoint. Let $G_n$ have independent standard normal entries above the diagonal, reflected below it, with zero diagonal. Put
+\[
+ U_n(t)=n^{-3/2}\min_{A_{ij}=\pm1,\ i<j}\E M\big(\sqrt{1-t^2}\,A+tG_n\big),
+ \qquad 0\le t\le1.
+\]
+The designer fixes the signs before seeing the Gaussian variables. For $1\le k\le m$ we obtain
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle
+ \abs{U_{m+k}(t)-U_m(t)}
+ \le \left(18+\frac{10}{t}\right)\frac{k}{m+k}
+ \qquad (0<t\le1).}
+\end{equation}
+The same estimate holds for the continuous relaxation in Section~\ref{sec:order}. At fixed positive noise this improves the square-root dependence on the fraction added in
+\href{https://github.com/Robby955/mo-413935-research/blob/paired-rows-v1/paper/mo-413935-perturbations.pdf}{\emph{Noise and near-optimal signings}, Section 4}.
+At zero noise we get a comparison with a positive noise level at the smaller order. Section~\ref{sec:limit} explains what is missing for convergence.
+
+Theorem~\ref{thm:round} also gives a rounding error of order $n^{-1/4}$ at zero noise. Theorem~\ref{thm:gain} bounds the incremental cost when the added block grows but is a vanishing fraction of the whole.\par
+
+The difficulty is that the new edges contribute a linear field on the old spins. A quadratic field can be absorbed into the existing noise. The following comparison makes that replacement possible even when the old scores are arbitrary.
+
+\section{A comparison on the unit sphere}
+
+For a finite nonempty subset $S$ of a real Euclidean unit sphere let
+\[
+ X_x=g\cdot x,\qquad Y_x=\sum_{i,j}G_{ij}x_ix_j,\qquad R(x,y)=x\cdot y.
+\]
+Here $g_i$ and all \emph{ordered} entries $G_{ij}$, including the diagonal, are independent standard normals. The two covariance kernels are $R$ and $R^2$.
+\begin{theorem}\label{thm:sphere}
+For every $\lambda>1$ there is a finite constant $D(\lambda)$ such that for every $S$ as above and every deterministic $f:S\to\R$,
+\begin{equation}\label{eq:sphere}
+ \E\max_{x\in S}(f(x)+X_x)
+ \le \E\max_{x\in S}(f(x)+\lambda Y_x)+D(\lambda).
+\end{equation}
+The infimum of admissible nonnegative coefficients is one.
+\end{theorem}
+Indeed an orthonormal set gives independent standard normals in both processes. Their expected maximum is unbounded as the cardinality grows. Taking $f=0$ rules out $\lambda<1$. We leave the endpoint $\lambda=1$ undecided.
+
+\subsection{A partition controlled by the quadratic width}
+
+We recall two finite Gaussian estimates. If a centered Gaussian field has smaller increment variances than another on every pair, its expected maximum is no larger, even after adding the same deterministic offsets. Interpolate independent copies with coefficients $\sqrt{1-t},\sqrt t$ and replace the maximum by $\beta^{-1}\log\sum_x e^{\beta H_x}$. Gaussian integration by parts gives the derivative of its expectation as $\beta/4$ times the average difference of increment variances for two independent draws with weights proportional to $e^{\beta H_x}$. Integrate and let $\beta\to\infty$.
+
+For a $b$-Lipschitz function $T$ of a standard Gaussian vector we use
+$\E e^{s(T-\E T)}\le e^{s^2 b^2/2}$. Indeed, for Brownian motion $W$ the martingale $\E[T(W_1)\mid W_r]$ is given by Gaussian convolution at $W_r$ of variance $1-r$. The gradient has norm at most $b$. It\^o's formula bounds the quadratic variation by $b^2$, so the exponential martingale bound and Fatou's lemma as $r\uparrow1$ give the assertion. Thus the expected maximum of $L$ such functions is at most the largest expectation plus $b\sqrt{2\log L}$, by summing the exponential moments and optimizing in $s$.
+
+Put $w=\E\max_S Y\ge0$. Fix $0<u<1$ and take a maximal collection of $\ell$ centers in $S$ with $\abs{R}\le u$ for distinct centers. The centers and their negatives cover $S$ by caps of overlap at least $u$. Assign each point to one such cap and discard empty cells. Write $C_i$ for the resulting cells, $z_i$ for their signed centers and $L\le 2\ell$ for their number. Then
+\begin{equation}\label{eq:cover}
+ \norm{x-z_i}\le \sqrt{2(1-u)}\quad(x\in C_i),\qquad
+ \sqrt{2\log L}\le \frac{w}{\sqrt{1-u^2}}+4+\sqrt{2\log2}.
+\end{equation}
+In fact the $Y$ increments between original centers have variance at least $2(1-u^2)$. Comparison with independent standard normals $h_i$ gives
+\[
+ w\ge \sqrt{1-u^2}\,\E\max_{i\le\ell} h_i
+ \ge \sqrt{1-u^2}\,(\sqrt{2\log\ell}-4).
+\]
+For the last estimate put $s=\sqrt{2\log\ell}$. When $s\ge2$ the mass of $[s-2,s-1]$ is at least $e^s/(5\ell)$ by the density at the right endpoint. The probability of missing that interval in all draws is at most $e^{-e^s/5}\le e^{-s/2}$. Use $s e^{-s/2}\le1$ and bound the expected negative part of the maximum by that of one normal, which is less than one. For $s<2$ nonnegativity suffices. This proves \eqref{eq:cover}.
+
+\subsection{Two temperatures}
+
+\begin{lemma}\label{lem:width}
+Given $b>1$, there exists $A_b\ge0$ depending only on $b$ such that
+$\E\max_S X\le b w+A_b$.
+\end{lemma}
+\begin{proof}
+Choose $1<a<b$ and $0<d<1/3$ with $a^2(1-3d)\ge1$. Take $u=1-d^2/2$ above. Now $\log L\le C_d(1+w)^2$ and each point is within $d$ of its signed center. We will control the number of cells without paying for the number of points inside them.
+
+We use D.~Panchenko's \href{https://arxiv.org/pdf/0708.2453\#page=2}{\emph{A note on Talagrand's positivity principle}, Theorem 1}. In the finite case, for every $\eta>0$ there is a random function $p$ on the centers with the following property. Start from any probability weights on the centers independent of $p$. Multiply them by $e^{p(z_i)}$ and normalize. The expected probability that two independent draws under the resulting law have scalar product at most $-\eta$ is at most $\eta$. Conditional on auxiliary independent uniform variables $u_j\in[0,1]$, the function is centered Gaussian with covariance
+\[
+ v^2\sum_{j\ge1}4^{-j}u_j^2(z\cdot z')^j .
+\]
+In particular each conditional variance is at most $v^2$, where $v=v(\eta)$ is independent of the weights, the dimension and the set.
+
+Use this perturbation independently of $X,Y$. For $0<\beta\le\gamma$ put
+\[
+ H_x(t)=\sqrt{1-t}\,X_x+\sqrt t\,aY_x,\qquad
+ T_i=\frac1\gamma\log\sum_{x\in C_i}e^{\gamma H_x(t)},\qquad
+ T=\frac1\beta\log\sum_i e^{\beta T_i+p(z_i)}.
+\]
+Draw a cell using the outer exponential weights and then a point with the inner exponential weights. Write $\E_{\rm all}$ for two independent such draws and $\E_{\rm same}$ for one cell draw followed by two independent points in it. Both expectations include the fields and perturbation. For $r=R(x,y)$ set
+\[
+ \Delta(r)=a^2(1-r^2)-(1-r)=(1-r)\big(a^2(1+r)-1\big).
+\]
+Gaussian integration by parts on $0<t<1$ gives
+\begin{equation}\label{eq:deriv}
+ \frac{d}{dt}\E T
+ =\frac\beta2\E_{\rm all}\Delta(r)
+ +\frac{\gamma-\beta}{2}\E_{\rm same}\Delta(r).
+\end{equation}
+To see the coefficients, let $e_x$ denote the coordinate vector indexed by $x$. For fixed fields the Hessian of $T$ in the scores is $\beta$ times the covariance of $e_x$ under the full draw plus $(\gamma-\beta)$ times the average of its within-cell covariances, by differentiation and total covariance. Contracting each covariance with the change of the field covariance gives the average of $\Delta(r)$. The Hessian is bounded at fixed temperatures and the expectations are continuous at the endpoints.
+
+The difference between $r$ and the overlap of the centers is at most $2d$. Thus $\Delta(r)\ge0$ whenever the centers have overlap at least $-d$, in particular in the same cell. Always $\Delta(r)\ge-2$. Conditional on the scores, apply the positivity principle to the prior proportional to $e^{\beta T_i}$ with $0<\eta\le d$. The exceptional probability averaged over the perturbation is at most $\eta$. Hence \eqref{eq:deriv} is bounded below by $-\beta\eta$, independently of $\gamma$.
+
+At either endpoint, adding $p$ increases the expected outer smooth maximum by an amount in $[0,v^2/(2\beta)]$. Convexity gives the lower bound, and Jensen's inequality for the logarithm together with the exponential moments gives the upper bound. Integrate \eqref{eq:deriv} and let $\gamma\to\infty$. The inner errors are bounded by $\log(\card S)/\gamma$ and the remaining outer error by $\log L/\beta$. We get
+\[
+ \E\max_S X\le a w+\beta\eta+\frac{\log L+v^2/2}{\beta}.
+\]
+Take $\beta=B(1+w)$ with $B$ large enough that $C_d/B\le(b-a)/2$. Next choose $\eta\le d$ so small that $B\eta\le(b-a)/2$. The result follows with $A_b=b-a+v(\eta)^2/(2B)$.
+\end{proof}
+
+\subsection{Offsets and an explicit constant}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sphere}]
+Subtract $\max f$ from the offsets. Choose $1<b<\lambda$ and set $q=b/\lambda$ and $B=\E\max_S(f+\lambda Y)\ge0$. For integers $j\ge0$ put $S_j=\{x:f(x)\ge-j-1\}$. Then
+\[
+ \lambda\E\max_{S_j}Y\le B+j+1,\qquad
+ \E\max_{S_j}X\le q(B+j+1)+A_b
+\]
+by Lemma~\ref{lem:width}. On the layer $j\le -f(x)<j+1$ we have $f(x)+X_x\le\max_{S_j}X-j$. The maxima of $X$ are $1$-Lipschitz functions of $g$. Concentration and a union bound give, for $z\ge0$,
+\[
+ \Prb\{\max_S(f+X)>B+A_b+1+z\}
+ \le\sum_{j\ge0}e^{-(z+(1-q)j)^2/2}
+ \le H e^{-z^2/2},\qquad H=1+\frac{\sqrt{\pi/2}}{1-q}.
+\]
+The last bound follows by comparison with an integral. Integrate the smaller of one and the last expression, splitting at $z_0=\sqrt{2\log H}>1$. The tail contributes at most $1/z_0$. This gives $D(\lambda)=A_b+2+z_0$.
+\end{proof}
+
+For an explicit choice independent of the positivity principle, in a cap of overlap $u$ the inner products are at least $2u^2-1$, by projection onto its center. Within the cap,
+$2(1-r)\le (1-r^2)/u^2$. Increment comparison bounds its expected $X$ maximum by $w/(\sqrt2\,u)$. Maximizing over cells costs at most $\sqrt{2\log L}$ by concentration. Thus \eqref{eq:cover} gives
+\[
+ \E\max_S X\le b w+6,\qquad b=\frac{1}{\sqrt2\,u}+\frac{1}{\sqrt{1-u^2}} .
+\]
+With $u=2/3$ we have $\sqrt2\, b=3/2+\sqrt{18/5}<3.4$. Taking $\lambda=7/(2\sqrt2)$ gives $q<34/35$, $H<45$, $z_0<3$ and $D(\lambda)<11$.
+
+\begin{corollary}\label{cor:cube}
+For every $c>\sqrt2$, any real offsets $f$ on sign vectors of length $m$ and any $s\ge0$,
+\begin{equation}\label{eq:cube}
+ \E\max_x\{f(x)+s g\cdot x\}
+ \le \E\max_x\{f(x)+cs Q_{G_m}(x)/\sqrt m\}+D_c s\sqrt m,
+\end{equation}
+where $D_c=D(c/\sqrt2)$ and we can take $D_{7/2}<11$. The infimum is $\sqrt2$ even when the offsets must be even functions.
+\end{corollary}
+\begin{proof}
+At $x/\sqrt m$ the fields have laws $g\cdot x/\sqrt m$ and
+$\sqrt2 Q_{G_m}(x)/m+Z/\sqrt m$, respectively, with a common independent standard normal $Z$ in the second field. Its contribution vanishes in expectation. Scale \eqref{eq:sphere} by $s\sqrt m$ for $s>0$. At $s=0$ the claim is immediate.
+
+For $m$ a power of two, restrict to the rows of a Walsh matrix and their negatives by taking $f=0$ there and sending the remaining offsets to $-\infty$. At each fixed order the maxima converge in expectation by domination. The normalized rows are orthonormal. Adding their negatives preserves the quadratic maximum and can only increase the linear maximum. The orthonormal example of Theorem~\ref{thm:sphere} applies. This tests arbitrary even offsets and leaves open the best coefficient for quadratic signing scores.
+\end{proof}
+
+\section{The cost of adding a block}\label{sec:block}
+
+Let $m,k\ge1$. Take arbitrary fixed internal matrices $A,D$ of orders $m,k$, and an independent $m$ by $k$ rectangle $W$ of standard normals. Write $\mu=\sqrt{2/\pi}$. For $c>\sqrt2$ put
+\[
+ E_c=D_c+\sqrt{2\log2},\qquad
+ B_c(m,k,s)=s\big(E_c\sqrt{mk}+\mu k\sqrt m\big).
+\]
+\begin{theorem}\label{thm:block}
+For $s\ge0$ we have
+\begin{equation}\label{eq:block}
+ \E M\begin{pmatrix}A&sW\\sW^{\mathsf T}&D\end{pmatrix}
+ \le \E M\big(A+cs\sqrt{k/m}\,G_m\big)+B_c(m,k,s)+M(D).
+\end{equation}
+For $c=7/2$, $B_c(m,k,s)\le 13s k\sqrt m$.
+\end{theorem}
+\begin{proof}
+Fix an orientation $\tau=\pm1$ of the objective. Bound $\tau Q_D(y)$ by $M(D)$. With $r=x\cdot x'/m$ and $u=y\cdot y'/k$, the inequality
+\[
+ 1-ru\le (1-r)+(1-u)
+\]
+compares the increment variances of $\tau x^{\mathsf T}Wy$ and $\sqrt k\,g\cdot x+\sqrt m\,h\cdot y$ after division by $2mk$. Here $g,h$ are independent. Keep the offset $\tau Q_A(x)$ in the comparison. Optimizing over $y$ in the second field gives $\sqrt m\sum_j\abs{h_j}$, with expectation $\mu k\sqrt m$. Apply \eqref{eq:cube} with linear coefficient $s\sqrt k$ on the old spins. Symmetry of $G_m$ under negation lets us bound either oriented expected maximum on these spins by
+\[
+ \E M(A+cs\sqrt{k/m}\,G_m)+D_c s\sqrt{mk}.
+\]
+Each original oriented maximum is $s\sqrt{mk}$-Lipschitz in $W$. Maximizing over the two orientations costs at most $s\sqrt{2mk\log2}$. This proves \eqref{eq:block}. For the explicit constant use $11+\sqrt{2\log2}+\mu<13$ and $\sqrt{mk}\le k\sqrt m$.
+\end{proof}
+
+\section{Two noisy optimization problems}\label{sec:order}
+
+Write $\rho=\sqrt{1-t^2}$ for $0\le t\le1$. In addition to $U_n(t)$ define
+\[
+ V_n(t)=n^{-3/2}\min_{\abs{B_{ij}}\le\rho,\ i<j}\E M(B+W_B),
+ \qquad (W_B)_{ij}=\sqrt{1-B_{ij}^2}\,(G_n)_{ij}.
+\]
+The minimum exists by compactness and continuity. Write $P$ for either profile, $T_j(t)=j^{3/2}P_j(t)$, and use
+\[
+ s=\begin{cases}\sqrt{t^2+(\pi/2)\rho^2}&\text{for }U,\\
+ 1&\text{for }V.\end{cases}
+\]
+Both profiles belong to $[0,1]$. For $V$ take $B=0$. For $U$ average over independent fair signs. In either case each oriented score has exponential moment at parameter $z$ at most $\exp(\binom j2 z^2/2)$ since $\cosh x\le e^{x^2/2}$. Maximizing over $2^{j+1}$ scores gives an expectation at most
+$\sqrt{2\binom j2(j+1)\log2}\le j^{3/2}$. This also works with independent centered Gaussian entries of variances at most one.
+
+\begin{theorem}\label{thm:orders}
+Let $n=m+k$ and $c>\sqrt2$. Set
+\[
+ \delta=c^2 s^2 k/m,\qquad R=\sqrt{1+\delta},\qquad
+ t'=\sqrt{t^2+\delta}/R.
+\]
+Then
+\begin{gather}
+ T_m(t)+t\mu\sum_{j=m}^{n-1}\sqrt j\le T_n(t),\label{eq:greedy}\\
+ T_n(t)\le R\,T_m(t')+T_k(t)+B_c(m,k,s),\label{eq:shift}\\
+ T_n(t)\le T_m(t)+m^{3/2}\big(\sqrt{t^2+\delta}-t\big)+k^{3/2}+B_c(m,k,s).\label{eq:fixed}
+\end{gather}
+In particular \eqref{eq:main} holds for both profiles.
+\end{theorem}
+\begin{proof}
+To prove \eqref{eq:greedy}, reveal the first $m$ vertices of any design and choose maximizing spins and orientation there. At each step reveal the edges from the new vertex to the $j$ old ones. The new spin can make its contribution the absolute value of a Gaussian with conditional variance at least $jt^2$. The expected absolute value is minimized at zero mean. This gives the stated gain.
+
+Both upper bounds use a fresh minimizer on $k$ vertices. In the box model choose zero cross means. In the sign model average over independent fair cross signs $\varepsilon$. Each cross coefficient is $\rho\varepsilon+t g$. Replace $\varepsilon$ by $\sqrt{\pi/2}\,\varepsilon\abs{h}$ with a fresh independent standard normal $h$ per edge. Its conditional mean given $\varepsilon$ equals $\varepsilon$. By convexity of the maximum this replacement can only increase the expectation. The resulting cross entries are independent centered normals of variance $s^2$. Some deterministic cross signing achieves at most the original average. Thus \eqref{eq:block} applies in both cases, conditionally on the internal matrices.
+
+In \eqref{eq:shift} we first choose a minimizer at $t'$ on the old vertices. Multiply its means by $R$. These means are admissible at $t$ since $R\sqrt{1-(t')^2}=\rho$, with equality in absolute value on every edge in the sign model. If an old mean at $t'$ is $b$, the variance after \eqref{eq:block} is $1-R^2 b^2+\delta=R^2(1-b^2)$. Hence the law of the old block on the right is exactly $R$ times the chosen law at $t'$.
+
+Estimate \eqref{eq:fixed} uses the old minimizer at $t$ instead. Each standard deviation $v\ge t$ increases by $\sqrt{v^2+\delta}-v\le\sqrt{t^2+\delta}-t$. Couple the two old matrices with the same standard normals. Apply the triangle inequality and the preceding Gaussian maximum estimate to the difference. Also $T_k(t)\le k^{3/2}$.
+
+For $0<t\le1$ and $k\le m$, take $c=7/2$ and use $\sqrt{t^2+\delta}-t\le\delta/(2t)$. The excess in \eqref{eq:fixed} over $T_m(t)$ is at most
+\[
+ \left(1+13s+\frac{c^2s^2}{2t}\right)k\sqrt m
+ \le (18+10/t)k\sqrt m
+\]
+since $s\le\sqrt{\pi/2}$. After division by $n^{3/2}$ this bounds $P_n(t)-P_m(t)$ as required. For the reverse difference use \eqref{eq:greedy} and $1-(m/n)^{3/2}\le 3k/(2n)$.
+\end{proof}
+
+\section{Replacing signs by Gaussian entries}\label{sec:replace}
+
+The factor $s^2$ in the sign model can be large compared with one. We now remove it from the leading cost when $t>0$ and $k$ tends to infinity. The argument also improves the error of the continuous relaxation at $t=0$.
+
+\subsection{A replacement estimate weighted by the spin variance}
+
+Consider finitely many states $\omega$ with scores
+\[
+ H(\omega)=H_0(\omega)+\sum_e Z_e b_e(\omega),\qquad b_e(\omega)\in\{-1,1\}.
+\]
+The baseline is independent of the $Z_e$ and has integrable maximum absolute value. For $0<\beta\le1$ let $L_\beta=\beta^{-1}\log\sum_\omega e^{\beta H(\omega)}$, let brackets denote averaging with the corresponding exponential weights, and put $u_e=\langle b_e\rangle$. Independently at each index choose $Z_e$ from a centered law on two points of $[-2,2]$ with probability $1-p$, or a centered normal with probability $p$. The two laws have common variance $\sigma_e^2\le1$. We allow zero variance. Write $\E_p$ for expectation in this model.
+
+\begin{lemma}\label{lem:replace}
+If the laws agree in moments through order $r\in\{2,3\}$ at each index, then for an absolute constant $C$,
+\begin{equation}\label{eq:replace}
+ \abs*{\frac{d}{dp}\E_p L_\beta}
+ \le C\beta^{r-1}\E_p\Big\langle\sum_e Z_e b_e\Big\rangle.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on everything except one entry $Z_e=z$. Unless the spin is constant, $u(z)=\tanh(a+\beta z)$ for some $a$. Write $v(z)=1-u(z)^2$. Then $u'=\beta v$ and
+\[
+ e^{-2\beta\abs{h}}v(z)\le v(z+h)\le e^{2\beta\abs{h}}v(z).
+\]
+Constant spins give zero for the contributions below. Differentiating $L_\beta$ in $z$ gives $u$, then $\beta v$, then $-2\beta^2 u v$, then $\beta^3(6u^2-2)v$. Differentiating the product mixture in $p$ sums the changes caused by switching one law at a time, with the remaining entries still mixed. Taylor expansion at zero through order $r$ cancels the polynomial terms. The absolute difference at this index after averaging is bounded by
+\[
+ C\beta^r v(0)\,\sigma_e^2.
+\]
+Indeed, for either law $\E\abs{Z_e}^{r+1}e^{2\abs{Z_e}}\le C\sigma_e^2$ by boundedness or by Gaussian scaling. Also $\E_p v(Z_e)\ge e^{-2}v(0)$ conditionally, by Jensen and $\E_p\abs{Z_e}\le1$.
+
+For a normal entry integration by parts gives $\E[Z_e u(Z_e)]=\beta\sigma_e^2\E v(Z_e)$. For a two-point law on $z_1<z_2$ the left hand side equals
+\[
+ \sigma_e^2\,\frac{u(z_2)-u(z_1)}{z_2-z_1}
+ \ \ge\ e^{-8}\beta\sigma_e^2\,\E v(Z_e),
+\]
+since the interval has length at most four. Both bounds persist with the smaller constant after mixing. Summation proves \eqref{eq:replace}.
+\end{proof}
+
+\subsection{Entropy from noise inside a block}
+
+For oriented scores the states are a sign vector and an orientation $\tau=\pm1$. Let $\mathcal H$ be the entropy of the exponential weights in natural units. Then
+\[
+ 0\le L_\beta-\max H\le \mathcal H/\beta
+\]
+because $L_\beta=\langle H\rangle+\mathcal H/\beta$.
+Suppose the vertices are partitioned into $l$ nonempty blocks of sizes $m_i$. Inside each block the score contains independent terms $tG_{ab}\tau x_a x_b$, with $t>0$ and all remaining terms independent of these Gaussian variables.
+\begin{lemma}\label{lem:entropy}
+For any such model,
+\[
+ \E\mathcal H\le (l+1)\log 2+\frac{\pi}{\beta t}\sum_i\sqrt{m_i}.
+\]
+\end{lemma}
+\begin{proof}
+In a block of size $m$ set $u_{ab}=\langle\tau x_ax_b\rangle$. We claim
+\begin{equation}\label{eq:asin}
+ \beta t\sum_{a<b}\E\sqrt{1-u_{ab}^2}\le\frac\pi2\,\E M(G_m).
+\end{equation}
+For an odd Taylor polynomial $P$ of $\arcsin$ at zero, Gaussian integration by parts gives
+\[
+ \beta t\sum_{a<b}\E\big[(1-u_{ab}^2)P'(u_{ab})\big]
+ =\E\sum_{a<b}G_{ab}P(u_{ab}).
+\]
+Every monomial $u_{ab}^j$ is the conditional mean of the product of $j$ independent copies of $\tau x_ax_b$. Taking coordinatewise products of the spins and multiplying the orientations realizes these products simultaneously on every edge. Thus the right side is at most $P(1)\E M(G_m)$ since the coefficients are nonnegative. Increase the degree and use monotone convergence and $\arcsin(1)=\pi/2$ to get \eqref{eq:asin}.
+
+Record $\tau$ and one anchor spin per block. The remaining spins are recovered by recording $\tau x_ax_b$ between the anchor and each other site of its block. A binary variable of mean $u$ has entropy at most $\sqrt{1-u^2}$. Indeed $-\log p\le(1-p)/\sqrt p$ for $0<p\le1$ by $2\sinh z\ge2z$ for $z\ge0$. Applying this to both probabilities gives the bound. Use subadditivity of entropy and average over the possible anchors. Each pair in a block has weight $2/m$, so \eqref{eq:asin} and $\E M(G_m)\le m^{3/2}$ give the result.
+\end{proof}
+
+\subsection{A more accurate continuous relaxation}
+
+\begin{theorem}\label{thm:round}
+Uniformly in $n\ge1$ and $0\le t\le1$,
+\[
+ 0\le U_n(t)-V_n(t)\le C n^{-1/4}.
+\]
+For $t>0$ the upper bound can also be taken to be $C(nt)^{-1/3}$.
+\end{theorem}
+\begin{proof}
+The sign designs are feasible in the box. Fix a minimizing mean matrix $B$ for $V_n(t)$ and retain the baseline $B+tG_n$. At edge $e$ with mean $b$ draw $Y_e\in\{-\rho,\rho\}$ of mean $b$ and use $Z_e=Y_e-b$ or a centered normal of variance $\rho^2-b^2$. At $p=1$ the resulting law is the box minimizer. The expectation at $p=0$ is at least $n^{3/2}U_n(t)$, by averaging the rounded designs. The case $\rho=0$ is immediate.
+
+Apply Lemma~\ref{lem:replace} with $r=2$ to the oriented scores. The expectation on the right is at most $\E_p M(Z)\le C n^{3/2}$. This follows from the same exponential moment estimate as before since each centered two-point law lies in an interval of length at most two and the Gaussian variance is at most one. Integrating, the normalized cost is at most $C\beta$. The normalized error from replacing the maximum by $L_\beta$ is at most $(n+1)\log2/(\beta n^{3/2})$. Take $\beta=n^{-1/4}$.
+
+For $nt\ge1$, Lemma~\ref{lem:entropy} with one block bounds the normalized error by $C/(nt\beta^2)$. Choose $\beta=(nt)^{-1/3}$. For $nt<1$ use $U_n(t)\le1$.
+\end{proof}
+
+\subsection{The leading cost of the cross edges}
+
+\begin{theorem}\label{thm:cross}
+Fix $0<t\le1$. For either profile, both upper estimates \eqref{eq:shift} and \eqref{eq:fixed} hold for $1\le k\le m$ with $s=1$ throughout and an additional $O_t(\sqrt{mk})$ on the right. In \eqref{eq:fixed} the term $m^{3/2}(\sqrt{t^2+\delta}-t)$ may also be multiplied by $\sqrt{\log2}$.
+\end{theorem}
+\begin{proof}
+For $V$ the result already follows from Theorem~\ref{thm:orders}. The improvement by $\sqrt{\log2}$ in both models comes from keeping this factor in the Gaussian maximum estimate for the coupled difference.
+
+For $U$, keep either prescribed old signing and the fresh minimizing signing, with independent Gaussian noises at level $t$ in both blocks. Write $A,D$ for these random internal matrices. On the cross edges take $tG+Z$ where $G$ is an independent standard Gaussian rectangle and the two laws of $Z_e$ are a fair sign times $\rho$ and a centered normal of variance $\rho^2$. They match through order three. At $p=1$ the cross entries are standard normals. At $p=0$ we have the average over sign completions. We show that the expected maxima differ by $O_t(\sqrt{mk})$, uniformly in the old signing.
+
+Use $\beta=k^{-1/4}$. By Lemma~\ref{lem:entropy} with both internal blocks, the expected error in the smooth maximum is at most
+\[
+ 3\log(2)/\beta+\pi(\sqrt m+\sqrt k)/(t\beta^2)=O_t(\sqrt{mk}).
+\]
+This holds also if $Z$ is doubled or set to zero. For fixed $p$ let $J(z)$ be the expected smooth maximum with cross entries $tG+zZ$. Convexity gives
+\[
+ \E_p\Big\langle\sum_e Z_e b_e\Big\rangle=J'(1)\le J(2)-J(1)\le J(2)-J(0)
+\]
+since $Z$ is centered and independent of the baseline. Uniformly averaging the new spins while keeping a maximizing old configuration shows $J(0)\ge\E M(A)$.
+
+To bound $J(2)$ first pass to the actual maximum. Conditional on the branch choices replace the sign terms by normals as in Theorem~\ref{thm:orders}. On the normal branches add independent centered Gaussian noise to equalize variances. Convexity bounds the expected maximum by the one with a Gaussian rectangle of variance $s_0^2=t^2+2\pi\rho^2$. Use \eqref{eq:block} with $c=7/2$. Coupling the old Gaussian entries as in \eqref{eq:fixed} costs at most $c^2s_0^2 k\sqrt m/(2t)$, and $\E M(D)\le k^{3/2}$. Hence $J(2)-J(0)\le C_t k\sqrt m$ including the smoothing error.
+
+Lemma~\ref{lem:replace} now bounds the total change by $C_t\beta^2 k\sqrt m=C_t\sqrt{mk}$. Removing the smoothing proves the claim. Apply the Gaussian block estimate with $s=1$, choosing the old signing for the corresponding parameter in each of the two estimates.
+\end{proof}
+
+\section{A strict gain over greedy extension}\label{sec:gain}
+
+Suppose $k\to\infty$ and $k/m\to0$. For fixed $0<t\le1$ consider the cost per new vertex in units of $\sqrt m$,
+\[
+ I_{m,k}(t)=\frac{T_{m+k}(t)-T_m(t)}{k\sqrt m}.
+\]
+The greedy lower bound in \eqref{eq:greedy} gives $\liminf I_{m,k}(t)\ge\mu t$. We can improve it by using part of the cross variance to help choose the old spins.
+
+\begin{theorem}\label{thm:gain}
+Along every such sequence and for either profile,
+\begin{equation}\label{eq:gain}
+ \mu t\left(1+\frac{2t^6}{375}\right)
+ \le\liminf I_{m,k}(t)\le\limsup I_{m,k}(t)
+ \le\mu+\frac{\sqrt{\log2}}{t}.
+\end{equation}
+\end{theorem}
+The upper bound follows from Theorem~\ref{thm:cross} by dividing \eqref{eq:fixed} by $k\sqrt m$ after subtracting $T_m(t)$. The extra terms of orders $k^{3/2}$ and $\sqrt{mk}$ vanish after division. For fixed $c>\sqrt2$ the variance change costs at most $c^2\sqrt{\log2}/(2t)$ in these units. Take $c\downarrow\sqrt2$ after the limit.
+
+\subsection{The old block with a small variance increase}
+
+Let $A$ be the random old block of any admissible design at noise $t$, and let $G'_m$ be independent. For $0\le d\le k/m$ and $R=\sqrt{1+d}$ we have
+\begin{equation}\label{eq:old}
+ \E M(A+\sqrt d\,G'_m)\ge R\,T_m(t)-O_t(k^{2/3}\sqrt m).
+\end{equation}
+For $V$, division by $R$ gives an admissible mean and the matching variance, so the error can be zero. For $U$, after division the mean on each edge is $b=\pm\rho/R$. Its Gaussian variance is $t^2+\sigma^2$ with $\sigma^2=\rho^2 d/(1+d)$. As in Theorem~\ref{thm:round}, compare the residual Gaussian of variance $\sigma^2$ with a centered two-point entry rounding $b$ to $\pm\rho$.
+
+Here it is important to keep the factor $\sigma^2$. The Taylor estimate in the proof of Lemma~\ref{lem:replace} gives a derivative bound $C\beta^2\sigma^2\sum_e\E_p(1-u_e^2)$. For the independent baseline $tG_m$, integration by parts gives
+\[
+ \beta t\sum_e\E_p(1-u_e^2)=\E_p\langle\tau Q_{G_m}(x)\rangle\le m^{3/2}.
+\]
+Thus the smooth maximum changes by at most $C\beta d m^{3/2}/t$. Lemma~\ref{lem:entropy} bounds the smoothing error by $C\sqrt m/(t\beta^2)$. Taking $\beta=k^{-1/3}$ and multiplying back by $R$ gives \eqref{eq:old} for $k\le m$.
+
+\subsection{A test for the new spins}
+
+For $0<\lambda<1$ put $a=\sqrt{1-\lambda}$, $b=\sqrt\lambda$. For a standard Gaussian vector $h$ and independent $G_k$ we claim
+\begin{equation}\label{eq:fresh}
+ \liminf_{k\to\infty}\frac1k\,\E\max_y
+ \left(a h\cdot y+\frac{b}{\sqrt k}Q_{G_k}(y)\right)
+ \ge \mu\left(1-\frac{2\lambda}{\pi}\arcsin\sqrt\lambda\right).
+\end{equation}
+Change the spin signs by the signs of $h_i$, absorbing the changes into the Gaussian matrix. This leaves independent marks $\abs{h_i}$ and an independent standard matrix, still called $G_k$. In the changed coordinates use
+\[
+ z_i=k^{-1/2}\sum_{j\ne i}(G_k)_{ij},\qquad
+ y_i=\sgn(a\abs{h_i}+b z_i).
+\]
+By symmetry and Gaussian regression, the expected linear contribution per site equals
+\[
+ a\,\E h_i\sgn(a h_i+b z_i)
+ =\frac{\mu a^2}{\sqrt{a^2+b^2(1-1/k)}}\ \longrightarrow\ \mu a^2 .
+\]
+Given the matrix, the spins are independent with means $q(z_i)$, where $q(z)=1$ for $z\ge0$ and $q(z)=4\Phi(bz/a)-1$ otherwise, with $\Phi$ the standard normal distribution function. Gaussian integration by parts on each edge gives the expected quadratic contribution per site as
+\[
+ \frac{b(k-1)}{k}\E[q'(z_1)q(z_2)].
+\]
+The function $q$ is Lipschitz. Its derivative has only one discontinuity, and the pair $(z_1,z_2)$ converges in law to two independent standard normals since its covariance is $1/k$. For $Z$ standard normal, integrating the density gives $\E q'(Z)=\mu b$. Also $\E q(Z)=1-(2/\pi)\arcsin b$ since the event $a\abs h+bZ<0$ has probability $\arcsin(b)/\pi$ by planar rotation symmetry. The limit of the quadratic term is therefore $\mu b^2(1-(2/\pi)\arcsin b)$. Adding proves \eqref{eq:fresh}.
+
+\subsection{Splitting the cross variance}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:gain}]
+Start with any admissible design at order $m+k$ and condition on the old block $A$. By convexity we can lower bound the expected maximum by dropping all means on edges incident to new sites. Indeed, switching signs independently at new vertices preserves the conditional expected maximum, since the centered Gaussian terms are invariant in law. The average switched mean is zero on each affected edge. Further reduce the variances there to $t^2$ by discarding independent Gaussian components using Jensen's inequality.
+
+Fix an orientation. Split off the fraction $\lambda$ of the cross variance. For the overlaps $r,u$ on the two blocks,
+\[
+ 1-ru\ge\tfrac12(1-r^2)+\tfrac12(1-u^2).
+\]
+The difference is $(r-u)^2/2$. Thus replacing this fraction of the cross field by independent quadratic fields on the two blocks gives a lower bound on the expected oriented maximum, by increment comparison. Their matrices are
+\[
+ t\sqrt{\lambda k/m}\,G'_m,\qquad
+ t\sqrt{\lambda m/k}\,G'_k .
+\]
+Discard the original new internal Gaussian field by convexity. The remaining cross rectangle has entry variance $t^2(1-\lambda)$.
+
+Optimize the old spins first for the old block with its extra field. Given these spins, the remaining rectangle induces an independent linear field of law $t\sqrt{(1-\lambda)m}\,h$ on the new spins. The new quadratic field remains independent. By Gaussian symmetry their optimal total contribution has the same expectation for either orientation. It is bounded below by $t k\sqrt m$ times the right side of \eqref{eq:fresh}, up to $o(k\sqrt m)$.
+
+For the old contribution take the better of the two conditional expectations given $A$. Its difference from the conditional expected absolute maximum is at most $t\sqrt{\lambda mk\log2}$ by Gaussian concentration applied only to $G'_m$, since the Lipschitz constant of each oriented maximum is at most $t\sqrt{\lambda mk/2}$. Average over $A$ and apply \eqref{eq:old} with $d=\lambda t^2 k/m$. Since $(\sqrt{1+d}-1)m/k\to\lambda t^2/2$, we have
+\[
+ \liminf I_{m,k}(t)
+ \ge \frac{\lambda t^2}{2}\liminf P_m(t)
+       +\mu t\left(1-\frac{2\lambda}{\pi}\arcsin\sqrt\lambda\right).
+\]
+Applying \eqref{eq:greedy} from order one yields $\liminf P_m(t)\ge 2\mu t/3$. Use $(2/\pi)\arcsin x\le x$ on $[0,1]$ and take $\lambda=t^4/25$. The factor multiplying $\mu t$ is at least $1+\lambda t^2/3-\lambda^{3/2}=1+2t^6/375$.
+\end{proof}
+
+\paragraph{Two refinements.}
+The same lower estimate before the last choice of $\lambda$ gives
+\[
+ \liminf I_{m,k}(t)\ge
+ \mu t\left(1+\frac{t^2}{9}\sin^2\frac{\pi t^2}{9}\right)
+\]
+by taking $\lambda=\sin^2(\pi t^2/9)$. For either choice of $\lambda$, the finite lower bound on $I_{m,k}(t)$ loses at most $O_t(k^{-1/3}+k/m)$. To see the rate in \eqref{eq:fresh} for $k\ge2$, couple
+\[
+ z_1=\sigma U,\qquad z_2=\sigma(vU+\sqrt{1-v^2}\,V),\qquad
+ \sigma=\sqrt{1-1/k},\quad v=1/(k-1)
+\]
+with $U,V$ independent standard normals. The expected absolute change from $q(z_2)$ to $q(V)$ is $O_t(1/k)$ by Lipschitz continuity. The same holds from $q'(z_1)$ to $q'(U)$ because the sign is preserved and the derivative is Lipschitz on each open half-line. This gives an $O_t(1/k)$ error for the test. The sum $\sum_{j=1}^{m-1}\sqrt j$ divided by $m^{3/2}$ differs from $2/3$ by $O(1/m)$ by integral comparison. Finally $\sqrt{1+d}-1\ge d/2-d^2/8$, and after normalization the errors from orientation and \eqref{eq:old} are $O_t(k^{-1/2})$ and $O_t(k^{-1/3})$.
+
+\section{What is left at zero noise}\label{sec:limit}
+
+Taking $t=0$ in \eqref{eq:shift} for signs gives, with $\delta=(\pi/2)c^2 k/m$,
+\[
+ F(m+k)\le m^{3/2}\sqrt{1+\delta}\,
+ U_m\left(\sqrt{\frac{\delta}{1+\delta}}\right)
+ + F(k)+k\sqrt m+E_c\sqrt{\pi mk/2}.
+\]
+The estimate at the original parameter in \eqref{eq:fixed} now loses order $\sqrt{k/m}$ after normalization for $k\le m$. Theorem~\ref{thm:round} gives the uniform alternative
+\[
+ V_n(0)\le a_n\le V_n(0)+C n^{-1/4}.
+\]
+At positive noise, $\abs{U_n(t)-a_n}\le t$ uniformly in $n$. Indeed Jensen gives $U_n(t)\ge\rho a_n$, and the triangle inequality on a minimizing signing gives $U_n(t)\le\rho a_n+t$. Use $1-\rho\le t$ and $a_n\le1$. Hence it would suffice to prove convergence of $U_n(t)$, or by Theorem~\ref{thm:round} of $V_n(t)$, for a sequence of fixed positive $t$ tending to zero.
+
+The local estimate \eqref{eq:main} alone allows persistent variation on the logarithmic scale. For instance $0.47+0.001\sin(\log n)$ obeys that estimate for all $0<t\le1$ but does not converge. The missing comparison must control accumulation across many changes of order. No equality of the original liminf and limsup follows here.
+
+\paragraph{Verification.}
+The accompanying \href{https://github.com/Robby955/mo-413935-research/blob/gaussian-widths-v1/verification/Widths.lean}{Lean file} checks finite algebraic steps in the comparison and normalization arguments. The probability arguments, limiting steps and resulting theorems are written proofs awaiting independent review. The \href{https://github.com/Robby955/mo-413935-research/blob/gaussian-widths-v1/verification/README.md\#gaussian-widths-and-changes-of-order}{verification guide} records the scope of the checks.
+
+\end{document}

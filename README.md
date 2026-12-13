@@ -27,6 +27,7 @@ F(n)=\min_A M(A).
 [Submit a bound or check](https://github.com/Robby955/mo-413935-research/issues/new?template=bound.yml) ·
 [Original bounds paper](paper/mo-413935-strict-bounds.pdf) ·
 [New bounds paper](paper/mo-413935-paired-rows.pdf) ·
+[Gaussian comparison across orders](paper/mo-413935-gaussian-widths.pdf) ·
 [Three-page convergence note](paper/mo-413935-one-split.pdf) ·
 [LaTeX source](paper/paired_rows.tex) ·
 [Lean proof of the strict bound](verification/StrictUpper.lean) ·
@@ -59,7 +60,7 @@ raising the lower bound from 0.4550648 to 0.4551046.
 
 ![The symmetric construction uses 288 copies of a transform, 288 of its transpose and 448 of a symmetric transform. Signs are omitted.](figures/sign_frame.svg)
 
-The missing step is a comparison across sizes. A construction that
+We still need to control the total change across many sizes. A construction that
 beats a fixed constant can still fall short of the best normalized score
 at a smaller size. Appendices A and B show why counting or sampling block
 signs is difficult. Appendix D proves that a sequence attaining the lower
@@ -110,6 +111,13 @@ asymptotic ceiling.
 
 ## Focused outputs
 
+- [Gaussian widths and changes of order for quadratic signs](paper/mo-413935-gaussian-widths.pdf)
+  compares the noisy optima at orders `m` and `m+k`. At fixed positive
+  noise the difference is at most a constant times `k/(m+k)` for
+  `1 ≤ k ≤ m`. At zero noise the continuous relaxation approximates
+  the original score with error of order `n^(-1/4)`. See the
+  [source](paper/gaussian_widths.tex) and
+  [scope of the Lean checks](verification/README.md#gaussian-widths-and-changes-of-order).
 - [Paired coordinates and a four-slope test for quadratic signs](paper/mo-413935-paired-rows.pdf)
   gives the current interval. See the
   [upper checks](verification/verify_paired.py),
@@ -380,6 +388,9 @@ cc -std=c11 -O3 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
 Build the focused manuscripts with the following commands.
 
 ```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -jobname=mo-413935-gaussian-widths \
+  -output-directory=paper paper/gaussian_widths.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error \
   -jobname=mo-413935-paired-rows \
   -output-directory=paper paper/paired_rows.tex
