@@ -113,6 +113,13 @@ asymptotic ceiling.
   [Source](paper/perturbations.tex).
 - [A single split for the quadratic sign limit](paper/mo-413935-one-split.pdf)
   reduces convergence to a signed series and gives two sufficient tests.
+- [Random cross edges at the two-to-one split](paper/mo-413935-random-cross.pdf)
+  shows why choosing the edges between two groups uniformly at random
+  is unlikely to work. At sizes `2l` and `l` the chance of success is at
+  most `exp(−c l²)` even with a small fixed fraction of edits and free
+  choice of all internal signs. Structured choices remain possible.
+  [Source](paper/random_cross.tex) and
+  [scope of Lean checks](verification/README.md#random-cross-edges).
 - [Changing the order of a quadratic sign design](paper/mo-413935-changing-order.pdf)
   proves a Gaussian limit for small random restrictions and rules out
   uniform score approximation by one class of local enlargement rules.

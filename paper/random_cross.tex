@@ -1,0 +1,197 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=0.94in,vmargin=0.925in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={Random cross edges at the two-to-one split}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{1em}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\newtheorem{corollary}[theorem]{Corollary}
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{1pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt}
+\begin{center}
+{\LARGE\bfseries Random cross edges at the two-to-one split}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+Suppose we try to build a good signing of a complete graph from two smaller graphs. Can we choose the edges between the two groups at random and then optimize everything else? At the split $2l+l$, the probability of success is at most $\exp(-c l^2)$, even if we can first change a small fixed fraction of the random signs. The obstruction comes entirely from the cross edges.
+
+\section{A lower tail for rectangular sign matrices}
+For a real $n$ by $k$ matrix $C$ put
+\[
+ L(C)=\max_{x\in\{-1,1\}^n,\,y\in\{-1,1\}^k} x^{\mathsf T}Cy,\qquad
+ J=\frac{2}{\pi}\int_0^1\frac{ds}{(1-s^2)^{1/4}} .
+\]
+Negating $y$ shows that the maximum also bounds the absolute value.
+
+\begin{theorem}\label{thm:tail}
+Fix $0<a\le1$ and $\epsilon>0$. There exist $c>0$ and $n_0$ such that if $n\ge n_0$, $an\le k\le n$ and $C$ has independent uniform sign entries, then
+\[
+ \Pr\big\{ L(C)<J(n\sqrt k+k\sqrt n)-\epsilon n^{3/2}\big\}\le e^{-cn^2}.
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:cross}
+There exist $\eta,\alpha,c>0$ such that for $n=2l$, $k=l$ and all sufficiently large $l$, the following event has probability at most $e^{-cn^2}$. After seeing $C$, one can change at most $\alpha nk$ cross entries and choose all internal edge signs so that the maximum absolute score of the resulting signing is at most $(1/2+\eta)(n+k)^{3/2}$.
+\end{corollary}
+
+\begin{proof}
+For fixed internal signs the score on $x,y$ has the form $f(x)+g(y)+x^{\mathsf T}Cy$ with $g(-y)=g(y)$. Half the difference of the scores at $(x,y)$ and $(x,-y)$ equals $x^{\mathsf T}Cy$. Thus every completion has maximum absolute score at least $L(C)$, regardless of how we choose the internal signs. At the stated ratio we have
+\begin{equation}\label{eq:margin}
+ J(1/\sqrt2+1/2)>\tfrac12(3/2)^{3/2}+1/2000.
+\end{equation}
+For the calculation see Section~\ref{sec:margin}. Take $\epsilon=\eta=1/10000$ and apply Theorem~\ref{thm:tail} to obtain the result without edits, with exponent $c_0 n^2$. Every fixed set of flips preserves the uniform law. For $0<\alpha<1/2$ the number of sets of size at most $\alpha nk$ is at most $\exp(nk h(\alpha))$, where $h(p)=-p\log p-(1-p)\log(1-p)$. Indeed each set has probability at least $\exp(-nk h(\alpha))$ under independent flips of probability $\alpha$. Take $h(\alpha)<c_0/2$ and use the union bound.
+\end{proof}
+
+\section{A scalar process}
+We prove Theorem~\ref{thm:tail} in three steps. First build a sequence of directions that predict a final sign. Next couple a Gaussian matrix to many pairs of sign vectors using these directions. Finally average the pairs to obtain a test with small sensitivity to every entry. A single sign pair would give a concentration exponent of order $n$ by this method. Averaging a number proportional to $n$ gives the exponent of order $n^2$.
+
+Fix $d\ge2$. For independent standard Gaussians $g_1,\ldots,g_d$ define
+\[
+ X=\sgn(g_1+\dots+g_d),\qquad M_j=\E[X\mid g_1,\ldots,g_j],
+ \qquad v_j=\E M_j^2,\quad M_0=0.
+\]
+Resample the unobserved variables independently. The two sums have correlation $j/d$, and the expectation of the product of their signs equals $v_j$. The angle between their unit vectors is $\arccos(j/d)$, so the probability of sign disagreement is this angle divided by $\pi$. Regression on the full sum gives the second identity below.
+\[
+ v_j=v(j/d),\qquad v(s)=\tfrac2\pi\arcsin s,\qquad
+ \E[Xg_j]=\sqrt{2/(\pi d)}.
+\]
+Let $w_1$ be an independent fair sign and put
+\[
+ w_j=(M_{j-1}-M_{j-2})/\sqrt{v_{j-1}-v_{j-2}}\qquad(2\le j\le d).
+\]
+These variables are centered, orthonormal in $L^2$ and bounded in terms of $d$. Each $w_j$ is available before $g_j$ is drawn. The martingale differences give $\E[Xw_j]=\sqrt{v_{j-1}-v_{j-2}}$ for $j\ge2$, while $\E[Xw_1]=0$. Thus
+\begin{equation}\label{eq:scalar}
+ J_d=\sum_{j=1}^d\E[Xg_j]\E[Xw_j]
+ =\sqrt{2/\pi}\sum_{j=1}^{d-1}\sqrt{(v_j-v_{j-1})/d}
+ \longrightarrow J .
+\end{equation}
+On compact subintervals of $[0,1)$ this is a Riemann sum for $\sqrt{2v'(s)/\pi}$. The contribution within distance $u$ of $1$ is at most $\sqrt{2/\pi}\sqrt{u+1/d}$ by Cauchy--Schwarz and $v(1)=1$. The limiting integral satisfies the same bound with $1/d$ removed.
+
+\section{Many trials on a single Gaussian matrix}
+Fix $0<\delta<a/(2d)$, $m=\lfloor\delta n\rfloor$, $n\ge2/\delta$. We construct a standard Gaussian rectangle $G$ and $m$ spin pairs $x_b,y_b$. The pairs are independent uniform pairs in their joint law, and correlated with $G$. For $U=m^{-1}\sum_b x_b y_b^{\mathsf T}$ and the entrywise inner product, we will obtain
+\begin{equation}\label{eq:average}
+ \E\langle G,U\rangle\ge J_d(n\sqrt k+k\sqrt n)
+    -O_{a,d}(\sqrt\delta+n^{-1/2})n^{3/2}.
+\end{equation}
+
+Run independent copies of Section~2 at every coordinate on each side for every trial $b$. Write $g_{bj}\in\R^n,h_{bj}\in\R^k$ for the fresh Gaussian vectors. The terminal signs $X$ give $x_b,y_b$. The vectors of $w_j$ divided by $\sqrt n,\sqrt k$ respectively give $p_{bj},q_{bj}$.
+
+\paragraph{Construction.}
+Order stages $s=(b,j)$ lexicographically. Reveal the two initial sign vectors at the start of each trial. Before drawing $g_s,h_s$, project $p_s$ off all previously selected left directions and normalize to obtain $u_s$. Do the same on the right with $q_s$ to obtain $v'_s$. If a projection vanishes, use the first standard basis vector with nonzero projection onto the complement and normalize its projection. This is possible since $md<k\le n$.
+
+Let $P_{<s},Q_{<s}$ project onto the earlier directions on the two sides and let $Q_{\le s}$ include the current right direction. Use $P_*,Q_*$ for the final projections. For an independent standard Gaussian rectangle $Z$ put
+\begin{equation}\label{eq:G}
+ G=\sum_s\left[(I-P_{<s})g_s(v'_s)^{\mathsf T}
+             +u_s((I-Q_{\le s})h_s)^{\mathsf T}\right]+(I-P_*)Z(I-Q_*).
+\end{equation}
+
+\paragraph{Why the entries are independent standard Gaussians.}
+Conditionally on the past before a stage, the sum from that stage onward is a standard Gaussian in the matrix space on the two current complements. Prove this by backward induction from the final term. Given the past, both new directions are fixed. The first summand is standard Gaussian on the old left complement tensored with the new right direction. The second is independently standard Gaussian on the new left direction tensored with the new right complement. By induction the rest, conditional on $g_s,h_s$ and any new initial signs, is standard Gaussian on the two new complements. These subspaces were fixed before those draws, so this conditional law is independent of their values. The three spaces are orthogonal and fill the old space. The first stage gives the assertion about $G$.
+
+\paragraph{Projection errors.}
+Use $\norm{V}_{L^2}=(\E\norm{V}_2^2)^{1/2}$ for a random vector. Uniformly over the trials,
+\begin{equation}\label{eq:ortho}
+ \norm{u_s-p_s}_{L^2}+\norm{v'_s-q_s}_{L^2}
+ \le C_{a,d}(\sqrt\delta+n^{-1/2}).
+\end{equation}
+Indeed $p_s$ has covariance $I/n$ and is independent of all directions from earlier trials. Its expected squared projection onto those trials is at most $md/n$. Its norm is bounded in terms of $d$ and differs from one by $O_d(n^{-1/2})$ in $L^2$, by computing the variance of the squared norm. For an earlier stage $i$ of the same trial, coordinate independence and scalar orthogonality give
+\[
+ \norm{u_i^{\mathsf T}p_s}_{L^2}
+ \le \norm{p_i^{\mathsf T}p_s}_{L^2}+C_d\norm{u_i-p_i}_{L^2}
+ \le O_d(n^{-1/2})+C_d\norm{u_i-p_i}_{L^2}.
+\]
+Since $\norm{u_s-p_s}_2\le 2\norm{P_{<s}p_s}_2+\abs{\norm{p_s}_2-1}$ even in the fallback case, induction over the at most $d$ stages of this trial proves the left estimate. Apply the same argument with $k\ge an$ on the right.
+
+\paragraph{Expected score.}
+For $(x_b,y_b)$ the earlier trials contribute zero in expectation by independence and centering of the fresh signs. Later trials and the residual contribute zero by conditional centering. In trial $b$, replace the two summands in \eqref{eq:G} by $g_s q_s^{\mathsf T}+p_s h_s^{\mathsf T}$. For the first summand the original score divided by $n\sqrt k$ is
+\[
+ \frac{x_b^{\mathsf T}(I-P_{<s})g_s}{n}\,
+ \frac{(v'_s)^{\mathsf T}y_b}{\sqrt k}.
+\]
+Removing $P_{<s}$ costs at most $\sqrt{md/n}$ in expected absolute value, since the second factor is bounded by one and $\E\norm{P_{<s}g_s}_2^2\le md$. Replacing $v'_s$ by $q_s$ costs at most $\norm{v'_s-q_s}_{L^2}$, by Cauchy--Schwarz and $\norm{x_b^{\mathsf T}g_s/n}_{L^2}\le1$. The other term works in units of $k\sqrt n$ since $Q_{\le s}$ is fixed before $h_s$ is drawn. After replacement the two sides are independent, so the expected contribution at stage $j$ is $(n\sqrt k+k\sqrt n)\E[Xg_j]\E[Xw_j]$. Sum over $j$ and average over $b$ to obtain \eqref{eq:average}.
+
+\section{Transferring the estimate to signs}
+Put $T=4\sqrt{\log(1/\delta)}$ and let $[U]$ clip entries to the interval $[-T/\sqrt m,T/\sqrt m]$. Let $\mathcal V$ consist of zero and all $[U]$ formed from $m$ arbitrary pairs of sign vectors subject to
+\begin{equation}\label{eq:clip}
+ \norm{U-[U]}_F^2\le\delta^4 nk/m.
+\end{equation}
+Here $\norm{\cdot}_F$ is the Frobenius norm. Define $H(B)=\max_{V\in\mathcal V}\langle B,V\rangle$. For any sign matrix $C$, averaging and Cauchy--Schwarz give
+\begin{equation}\label{eq:deterministic}
+ H(C)\le L(C)+\delta^2 nk/\sqrt m .
+\end{equation}
+
+\paragraph{Cost of clipping.}
+In the coupling of Section~3, each entry $Y$ of $\sqrt m U$ is a normalized sum of independent signs. The bound $\E e^{tY}\le e^{t^2/2}$ gives $\Pr(\abs{Y}>t)\le2e^{-t^2/2}$ for $t\ge0$. Integrating,
+\[
+ \E(\abs{Y}-T)_+^2\le\E(Y^2-T^2)_+\le4e^{-T^2/2}=4\delta^8.
+\]
+Thus \eqref{eq:clip} fails with probability at most $4\delta^4$ by Markov's inequality. On success, clipping loses at most $\norm{G}_F\delta^2\sqrt{nk/m}$, with expected contribution at most $\delta^2 nk/\sqrt m$. On failure the zero test loses at most $L(G)$. Integrating the union bound
+$\Pr(L(G)>t)\le\min(1,2^{n+k}e^{-t^2/(2nk)})$ gives $\E L(G)^2=O(n^3)$. Hence failure costs $O(\delta^2 n^{3/2})$ in expectation. By \eqref{eq:average},
+\[
+ \E H(G)\ge J_d(n\sqrt k+k\sqrt n)-O_{a,d}(\sqrt\delta+n^{-1/2})n^{3/2}.
+\]
+
+\paragraph{Replacing the entries.}
+For $K\ge1$ set $\beta=Km/\sqrt n$ and approximate $H(B)$ by
+\[
+ \frac1\beta\log\sum_{V\in\mathcal V}\exp(\beta\langle B,V\rangle).
+\]
+The excess lies between zero and $\log(\abs{\mathcal V})/\beta\le3n^{3/2}/K$, since $\abs{\mathcal V}\le1+2^{m(n+k)}$. The third derivative in one matrix entry is $\beta^2$ times the third centered moment of the corresponding test entry under the exponential weights. Its absolute value is at most $8\beta^2 T^3/m^{3/2}$. Replace Gaussian entries by signs one at a time. Taylor expansion at zero through degree two gives identical expected polynomial terms. The third absolute moments are bounded, so the total error is $O(nk\beta^2T^3/m^{3/2})$. Thus for an absolute constant $C_0$,
+\[
+ \E H(C)\ge \E H(G)-(3/K+C_0 K^2 T^3\sqrt\delta)n^{3/2}.
+\]
+
+\paragraph{Concentration.}
+First choose $d$ large enough that $2\abs{J_d-J}<\epsilon/8$, then $K$ large enough that $3/K<\epsilon/8$. Since $T^3\sqrt\delta\to0$ as $\delta\downarrow0$, we can next choose $\delta$ small enough that for all sufficiently large $n$,
+\[
+ \E H(C)\ge J(n\sqrt k+k\sqrt n)-\tfrac12\epsilon n^{3/2},
+ \qquad H(C)\le L(C)+\tfrac14\epsilon n^{3/2}.
+\]
+Each sign flip changes $H$ by at most $2T/\sqrt m$. Expose the $nk$ signs in order. Each increment of the conditional expectation takes two opposite values of magnitude at most $T/\sqrt m$ given the past. Its conditional exponential moment at $s$ is at most $\exp(s^2T^2/(2m))$ by the bound on the hyperbolic cosine. Multiplying and optimizing in $s$ gives
+\[
+ \Pr\big\{H(C)-\E H(C)\le-\epsilon n^{3/2}/4\big\}
+ \le\exp\left(-\frac{\epsilon^2 n^3 m}{32nk T^2}\right)
+ \le\exp\left(-\frac{\epsilon^2\delta}{64T^2}n^2\right).
+\]
+This proves Theorem~\ref{thm:tail}.
+
+\section{The margin and the remaining question}\label{sec:margin}
+With $s=1-u^4$,
+\[
+ J=\frac8\pi\int_0^1\frac{u^2}{\sqrt{\sqrt{2-u^4}}}\,du .
+\]
+For $P(z)=1+z/8+5z^2/128+15z^3/1024+195z^4/32768$, all coefficients of $2-(2-z)P(z)^4$ are nonnegative by expansion. Consequently
+\[
+ J\ge\frac{8}{\pi(11893/10000)}
+ \left(\frac13+\frac{1}{8\cdot7}+\frac{5}{128\cdot11}
+       +\frac{15}{1024\cdot15}+\frac{195}{32768\cdot19}\right)>\frac{762}{1000},
+\]
+using $(11893/10000)^4>2$ and $\pi<22/7$. Now $1/\sqrt2>7071/10000$ and $(3/2)^{3/2}/2<91856/100000$ give \eqref{eq:margin}.
+
+\paragraph{What this says about convergence.}
+Let $F(n)$ be the least maximum absolute score at order $n$. The \href{https://github.com/Robby955/mo-413935-research/blob/strict-upper-v1/paper/mo-413935-one-split.pdf}{single split criterion} would follow, for example, from a construction at orders $3l$ with score at most
+\[
+ \big(F(2l)^{2/3}+F(l)^{2/3}\big)^{3/2}+O(l^{3/2-\xi})
+ \qquad(\xi>0).
+\]
+The \href{https://github.com/Robby955/mo-413935-research/blob/strict-upper-v1/verification/StrictUpper.lean}{strict upper bound} places this target below the threshold of Corollary~\ref{cor:cross} for large $l$. Even $\exp(o(l^2))$ proposed blocks, each marginally uniform, therefore fail with probability tending to one by a union bound. This includes the edits in the corollary. Arbitrary row and column permutations and sign switches preserve $L$ and Hamming distances. This argument leaves open the possibility of a structured choice meeting the target.
+
+\paragraph{Verification.}
+Lean checks the \href{https://github.com/Robby955/mo-413935-research/blob/cross-tail-v1/verification/CrossBridge.lean}{flip bound for an arbitrary partition} and \href{https://github.com/Robby955/mo-413935-research/blob/cross-tail-v1/verification/CrossMargin.lean}{the margin from the continuous integral}. The change of variables and the probability argument are written proofs. Independent review is pending.
+\end{document}

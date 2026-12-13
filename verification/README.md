@@ -120,6 +120,26 @@ general real-target and arbitrary-threshold statement in Section 2 is a
 written extension. [Separation.lean](Separation.lean) collects additional
 axiom reports, including estimates for the independent permutation argument.
 
+## Random cross edges
+
+The [companion note](../paper/mo-413935-random-cross.pdf) studies a
+uniformly random rectangle of cross signs between groups of sizes `2l`
+and `l`. Two parts are formalized.
+
+- [CrossBridge](CrossBridge.lean) proves `SignCross.cross_le_of_signing`.
+  For any partition, an upper bound on the absolute full score bounds
+  every cross score. The proof flips all vertex signs in one group
+  and subtracts the two full scores.
+- [CrossMargin](CrossMargin.lean) proves `CrossMargin.integral_margin`.
+  Starting from the continuous integral in Section 5, it proves the
+  polynomial bound, integrates the five terms and obtains the strict
+  comparison in equation (1), including the extra 1/2000.
+
+The change of variables, Gaussian coupling, transfer to signs and
+probability estimates remain written arguments. These two modules are
+included in `./replay.sh` from `cross-tail-v1` onward, bringing the total
+to 48. The proof of `SignGap.strict_upper` is independent of both.
+
 ## Strict asymptotic bounds
 
 Run from the repository root. The scripts require Python 3.10 or newer

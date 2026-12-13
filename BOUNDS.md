@@ -86,6 +86,12 @@ this statement. A finite example alone determines neither limit.
 - [A single split][split] reduces equality of the two limits to convergence
   of one signed series comparing orders `n`, `2n` and `3n`. Its convergence
   remains unproved.
+- [Random cross edges at the two-to-one split](paper/mo-413935-random-cross.pdf)
+  shows why choosing the edges between two groups uniformly at random
+  is unlikely to work. At sizes `2l` and `l` the chance of success is at
+  most `exp(−c l²)` even with a small fixed fraction of edits and free
+  choice of all internal signs. Structured choices remain possible.
+  The probability estimate is a written proof awaiting review.
 - [Changing the order of a quadratic sign design](paper/mo-413935-changing-order.pdf)
   treats random restrictions of vanishing density and enlargement by
   local functions. It leaves room for exceptional restrictions and for
