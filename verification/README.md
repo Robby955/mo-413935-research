@@ -39,7 +39,8 @@ vector `w` with entries from −1024 to 1024. See
 Here `c` is the square of the paper's separation constant.
 For `0 < c ≤ 1/16`, `quantitative_limsup` gives the bound `1/2 − c/4096`.
 
-The [explicit bounds](../paper/mo-413935-paired-rows.pdf) have no
+The explicit [upper](../paper/mo-413935-paired-rows.pdf) and
+[lower](../paper/mo-413935-terminal-flip.pdf) bounds have no
 end-to-end formalization here. Convergence remains open.
 
 **Proof structure**
@@ -138,6 +139,35 @@ The change of variables, Gaussian coupling, transfer to signs and
 probability estimates remain written arguments. These two modules are
 included in `./replay.sh` from `cross-tail-v1` onward, bringing the total
 to 48. The proof of `SignGap.strict_upper` is independent of both.
+
+## Terminal sign change
+
+The [terminal sign change](../paper/mo-413935-terminal-flip.pdf) raises the lower
+bound on the liminf to 0.45515. The proof uses the Gaussian test in
+Section 3 of the original strict bounds paper. It changes the terminal
+sign and keeps the earlier functions fixed.
+
+Run from the repository root with Python 3.10 or later.
+
+```bash
+python3 -B verification/verify_flip.py
+```
+
+- [verify_flip.py](verify_flip.py) imports [verify_profile.py](verify_profile.py)
+  for the initial enclosures and derivatives. It checks both ends of the
+  quadrature intervals, uses monotonicity for the new integral and verifies
+  the numerical inequalities in Sections 3–5.
+- [flip_event.py](flip_event.py) encloses the probability of a sign
+  change, two conditional means and a Gaussian tail expectation. The
+  calculation uses rational arithmetic on 125 intervals split at all knots.
+- [Terminal.lean](Terminal.lean) proves `SignTerminal.product_expansion`
+  from the four finite inner products. `SignTerminal.lower_exact` gives
+  0.4551509127458 assuming the score inequality and the scalar bounds.
+  `SignTerminal.lower` gives the strict rounded conclusion.
+
+The replay above includes this module. The Gaussian test, conditioning,
+passage to the limiting signed integral and analytic error estimates
+are written proofs awaiting independent review.
 
 ## Gaussian widths and changes of order
 

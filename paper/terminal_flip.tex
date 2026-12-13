@@ -1,0 +1,251 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[hmargin=1.0in,vmargin=0.94in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={A terminal sign change for quadratic sign discrepancy}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{1em}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{1pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt}
+\begin{center}
+{\Large\bfseries A terminal sign change for quadratic sign discrepancy}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+For a signing $A$ of the edges of the complete graph put
+\[
+ F(n)=\min_A\max_{x\in\{-1,1\}^n}
+ \abs*{\sum_{1\le i<j\le n}A_{ij}x_ix_j},\qquad
+ L=\liminf_{n\to\infty}\frac{F(n)}{n^{3/2}}.
+\]
+\begin{theorem}\label{thm:main}
+We have $L>0.45515$.
+\end{theorem}
+The \href{https://github.com/Robby955/mo-413935-research/blob/paired-rows-v1/paper/mo-413935-paired-rows.pdf}{four-slope test, Section 3}, gives $L\ge0.455104621988$. Its last sign depends on one Gaussian variable and a uniform seed. We keep all earlier functions fixed and use a second Gaussian coordinate in the last decision. The sign changes with probability between $0.000220308953$ and $0.000220308954$. The gain depends on how this change affects both factors of a quadratic expression.
+
+\section{Two Gaussian coordinates}
+
+We use the Gaussian inequality in Section 3 of
+\href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf}{\emph{Strict asymptotic bounds for quadratic sign discrepancy}}.
+Let $Z_1,\ldots,Z_k$ be independent standard normals and $U$ an independent uniform variable on $[-1,1]$. Take orthonormal functions $e_j$ of $(U,Z_{<j})$ which are odd under simultaneous sign reversal and have zero mean over $U$ at almost every fixed history. For any odd $T=T(U,Z)$ with $\abs T\le1$, the inequality gives
+\begin{equation}\label{eq:score}
+ L\ge\mathcal L(T):=\sum_{j=1}^k\E[T e_j]\E[T Z_j].
+\end{equation}
+In the first factor we may subtract $\E_U T$ by centering. In the second we may replace $T$ by $\E_U T$ by independence. Thus this is precisely the earlier inequality.
+
+Use the odd continuous profile $p$ interpolating linearly between the points
+\[
+ (0,0),\quad(0.727,0.543),\quad(1.012,0.765),\quad
+ (1.168,0.905),\quad(1.238,1)
+\]
+and constant thereafter on the positive axis. With $X,Y$ standard normals of correlation $r$, set
+\[
+ q=\E[Xp(X)],\qquad K(r)=1-\E\abs{p(X)-p(Y)}-\E[p(X)p(Y)] .
+\]
+For a partition $0=r_0<r_1<\cdots<r_k=1$, define
+\[
+ l_j=\sqrt{r_j-r_{j-1}},\qquad G=\sum_j l_j Z_j,\qquad
+ R=\sgn(p(G)-U),\qquad f=R-p(G).
+\]
+Use zero for the sign of zero. Set $D_0=t_0=0$ and
+\[
+ D_j=\E[f\mid U,Z_{<j}],\qquad
+ t_j=\E D_j^2=K(r_{j-1}),\qquad
+ a_j=\sqrt{t_j-t_{j-1}},\qquad e_j=(D_j-D_{j-1})/a_j .
+\]
+The identity for $t_j$ follows by taking two independent continuations of the same prefix and using the same $U$. The four-slope argument shows that $K$ is strictly increasing and convex, with $K(0)>0$. The normalized martingale differences are orthonormal, odd and centered over the seed. In particular $\E[R e_j]=a_j$ and by Gaussian regression $\E[R Z_j]=q l_j$.
+
+Write $c=1-0.403^2$, $s=K(c)/c$. Use the partitions from the four-slope test. Starting at zero iterate $r_{j+1}=K(r_j)/s$ through $r_J$, append $c$, then divide $[c,1]$ into equal intervals. The inequality $K'(c)<s$ implies $r_J\uparrow c$. Let both $J$ and the number of tail intervals tend to infinity. Put
+\[
+ b_k=\sum_j a_j l_j,\qquad \sigma_k^2=\sum_j a_j^2-b_k^2.
+\]
+Their limits are $b$ and $\sigma^2$ respectively, where
+\begin{equation}\label{eq:limits}
+ b=\sqrt{cK(c)}+\int_c^1\sqrt{K'(r)}\,dr,\qquad
+ \sigma^2=K(1)-b^2.
+\end{equation}
+On the iterated part $a_j=\sqrt s\,l_j$. The next two terms in $b_k$ vanish in the limit. On the remaining intervals one has sums for the integral in \eqref{eq:limits}. First work away from $1$, then use Cauchy--Schwarz to bound the omitted contribution by the square root of its length times $\sqrt{K(1)}$. The estimates below give $\sigma>0$. For sufficiently fine partitions put
+\[
+ W=\sum_j\frac{a_j-b_k l_j}{\sigma_k} Z_j.
+\]
+By construction $G,W$ are independent standard normals, independent also of $U$.
+
+\section{The sign change and its exact cost}
+
+Let $E$ be the event
+\[
+ -1.238\le G\le0,\qquad -4.2\le W\le-3.1,\qquad U<p(G).
+\]
+Let $-E$ be its reflection under simultaneous sign reversal. Put
+\[
+ P=2\Prb(E),\quad g=\E[-G\mid E],\quad u=\E[-W\mid E],
+ \qquad T=R-2\mathbf1_E+2\mathbf1_{-E}.
+\]
+The constants $P,g,u$ are independent of the partition. We have $R=1$ on $E$ and $R=-1$ on $-E$, so $T$ is admissible in \eqref{eq:score}. Keep the original $e_j$. Define
+\[
+ d_j=\E[e_j\mid E],\qquad B_k=\sum_j l_j d_j,\qquad
+ \eta_k=\sum_j a_jd_j=\E[D_k\mid E]\le2.
+\]
+Reflection and regression give
+\[
+ \E[T e_j]=a_j-2Pd_j,\qquad
+ \E[T Z_j]=q l_j+2P\left(g l_j+u\,\frac{a_j-b_k l_j}{\sigma_k}\right).
+\]
+Multiplying and summing yields the exact identity
+\begin{equation}\label{eq:change}
+ \mathcal L(T)=qb_k+2P\left[
+ b_k g+\sigma_k u-
+ \left(q+2P\left(g-\frac{b_k u}{\sigma_k}\right)\right)B_k
+ -\frac{2Pu}{\sigma_k}\eta_k\right].
+\end{equation}
+This collects the terms containing $B_k$ before any estimates. We next bound its limit from above.
+
+\section{A signed integral for the conditional projection}
+
+Write $w_0=1/\sqrt s$ and define $w(r)=w_0$ for $0\le r<c$ and $w(r)=1/\sqrt{K'(r)}$ for $c\le r<1$, with $w(1)=0$. The latter is the limiting value by the four-slope formula for $K'$. Set
+\[
+ I=\int_0^1 w(r)\,dr,\qquad
+ z(r)=\frac{br-\int_0^r 1/w(v)\,dv}{\sigma},\qquad
+ \nu=-dw=\nu_+-J_c\delta_c.
+\]
+Here $\nu_+$ is the positive Stieltjes measure on the decreasing tail with mass $w(c)$ and $J_c=w(c)-w_0>0$. There is no endpoint atom at zero. In particular $z(0)=z(1)=0$. By integration by parts
+\begin{equation}\label{eq:mom}
+ \int r\,d\nu=I,\qquad
+ \int z\,d\nu=(bI-1)/\sigma.
+\end{equation}
+Section~\ref{sec:cert} gives the bounds
+\[
+ 0.676<\sqrt{K'(c)}<\sqrt s<0.679<b<0.73683,\qquad
+ \sigma>0.23222 .
+\]
+The function $z$ is nonnegative on the initial segment and concave on $[c,1]$ with nonnegative endpoint values. Since $1/w\ge0.676$,
+\begin{equation}\label{eq:z}
+ 0\le z(r)\le (b-0.676)r/\sigma\le0.265r.
+\end{equation}
+
+For $c\le r\le1$, given $G,W,U$, let $Y_r$ be a Gaussian variable of conditional mean $rG-z(r)W$ and variance $1-r^2-z(r)^2$, using a fresh independent normal. Write
+\[
+ D(r)=\E[\sgn(p(Y_r)-U)-p(Y_r)\mid E].
+\]
+\begin{lemma}\label{lem:limit}
+The limit of $B_k$ equals $B=\int D(r)\,d\nu(r)$.
+\end{lemma}
+\begin{proof}
+For the conditional mean of $D_j$ on $E$, generate $G$ up to $r_{j-1}$ and replace the remaining increments by independent copies. The new Gaussian has covariance $r=r_{j-1}$ with $G$ and covariance
+\[
+ \frac{\sum_{i<j}a_i l_i-b_k r}{\sigma_k}
+\]
+with $W$. Its regression on $G,W$ therefore gives the stated law in the limit. In detail, the partial sums converge to $\int_0^r 1/w$ by the argument for \eqref{eq:limits}. Convergence along the partition points is uniform, by monotonicity of the cumulative sums and continuity of the limiting integral. The limiting residual variance is nonnegative as a limit of variances. For any sequence of these points tending to $r\in[c,1]$, couple the independent residuals by one normal. The sign converges almost surely because $U$ is continuous and independent of the Gaussian variables before conditioning. Dominated convergence applies with the indicator of $E$. This proves continuity of $D(r)$ and uniform convergence of the conditional expectations at the partition points by compactness.
+
+Now $B_k$ is the conditional mean of $\sum_j (l_j/a_j)(D_j-D_{j-1})$. Through $J$ the sum telescopes to $w_0D_J$. The terms for $j=J+1,J+2$ have combined squared norm $l_{J+1}^2+l_{J+2}^2\to0$, hence vanishing conditional mean since $\Prb(E)$ is fixed and positive. On the remaining tail, $l_j/a_j$ is the inverse square root of the secant slope of $K$ on the preceding interval. These weights decrease from a value tending to $w(c)$ to one tending to zero. They converge to the continuous tail values of $w$ uniformly by the mean value theorem. Summation by parts gives a boundary term tending to $-w(c)D(c)$ and a sum of successive weight drops against the conditional expectations, tending to $\int D\,d\nu_+$. Indeed the total drop is bounded, and on a fixed subdivision its masses converge by telescoping. Uniform continuity of $D$ permits refinement. The initial contribution $w_0D(c)$ leaves exactly the negative atom in $\nu$.
+\end{proof}
+
+\section{Bounding the positive tail and the jump}\label{sec:loss}
+
+On $E$ put $x=-G$, $y=-W$. For $r\ge c$ the conditional mean of $Y_r$ is $M=-rx+z(r)y$ and its conditional standard deviation is at most $\sqrt{1-c^2}<0.55$. The piecewise linear profile satisfies
+\[
+ p(v)\ge 0.78v-0.035-(0.78v-1.035)_+,\qquad v\in\R,
+\]
+by checking its knots and the constant extensions. Define, for a standard normal $N$,
+\[
+ H(m)=\E(0.78(m+0.55N)-1.035)_+ .
+\]
+Increasing the variance increases this expectation by convexity. Bounding the sign by one gives
+\[
+ D(r)\le1.035-0.78\,\E[M\mid E]+\E[H(M)\mid E].
+\]
+From \eqref{eq:z}, $M\le(z(r)/0.265)(0.265y-x)_+$. The function $H$ is increasing and convex, so
+\[
+ H(M)\le H(0)+\frac{z(r)}{0.265}H\big((0.265y-x)_+\big).
+\]
+Section~\ref{sec:cert} verifies $H(0)<0.0012$ and $\E[H((0.265y-x)_+)\mid E]<0.022$.
+
+For the atom at $c$ we need a lower bound. For every $v$,
+$\sgn(p(v)-U)-p(v)\ge-1-U$ almost surely. Given $G,W$ on $E$, the seed is uniform between $-1$ and $p(G)\le0$. Thus $D(c)\ge-1/2$. Also
+\[
+ \E[M\mid E]_{r=c}=c\left((b-\sqrt s)u/\sigma-g\right)>0.
+\]
+Consequently the integral of the mean against $\nu_+$ is at least its integral against $\nu$. Equations \eqref{eq:mom} and \eqref{eq:z} give
+\[
+ \int z\,d\nu_+\le(bI-1)/\sigma+0.265J_c<0.1643.
+\]
+Combining these bounds,
+\begin{equation}\label{eq:B}
+ B\le1.0362w(c)+\frac{0.022\cdot0.1643}{0.265}
+       +\frac{J_c}2-0.78\left(\frac{(bI-1)u}{\sigma}-Ig\right)<1.550 .
+\end{equation}
+
+\section{Rational enclosures and conclusion}\label{sec:cert}
+
+All decimal inputs are exact. The companion
+\href{https://github.com/Robby955/mo-413935-research/blob/terminal-flip-v1/verification/verify_flip.py}{rational calculation}
+uses the kernel enclosures, integer square roots and Simpson bounds proved in Section 3 of the four-slope paper. It runs both endpoints through the same $4096$-subinterval calculation, using opposite signs for the quadrature errors. For $I$ it adds $cw_0$ to lower and upper rectangle sums on the tail. The nodes are $r_i=1-0.403^2(i/4096)^4$ in reverse order. Use $w(1)=0$ and, for $i>0$, $w(r_i)=\sqrt{0.403(i/4096)^2/V(i/4096)}$ with $V$ as in that paper. Monotonicity on the tail gives the enclosure without differentiating $w$. The resulting bounds include
+\[
+ \begin{aligned}
+ 0.736829&< b <0.73683, &0.23222&<\sigma<0.23223,\\
+ 1.40847&< I <1.40856, &0.61765&<q<0.617653,\\
+ 0&<J_c<0.0043, &w(c)&<1.4777,\qquad qb>0.455104621988 .
+ \end{aligned}
+\]
+Here the last bound on $qb$ uses the unrounded enclosures.
+
+The separate \href{https://github.com/Robby955/mo-413935-research/blob/terminal-flip-v1/verification/flip_event.py}{event calculation} uses the standard normal density $\phi$ and distribution function $\Phi$. Conditional on $E$, $x,y$ are independent with densities proportional to
+\[
+ (1-p(x))\phi(x)\mathbf1_{[0,1.238]}(x),\qquad
+ \phi(y)\mathbf1_{[3.1,4.2]}(y).
+\]
+The product of the normalizing integrals is $P$ because reflection cancels the factor $1/2$ from the seed. The first two moments of the normal density on an interval follow by integrating $\phi'=-x\phi$. For the loss estimate split each linear segment of $p$ into intervals of length $0.01$, shortening the last one as needed. Use the exact mass enclosure on each interval and the left endpoint for $x$, since the integrand decreases with $x$. As a function of $y$ the integrand is convex. Its chord between $3.1$ and $4.2$, evaluated at the upper bound for $u$, gives an upper bound for its average. To evaluate $H(m)$ use
+\[
+ H(m)=a\phi(d/a)-d\big(1-\Phi(d/a)\big),\qquad
+ a=0.78\cdot0.55,\quad d=1.035-0.78m .
+\]
+The arguments of $\phi$ and $\Phi$ have absolute value at most $4.2$. The exponential series for the density and its termwise integral for $\Phi$ are bounded by the partial sums through indices 72 and 73, since the alternating tails decrease by then. This gives the two bounds for $H$ in Section~\ref{sec:loss} and
+\[
+ \begin{aligned}
+ 0.000220308953&\le P\le0.000220308954,\\
+ 0.390333812576&\le g\le0.390333812577,\\
+ 3.361646210569&\le u\le3.361646210570 .
+ \end{aligned}
+\]
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:main}]
+Taking the lower limit in \eqref{eq:change}, use Lemma~\ref{lem:limit}, $\eta_k\le2$, and the inequalities
+\[
+ bg+\sigma u\ge1.0682,\qquad
+ 0<q+2P(g-bu/\sigma)<0.61314,\qquad
+ 4Pu/\sigma<0.01277 .
+\]
+By \eqref{eq:score} and \eqref{eq:B},
+\[
+ \begin{aligned}
+ L&\ge 0.455104621988+
+ 2\cdot0.0002203\,(1.0682-0.61314\cdot1.550-0.01277)\\
+ &=0.4551509127458>0.45515 .
+ \end{aligned}
+\]
+\end{proof}
+
+\paragraph{Scope.}
+The \href{https://github.com/Robby955/mo-413935-research/blob/terminal-flip-v1/verification/Terminal.lean}{Lean file} checks the finite product expansion and the final implication from numerical hypotheses. The Gaussian test, passage to the signed integral and analytic bounds behind the rational calculation remain written arguments awaiting independent review. The original question asks whether the sequence converges. This estimate raises the lower endpoint without establishing convergence.
+
+\end{document}

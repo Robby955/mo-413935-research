@@ -23,13 +23,15 @@ quadratic form `xᵀAx` counts each edge twice. Divide that score by two.
 \begin{array}{lcc}
 \text{Manuscript} & \text{Lower bound} & \text{Upper bound} \\
 \text{25 Jul 2026} & C_- \ge 1/\pi & C_+ \le 1/2 \\
-\text{12 Dec 2026} & C_- > 0.4551046 & C_+ \le 1/2-2^{-25}
+\text{12 Dec 2026} & C_- > 0.45515 & C_+ \le 1/2-2^{-25}
 \end{array}
 ```
 
 [Lean proves the strict inequality](verification/StrictUpper.lean)
 `C₊ < 1/2` with a fixed positive gap for all sufficiently large orders.
-The two December numbers come from
+The lower endpoint comes from
+[A terminal sign change](paper/mo-413935-terminal-flip.pdf).
+The upper bound comes from
 [Paired coordinates and a four-slope test](paper/mo-413935-paired-rows.pdf).
 The upper endpoint is 0.4999999701976776123046875. Both numerical
 bounds are manuscript results awaiting independent review.
@@ -69,6 +71,11 @@ bounds are manuscript results awaiting independent review.
 - **12 Dec 2026** · [Four-slope Gaussian test, Section 3][paired].
   A [rational calculation](verification/verify_profile.py) gives the lower
   endpoint 0.455104621988 for this test, above 0.4551046.
+- **12 Dec 2026** · [A terminal sign change](paper/mo-413935-terminal-flip.pdf).
+  A second Gaussian coordinate determines where to reverse the last sign.
+  The [rational check](verification/verify_flip.py) gives a lower
+  endpoint of 0.4551509127458. [Lean checks](verification/README.md#terminal-sign-change)
+  the expansion and final implication. The analytic proof awaits review.
 
 The December drafts credit Rob Sneiderman with Astra 6.3.
 Dates refer to manuscripts. The history covers the sources linked here

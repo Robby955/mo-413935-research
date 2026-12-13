@@ -17,7 +17,7 @@ F(n)=\min_A M(A).
 2026 manuscripts give a narrower interval for every subsequential limit.
 
 ```math
-0.4551046
+0.45515
 < \liminf_{n\to\infty}\frac{F(n)}{n^{3/2}}
 \le \limsup_{n\to\infty}\frac{F(n)}{n^{3/2}}
 \le \frac12-2^{-25}.
@@ -26,10 +26,11 @@ F(n)=\min_A M(A).
 [Bounds and their history](BOUNDS.md) ·
 [Submit a bound or check](https://github.com/Robby955/mo-413935-research/issues/new?template=bound.yml) ·
 [Original bounds paper](paper/mo-413935-strict-bounds.pdf) ·
-[New bounds paper](paper/mo-413935-paired-rows.pdf) ·
+[Upper bound](paper/mo-413935-paired-rows.pdf) ·
+[Lower bound](paper/mo-413935-terminal-flip.pdf) ·
 [Gaussian comparison across orders](paper/mo-413935-gaussian-widths.pdf) ·
 [Three-page convergence note](paper/mo-413935-one-split.pdf) ·
-[LaTeX source](paper/paired_rows.tex) ·
+[Lower bound source](paper/terminal_flip.tex) ·
 [Lean proof of the strict bound](verification/StrictUpper.lean) ·
 [Discrete separation proof](paper/mo-413935-discrete-separation.pdf) ·
 [Verification](verification/README.md#lean-upper-bound) ·
@@ -50,13 +51,20 @@ between two finite sets of coordinate values. A
 matches that survive a random permutation. One row of the matrix suffices
 to detect a conflict, giving a gap of `2^(-56)`.
 
-The [new paper](paper/mo-413935-paired-rows.pdf) starts with a parity observation.
+The [paired coordinates paper](paper/mo-413935-paired-rows.pdf) starts with a parity observation.
 Two signs have even sum and even difference. One equation per
 pair of coordinates is enough to constrain their residues. Counting
 the possible words on a lattice gives a gap of `2^(-25)`. This puts the
 upper endpoint at 0.4999999701976776123046875. Section 3 uses a
 piecewise linear function with four slopes in the Gaussian test,
 raising the lower bound from 0.4550648 to 0.4551046.
+
+[A terminal sign change](paper/mo-413935-terminal-flip.pdf) raises it to
+**0.45515**. A second Gaussian coordinate flags a small set of cases
+where changing the final decision improves the test. This changes the
+sign on about 0.022% of outcomes. The
+[rational calculation](verification/verify_flip.py) gives a lower
+endpoint of 0.4551509127458 for the modified test.
 
 ![The symmetric construction uses 288 copies of a transform, 288 of its transpose and 448 of a symmetric transform. Signs are omitted.](figures/sign_frame.svg)
 
@@ -79,8 +87,9 @@ transforms. Neither assumes convergence.
 
 Rob Sneiderman with Astra 6.3, 12 December 2026. The
 [replay instructions](verification/README.md#lean-upper-bound) cover the
-qualitative strict upper bound and
-[parts of the new argument](verification/README.md#paired-coordinates-and-the-four-slope-test).
+qualitative strict upper bound and parts of the
+[upper](verification/README.md#paired-coordinates-and-the-four-slope-test)
+and [lower](verification/README.md#terminal-sign-change) arguments.
 The full proofs of the specific gap `2^(-25)` and of the lower bound are
 written arguments. Exact arithmetic checks both numerical certificates.
 Independent review is pending.
@@ -111,6 +120,10 @@ asymptotic ceiling.
 
 ## Focused outputs
 
+- [A terminal sign change for quadratic sign discrepancy](paper/mo-413935-terminal-flip.pdf)
+  raises the lower bound to 0.45515. See the
+  [source](paper/terminal_flip.tex), [certificate](verification/verify_flip.py)
+  and [Lean algebra](verification/Terminal.lean).
 - [Gaussian widths and changes of order for quadratic signs](paper/mo-413935-gaussian-widths.pdf)
   compares the noisy optima at orders `m` and `m+k`. At fixed positive
   noise the difference is at most a constant times `k/(m+k)` for
@@ -119,7 +132,7 @@ asymptotic ceiling.
   [source](paper/gaussian_widths.tex) and
   [scope of the Lean checks](verification/README.md#gaussian-widths-and-changes-of-order).
 - [Paired coordinates and a four-slope test for quadratic signs](paper/mo-413935-paired-rows.pdf)
-  gives the current interval. See the
+  gives the current upper bound and the earlier lower bound. See the
   [upper checks](verification/verify_paired.py),
   [lower checks](verification/verify_profile.py) and
   [Lean estimates](verification/Paired.lean).
@@ -128,7 +141,7 @@ asymptotic ceiling.
   a product set. [Source](paper/close_matches.tex) and
   [numerical checks](verification/verify_matches.py).
 - [Strict asymptotic bounds for quadratic sign discrepancy](paper/mo-413935-strict-bounds.pdf)
-  gives the new interval, bounds for the square Gale–Berlekamp switching
+  gives the original strict bounds, results for the square Gale–Berlekamp switching
   game and constraints on possible proofs of convergence.
 - [A discrete proof of finite-alphabet separation](paper/mo-413935-discrete-separation.pdf)
   gives another proof of Section 6 using finite entropies, permutations
@@ -345,7 +358,7 @@ The following smaller checks use Python 3.10 or later and Lean 4.28.0.
 Each runs with its language's standard library.
 
 ```bash
-(cd verification && python3 verify_profile.py && python3 verify_paired.py)
+(cd verification && python3 verify_profile.py && python3 verify_flip.py && python3 verify_paired.py)
 python3 verification/verify_constant.py
 python3 verification/verify_frame.py --compare-lean
 lean +leanprover/lean4:v4.28.0 -j1 verification/Frame.lean
@@ -388,6 +401,9 @@ cc -std=c11 -O3 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
 Build the focused manuscripts with the following commands.
 
 ```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -jobname=mo-413935-terminal-flip \
+  -output-directory=paper paper/terminal_flip.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error \
   -jobname=mo-413935-gaussian-widths \
   -output-directory=paper paper/gaussian_widths.tex

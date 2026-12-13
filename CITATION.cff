@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "For the bounds, cite the research draft below. Rob Sneiderman directed the project. GPT-6.3 Astra was a model used in the mathematical work."
+message: "For the upper bound, cite the draft below. For the lower bound, see SneidermanAstra2026Terminal in CITATION.bib. Rob Sneiderman directed the project. GPT-6.3 Astra was a model used in the mathematical work."
 title: "Quadratic sign discrepancy for MathOverflow 413935"
 type: software
 authors:
