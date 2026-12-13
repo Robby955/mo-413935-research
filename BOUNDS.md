@@ -23,16 +23,16 @@ quadratic form `xᵀAx` counts each edge twice. Divide that score by two.
 \begin{array}{lcc}
 \text{Manuscript} & \text{Lower bound} & \text{Upper bound} \\
 \text{25 Jul 2026} & C_- \ge 1/\pi & C_+ \le 1/2 \\
-\text{12 Dec 2026} & C_- > 0.4550648 & C_+ \le 1/2-2^{-56}
+\text{12 Dec 2026} & C_- > 0.4551046 & C_+ \le 1/2-2^{-25}
 \end{array}
 ```
 
 [Lean proves the strict inequality](verification/StrictUpper.lean)
 `C₊ < 1/2` with a fixed positive gap for all sufficiently large orders.
-The specific gap in the table comes from
-[Counting close matches](paper/mo-413935-close-matches.pdf).
-It is too small to change the usual decimal display. The numerical gap and the analytic
-lower bound await independent review.
+The two December numbers come from
+[Paired coordinates and a four-slope test](paper/mo-413935-paired-rows.pdf).
+The upper endpoint is 0.4999999701976776123046875. Both numerical
+bounds are manuscript results awaiting independent review.
 
 ### Upper bounds on the limsup
 
@@ -55,6 +55,10 @@ lower bound await independent review.
   [Lean and exact arithmetic](verification/README.md#counting-close-matches)
   check the frame grids, the column estimate and the numerical margins.
   The entropy argument awaits independent review.
+- **12 Dec 2026** · [Paired coordinates, Sections 1–2][paired].
+  An average over variance thresholds bounds the count of lattice words.
+  One congruence per pair of sites suffices. The gap is `2^(-25)`.
+  [Checks and scope](verification/README.md#paired-coordinates-and-the-four-slope-test).
 
 ### Lower bounds on the liminf
 
@@ -62,6 +66,9 @@ lower bound await independent review.
 - **12 Dec 2026** · [December draft, Sections 1–5][dec]. Repeated vertex
   tests use both signs of the score. [Rational interval arithmetic][checks]
   on 4,096 intervals gives a lower bound of 0.4550648768 on the test score.
+- **12 Dec 2026** · [Four-slope Gaussian test, Section 3][paired].
+  A [rational calculation](verification/verify_profile.py) gives the lower
+  endpoint 0.455104621988 for this test, above 0.4551046.
 
 The December drafts credit Rob Sneiderman with Astra 6.3.
 Dates refer to manuscripts. The history covers the sources linked here
@@ -125,3 +132,4 @@ a bound and identify any withdrawn claim.
 [dec]: https://github.com/Robby955/mo-413935-research/blob/f67692ecd8ff441cd98453bc5b0e680009cfe39b/paper/mo-413935-strict-bounds.pdf
 [checks]: https://github.com/Robby955/mo-413935-research/blob/f67692ecd8ff441cd98453bc5b0e680009cfe39b/verification/README.md#strict-asymptotic-bounds
 [split]: https://github.com/Robby955/mo-413935-research/blob/bb751c335bc77e429dc6c9213b5d35adc9bfc0a2/paper/mo-413935-one-split.pdf
+[paired]: https://github.com/Robby955/mo-413935-research/blob/paired-rows-v1/paper/mo-413935-paired-rows.pdf

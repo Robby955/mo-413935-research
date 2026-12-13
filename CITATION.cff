@@ -8,13 +8,13 @@ authors:
 repository-code: "https://github.com/Robby955/mo-413935-research"
 preferred-citation:
   type: unpublished
-  title: "Strict asymptotic bounds for quadratic sign discrepancy"
+  title: "Paired coordinates and a four-slope test for quadratic signs"
   authors:
     - family-names: Sneiderman
       given-names: Rob
-    - name: "GPT-6.3 Astra"
+    - name: "Astra 6.3"
   year: 2026
   month: 12
-  version: "1"
+  version: "paired-rows-v1"
   notes: "Research draft, 12 December 2026. GPT-6.3 Astra is a model credit. Convergence remains open."
-  url: "https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf"
+  url: "https://github.com/Robby955/mo-413935-research/blob/paired-rows-v1/paper/mo-413935-paired-rows.pdf"

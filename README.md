@@ -17,18 +17,18 @@ F(n)=\min_A M(A).
 2026 manuscripts give a narrower interval for every subsequential limit.
 
 ```math
-0.4550648
+0.4551046
 < \liminf_{n\to\infty}\frac{F(n)}{n^{3/2}}
 \le \limsup_{n\to\infty}\frac{F(n)}{n^{3/2}}
-\le \frac12-2^{-56}.
+\le \frac12-2^{-25}.
 ```
 
 [Bounds and their history](BOUNDS.md) ·
 [Submit a bound or check](https://github.com/Robby955/mo-413935-research/issues/new?template=bound.yml) ·
 [Original bounds paper](paper/mo-413935-strict-bounds.pdf) ·
-[Improved upper bound](paper/mo-413935-close-matches.pdf) ·
+[New bounds paper](paper/mo-413935-paired-rows.pdf) ·
 [Three-page convergence note](paper/mo-413935-one-split.pdf) ·
-[LaTeX source](paper/strict_bounds.tex) ·
+[LaTeX source](paper/paired_rows.tex) ·
 [Lean proof of the strict bound](verification/StrictUpper.lean) ·
 [Discrete separation proof](paper/mo-413935-discrete-separation.pdf) ·
 [Verification](verification/README.md#lean-upper-bound) ·
@@ -47,9 +47,15 @@ eigenspace. A 32-by-32 matrix turns that event into an impossible match
 between two finite sets of coordinate values. A
 [second argument](paper/mo-413935-close-matches.pdf) counts the near
 matches that survive a random permutation. One row of the matrix suffices
-to detect a conflict. This improves the explicit gap to `2^(-56)`. Use the
-exact expression above since ordinary floating point rounds the upper
-bound to 0.5.
+to detect a conflict, giving a gap of `2^(-56)`.
+
+The [new paper](paper/mo-413935-paired-rows.pdf) starts with a parity observation.
+Two signs have even sum and even difference. One equation per
+pair of coordinates is enough to constrain their residues. Counting
+the possible words on a lattice gives a gap of `2^(-25)`. This puts the
+upper endpoint at 0.4999999701976776123046875. Section 3 uses a
+piecewise linear function with four slopes in the Gaussian test,
+raising the lower bound from 0.4550648 to 0.4551046.
 
 ![The symmetric construction uses 288 copies of a transform, 288 of its transpose and 448 of a symmetric transform. Signs are omitted.](figures/sign_frame.svg)
 
@@ -73,8 +79,8 @@ transforms. Neither assumes convergence.
 Rob Sneiderman with Astra 6.3, 12 December 2026. The
 [replay instructions](verification/README.md#lean-upper-bound) cover the
 qualitative strict upper bound and
-[parts of the new argument](verification/README.md#counting-close-matches).
-The full proofs of the specific gap `2^(-56)` and of the lower bound are
+[parts of the new argument](verification/README.md#paired-coordinates-and-the-four-slope-test).
+The full proofs of the specific gap `2^(-25)` and of the lower bound are
 written arguments. Exact arithmetic checks both numerical certificates.
 Independent review is pending.
 
@@ -104,6 +110,11 @@ asymptotic ceiling.
 
 ## Focused outputs
 
+- [Paired coordinates and a four-slope test for quadratic signs](paper/mo-413935-paired-rows.pdf)
+  gives the current interval. See the
+  [upper checks](verification/verify_paired.py),
+  [lower checks](verification/verify_profile.py) and
+  [Lean estimates](verification/Paired.lean).
 - [Counting close matches in quadratic sign discrepancy](paper/mo-413935-close-matches.pdf)
   proves the improved explicit gap by bounding the number of inputs near
   a product set. [Source](paper/close_matches.tex) and
@@ -326,6 +337,7 @@ The following smaller checks use Python 3.10 or later and Lean 4.28.0.
 Each runs with its language's standard library.
 
 ```bash
+(cd verification && python3 verify_profile.py && python3 verify_paired.py)
 python3 verification/verify_constant.py
 python3 verification/verify_frame.py --compare-lean
 lean +leanprover/lean4:v4.28.0 -j1 verification/Frame.lean
@@ -368,6 +380,9 @@ cc -std=c11 -O3 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
 Build the focused manuscripts with the following commands.
 
 ```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -jobname=mo-413935-paired-rows \
+  -output-directory=paper paper/paired_rows.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error \
   -jobname=mo-413935-changing-order \
   -output-directory=paper paper/changing_order.tex

@@ -39,10 +39,8 @@ vector `w` with entries from −1024 to 1024. See
 Here `c` is the square of the paper's separation constant.
 For `0 < c ≤ 1/16`, `quantitative_limsup` gives the bound `1/2 − c/4096`.
 
-The explicit gaps in the
-[December paper](../paper/mo-413935-strict-bounds.pdf) and
-[Counting close matches](../paper/mo-413935-close-matches.pdf) and the
-analytic lower bound have no end-to-end formalization here. Convergence remains open.
+The [explicit bounds](../paper/mo-413935-paired-rows.pdf) have no
+end-to-end formalization here. Convergence remains open.
 
 **Proof structure**
 
@@ -140,6 +138,41 @@ The change of variables, Gaussian coupling, transfer to signs and
 probability estimates remain written arguments. These two modules are
 included in `./replay.sh` from `cross-tail-v1` onward, bringing the total
 to 48. The proof of `SignGap.strict_upper` is independent of both.
+
+## Paired coordinates and the four-slope test
+
+[Theorem 1](../paper/mo-413935-paired-rows.pdf) gives an explicit gap of
+`2^(-25)` on the upper side and a lower bound above 0.4551046. These
+are written proofs. Run the checks from the repository root using
+Python 3.10 or later. The scripts use the standard library.
+The last command rebuilds the PDF with TeX Live.
+
+```bash
+python3 verification/verify_frame.py --compare-lean
+python3 verification/verify_paired.py
+python3 verification/verify_profile.py
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -jobname=mo-413935-paired-rows \
+  -output-directory=paper paper/paired_rows.tex
+```
+
+- [verify_paired.py](verify_paired.py) reconstructs the 18 directions.
+  It checks both projections, the two exceptional supports, the rates
+  0.143, 0.008 and 0.006, and the conversion to a gap at order `32h`.
+  The logarithm bounds use positive Taylor sums for the exponential.
+- [verify_profile.py](verify_profile.py) encloses the four-slope Gaussian
+  test with rational arithmetic on 4,096 intervals. The lower endpoint
+  truncated to 12 decimal places is 0.455104621988. The derivative and
+  rounding error estimates used by the script are in Section 3.
+- [Paired.lean](Paired.lean) proves the entropy lower bound for laws
+  whose atoms are at most 0.9 and the mass estimate for paired words
+  related by a permutation. It checks the final rate comparison and gap.
+  A fresh local build and kernel replay covered 52 modules at `paired-rows-v1`.
+
+The lattice estimate, the construction and probability argument as a
+whole, the Gaussian test and its analytic error bounds await independent
+review. The unconditional Lean theorem `SignGap.strict_upper` uses a
+separate argument and supplies an unspecified positive gap.
 
 ## Counting close matches
 

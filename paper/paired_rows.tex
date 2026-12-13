@@ -1,0 +1,571 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=0.94in,vmargin=0.925in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={Paired coordinates and a four-slope test for quadratic signs}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{1em}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{1pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt}
+\begin{center}
+{\Large\bfseries Paired coordinates and a four-slope test for quadratic signs}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+For a signing $A$ of the edges of the complete graph, let
+\[
+ F(n)=\min_A\max_{x\in\{-1,1\}^n}
+ \abs*{\sum_{1\le i<j\le n} A_{ij}x_ix_j}.
+\]
+\begin{theorem}\label{thm:main}
+For $a_n=F(n)/n^{3/2}$, we have
+\[
+ 0.4551046<\liminf_{n\to\infty}a_n
+ \le\limsup_{n\to\infty}a_n\le\frac12-2^{-25}.
+\]
+\end{theorem}
+The upper endpoint is $0.4999999701976776123046875$. The previous \href{https://github.com/Robby955/mo-413935-research/blob/close-matches-v1/paper/mo-413935-close-matches.pdf}{counting note}
+gave a gap of $2^{-56}$ below one half. We can now leave half the Walsh coefficients unspecified. Two signs always have even sum and even difference, so one coefficient per pair is enough to constrain both residues. A lattice count gives a further saving. For the lower bound we keep the Gaussian test but change the conditional mean of its last sign.
+
+Sections~\ref{sec:pair-count} and~\ref{sec:paired} give the upper bound. Section~\ref{sec:profile} gives the lower bound independently. Both numerical bounds are written proofs awaiting independent review. The \href{https://github.com/Robby955/mo-413935-research/blob/paired-rows-v1/verification/README.md#paired-coordinates-and-the-four-slope-test}{verification guide}
+distinguishes the finite calculations from the Lean proof of a strict upper bound with an unspecified positive gap.
+
+\section{Counting lattice inputs by an average over variance thresholds}
+\label{sec:pair-count}
+
+We use the random flat matrices and the smoothed permutation estimates from
+Sections 1--3 of \emph{Counting close matches in quadratic sign discrepancy},
+called the counting note below. We replace its bound on the number of inputs
+in a histogram class and retain the entropy of the random row set in the
+projection estimate. The earlier size limit on the input alphabet was used only for the decoding penalty that we discard here. An average over thresholds then removes the individual
+block variances. Here a flat matrix of order $N$ is orthogonal with
+entries $\pm1/\sqrt N$. We use natural logarithms with $\log 0=-\infty$
+for the log of a count.
+
+For $\lambda>0$ put
+\[
+ \Theta(\lambda)=\sum_{j\in\mathbb Z}e^{-\lambda j^2},
+ \qquad
+ v(\lambda)=\frac{\sum_{j\in\mathbb Z}j^2 e^{-\lambda j^2}}{\Theta(\lambda)}.
+\]
+Define $\Psi(0)=0$ and
+\begin{equation}\label{eq:psi-integral}
+ \Psi(x)=x\int_0^\infty \log\big(1+v(\lambda)/x\big)\,d\lambda
+ \qquad (x>0).
+\end{equation}
+
+\begin{theorem}\label{thm:pair-count}
+Let $D,F\subset\R$ be finite nonempty sets, with
+$D\subset b_0+\Delta\mathbb Z$ for some $b_0\in\R$ and $\Delta>0$.
+For every $a\ge0$ and $\epsilon>0$, all orders $N=12^b2^t$ with
+nonnegative integers $b,t$ and $t$ sufficiently large uniformly in $b$
+admit a flat matrix $U$ satisfying
+\begin{equation}\label{eq:pair-count}
+ \frac1N\log\#\{x\in D^N:\dist(Ux,F^N)\le a\sqrt N\}
+ \le \Psi\!\left(\left(\frac{\card F\,a}{\Delta}\right)^2\right)+\epsilon .
+\end{equation}
+One matrix can satisfy a fixed finite list of these requirements.
+The function $\Psi$ is continuous, increasing and concave on $[0,\infty)$.
+For $x>0$ and $\log_+ y=\max(0,\log y)$, with $\log_+0=0$, it satisfies
+\begin{equation}\label{eq:psi-upper}
+ \Psi(x)\le
+ 2x\log\left(1+\frac1{4x}\right)+\frac12\log(1+4x)
+ +x\left(\frac{\pi^2}{6}+\frac12\log_+^2\frac{2e^{-2}}x\right).
+\end{equation}
+\end{theorem}
+
+\paragraph{The lattice entropy function.}
+Write
+\[
+ g(w)=\inf_{\lambda>0}\{\lambda w+\log\Theta(\lambda)\}
+ \qquad (w\ge0).
+\]
+For any center $z\in\R^s$, a ball of squared radius $s\Delta^2 w$
+about $z$ contains at most $\exp(sg(w))$ words of $D^s$. Indeed,
+weight each word $x$ by $\exp(-\lambda\norm{x-z}_2^2/\Delta^2)$.
+The sum of the weights is at most $\Theta(\lambda)^s$ since
+\begin{equation}\label{eq:theta-shift}
+ \sum_{j\in\mathbb Z}e^{-\lambda(j-y)^2}
+ =\sqrt{\pi/\lambda}\sum_{r\in\mathbb Z}e^{-\pi^2r^2/\lambda}\cos(2\pi r y)
+ \le \Theta(\lambda).
+\end{equation}
+The equality is the Fourier series of the periodized Gaussian.
+Integrating the series on the left against each Fourier character over
+one period gives the Gaussian Fourier integral on the whole line.
+The resulting Fourier coefficients are absolutely summable.
+In particular, at $y=0$ this proves
+$\Theta(\lambda)=\sqrt{\pi/\lambda}\,\Theta(\pi^2/\lambda)$.
+
+We give details of the probability measure that will average the thresholds.
+Under the law with probabilities $e^{-\lambda j^2}/\Theta(\lambda)$,
+$v(\lambda)$ is the second moment and
+\[
+ v=-(\log\Theta)',\qquad
+ v'(\lambda)=-\operatorname{Var}(j^2)<0.
+\]
+All differentiations hold by local uniform convergence. The transformation
+of $\Theta$ gives
+\begin{equation}\label{eq:theta-reflection}
+ 2\lambda v(\lambda)=1-2(\pi^2/\lambda)v(\pi^2/\lambda).
+\end{equation}
+For $\lambda\ge2$ set $r=e^{-\lambda}<1/7$. Since
+$j^2\le4^{j-1}$ and $j^2-1\ge3(j-1)$ for $j\ge2$,
+\[
+ \sum_{j\ge2} j^2 r^{j^2-1}
+ \le\frac{4r^3}{1-4r^3}\le 2r .
+\]
+The numerator of $v$ is at most $2r(1+2r)$ and the denominator
+is at least $1+2r$. Thus
+\begin{equation}\label{eq:theta-tail}
+ v(\lambda)\le 2e^{-\lambda}\quad(\lambda\ge2),
+ \qquad v(\lambda)\le\frac1{2\lambda}\quad(\lambda>0),
+\end{equation}
+the second bound following from \eqref{eq:theta-reflection}.
+In particular $2\lambda v(\lambda)$ tends to zero at infinity and to
+one at zero, and $v$ decreases from infinity to zero.
+
+The function $\lambda v(\lambda)$ is decreasing. For $\lambda\ge\pi$,
+we have $v(\lambda)\le2e^{-\pi}<1/10$ and
+$\operatorname{Var}(j^2)\ge v(\lambda)(1-v(\lambda))$ since $j^4\ge j^2$.
+Consequently $(\lambda v)'\le v(1-\lambda(1-v))<0$ there.
+Equation~\eqref{eq:theta-reflection} gives the same monotonicity for
+$0<\lambda\le\pi$. Let $\lambda(w)$ be the inverse of $v$ on $(0,\infty)$.
+Then $P(w)=2w\lambda(w)$ is a continuous distribution function increasing
+from zero to one. The infimum in $g(w)$ for $w>0$ occurs at $\lambda(w)$,
+so $g'(w)=\lambda(w)$. Also $g(0)=0$ and $g$ is continuous at zero,
+as is seen by first fixing a large $\lambda$ in its definition.
+Integrating the derivative and interchanging nonnegative integrals yields
+\begin{equation}\label{eq:theta-layer}
+ g(w)=\frac12\int_0^w P(u)\frac{du}{u}
+ =\frac12\int_0^\infty \log_+(w/u)\,dP(u).
+\end{equation}
+We interpret the integrand as zero for $w=0$.
+
+\paragraph{A histogram class near a Gaussian.}
+Let $M=\max(1,\max_{z\in D}\abs z)$. For a block of length $s$, let $T$
+be its orthogonal transform before applying its independent signed output
+permutation. As in the counting note, $\mu_y$ denotes the law of a
+uniformly chosen coordinate of $y$ multiplied by an independent fair sign.
+Suppose that throughout a class of inputs $x\in D^s$, the law $\mu_{Tx}$
+is sufficiently close in the weak topology to a centered Gaussian of
+variance $\Delta^2 w\le M^2$. For any prescribed $\eta>0$, the log size
+of this class is bounded above by
+\begin{equation}\label{eq:theta-class}
+ s\big(g(w)+\eta\big)
+\end{equation}
+with a neighborhood tolerance uniform in $w$ and $T$.
+
+Indeed, for $R\ge1$ retain the entries of $Tx$ larger than $R$ in
+absolute value, round them to nearest integers, and replace the rest
+by zero. The resulting integer vector $b$ has
+$\norm b_1\le 2M^2s/R$. For $0<r<1$ the log number of possibilities
+for $b$ is at most
+\[
+ s\left(\frac{2M^2}{R}\log(1/r)+\log\frac{1+r}{1-r}\right)
+\]
+by summing $r^{\norm b_1}$ over integer vectors. This is less than
+$s\eta/2$ for sufficiently large fixed $R$ with $r=R^{-1/2}$.
+For any fixed $\delta>0$, taking the weak tolerance small gives
+\[
+ \frac1s\norm{x-T^{\mathsf T}b}_2^2
+ \le\int\min(z^2,R^2)\,d\mu_{Tx}(z)\le\Delta^2(w+\delta).
+\]
+The integrand is bounded and continuous and the Gaussian family is compact.
+The translated ball bound and uniform continuity of $g$ on bounded
+intervals give \eqref{eq:theta-class} after choosing $\delta$ small.
+
+\paragraph{Using all thresholds on a fixed class.}
+We give the argument for $a>0$. Use the random construction of Section 2
+of the counting note with fixed depth $L$. At each node a fresh independent
+uniform signed permutation follows the orthogonal transform. At a merge,
+the two child vectors are paired using a fresh uniform permutation and then
+their normalized sums and differences are taken. The leaves use fixed flat
+matrices of order $N/2^L$. We recall precisely the inputs from that note.
+
+\begin{itemize}
+\item Lemma 2 of the counting note gives, with probability tending to one,
+for every input some child level where all but an arbitrarily small fixed
+fraction of blocks have signed empirical law near a centered Gaussian of
+variance at most $M^2$. The depth may be chosen sufficiently large for any
+fixed fraction and weak tolerance.
+\item At any fixed level of blocks of length $s$, freeze everything except
+the signed output permutations of that level. The magnitude histograms
+from Section 1 of the counting note give $\exp(o(N))$ classes. Signed
+empirical laws in the same histogram have vanishing weak distance uniformly
+as $s$ grows. Their entropies
+$H_q(\mu)=h(X+qG)-h(qG)$ for $X\sim\mu$ and an independent standard normal
+$G$ also differ by $o(1)$ at any fixed $q>0$. This uses weak continuity after
+smoothing under the uniform second moment bound.
+\item The orbit entropy estimate of Lemma 1 and the projection argument
+of Lemma 3 of the counting note apply to any fixed subset of active blocks,
+conditionally on the inactive permutations. We record the version with the
+exact entropy estimate for the row set below.
+\end{itemize}
+
+Take one representative in each block of a class. Keep only classes in
+which all but the allowed fraction of blocks are good, meaning that the
+representative law is within the chosen tolerance of a centered Gaussian
+of variance $\Delta^2 w_i\in[0,M^2]$. Choose one such $w_i$ on each good
+block and set $w_i=0$ on bad blocks. These choices precede the signed
+permutations of this level. Use a smaller tolerance in Lemma 2 so its
+conclusion ensures coverage by the retained classes. Write
+$\overline f=(s/N)\sum_i f_i$ for block averages. By
+\eqref{eq:theta-class} on good blocks and the trivial bound on the other
+blocks the log count in a retained class divided by $N$ is at most $\overline{g(w)}+2\eta$, taking the bad fraction sufficiently small.
+
+Fix any $u>0$, declare active the blocks with $w_i\ge u$ and let $p$
+be their fraction. Put $r=pN$ and $x_*=(\card F\,a/\Delta)^2$.
+For any fixed word in the class, let $\mathcal A$ be the event of a match
+at the terminal level. With $y_i$ its blocks before the permutations,
+the estimate of Lemma 3 with the row-set term
+$\tfrac12\log\binom Nr\le\tfrac N2 h_2(p)$ retained gives
+\begin{align*}
+ \frac1N\log\Prb(\mathcal A)
+ &\le \frac p2\log\big(\card F^2(a^2+pq^2)\big)+\frac12 h_2(p)\\
+ &\hspace{15pt}
+ -\frac{s}{2N}\sum_{i\text{ active}}\big(2H_q(\mu_{y_i})+\log q^2\big)+o(1).
+\end{align*}
+Here $h_2$ is binary entropy with natural logarithms.
+Indeed, in that proof each $r$-element row set has probability
+$\det(B_J)^2$ for the isometry $B$ from active inputs to the terminal vector.
+The expected value of $-\log\abs{\det B_J}$ is half the entropy of this
+row set. All other terms in the estimate are unchanged. The bound holds
+uniformly in the frozen inactive permutations, so it also holds after
+averaging over them. For $p=0$ use the zero upper bound on log probability.
+
+First take $q>0$ sufficiently small compared to $a$ that
+$\tfrac12\log(1+q^2/a^2)<\eta$. Then fix the weak tolerance sufficiently
+small that on all good blocks throughout each retained class,
+\[
+ 2H_q(\mu_{y_i})+\log q^2
+ \ge \log(q^2+\Delta^2 w_i)-2\eta .
+\]
+This follows by continuity on the compact set of laws with second moment
+at most $M^2$. For active indices the last logarithm is at least
+$\log(\Delta^2w_i)$. Adding the two estimates bounds the log of the conditional expected
+count in this class divided by $N$ by the following expression.
+\[
+ \overline{g(w)}
+ -\tfrac12\overline{\log_+(w/u)}
+ +\tfrac12\big(h_2(p)+p\log(x_*/u)\big)+4\eta+o(1).
+\]
+For every threshold the expectation averages all signed output permutations at this level. It is the same expected count, with no conditioning on
+the event in Lemma 2. Only finitely many different active subsets occur
+at a fixed depth and the errors are uniform. The binary entropy inequality
+$h_2(p)+p\log(x_*/u)\le\log(1+x_*/u)$ holds also at $p=0,1$.
+Integrate against $dP(u)$ and use \eqref{eq:theta-layer} to cancel the
+first two terms. The remaining integral is
+\begin{align*}
+ \frac12\int_0^\infty\log(1+x_*/u)\,dP(u)
+ &=\int_0^\infty \frac{x_*\lambda(w)}{w+x_*}\,dw\\
+ &=x_*\int_0^\infty\log(1+v(\lambda)/x_*)\,d\lambda
+ =\Psi(x_*).
+\end{align*}
+Both identities follow by interchanging nonnegative integrals, first
+writing $\log(1+x_*/u)=\int_u^\infty x_*/(w(w+x_*))\,dw$, then
+$\lambda(w)=\int_0^\infty\mathbf1_{w<v(\lambda)}\,d\lambda$.
+
+Choose $\eta$ small relative to $\epsilon$, followed by the cutoffs,
+smoothing scale, weak tolerances and allowed bad fraction, then the depth.
+Summing over retained classes and the fixed number of levels costs
+$\exp(o(N))$. Markov's inequality and intersection with the event from
+Lemma 2 prove \eqref{eq:pair-count} with probability tending to one. The
+orders are uniform in $b$ since $N/2^L\ge2^{t-L}$. A fixed finite list
+uses a common sufficiently large depth and the union bound.
+
+\paragraph{Properties of the bound.}
+For $c>0$ the function $x\log(1+c/x)$ is increasing and concave for $x>0$.
+Equation~\eqref{eq:theta-tail} gives an integrable majorant on every bounded
+$x$-interval by using its upper endpoint. Thus \eqref{eq:psi-integral}
+defines a continuous increasing concave function, also at zero. The
+case $a=0$ in the theorem follows by applying the positive-radius result
+with a sufficiently small fixed radius and smaller slack.
+
+Finally integrate $x\log(1+1/(2\lambda x))$ on $(0,2)$ to obtain the first
+two terms of \eqref{eq:psi-upper}. The remaining integral divided by $x$
+is at most $\int_0^\infty\log(1+A e^{-s})\,ds$ with $A=2e^{-2}/x$.
+Use
+\[
+ \log(1+e^z)=\max(z,0)+\log(1+e^{-\abs z})
+\]
+at $z=\log A-s$. The positive part integrates to
+$\frac12\log_+^2 A$, and the remainder has integral at most
+$2\int_0^\infty\log(1+e^{-s})\,ds=\pi^2/6$ by the alternating series
+and the Basel sum. This proves \eqref{eq:psi-upper}.
+
+\section{Two coordinates at a time}\label{sec:paired}
+We prove the upper bound of Theorem~\ref{thm:main}. Put
+$\rho=1/512$, $h=12^b2^t=4\ell$ and $N=32h$.
+Take the order-32 matrix $P$ and the nine pairs $(u_i,v_i)$ defined by the two tables in Section 5 of the counting note. Write $s_i,t_i$ for their squared norms. The support sizes are $(2,16)$ or $(4,8)$. The normalized directions are orthonormal. On their orthogonal complement $P/\sqrt{32}$ is an involutive isometry, and it vanishes on the eighteen directions. Its image contains no sign column. The \href{https://github.com/Robby955/mo-413935-research/blob/strict-upper-v1/verification/Frame.lean}{finite certificate} verifies the last assertion.
+
+\paragraph{Construction.}
+Take flat matrices $U$ of order $h$ and $U_0$ of order $\ell$ as in Theorem~\ref{thm:pair-count}, with the finite requirements specified below. Use the symmetric flat matrix $H$ of Section 4 of the counting note with Walsh order \emph{two}. Specifically, index by $(a,b,k)\in\{1,2\}^2\times[\ell]$. Apply $(x,y)\mapsto(x+y,x-y)/\sqrt2$ to the $b$ coordinate. In these coordinates send block $12$ to $21$ by $U_0$, block $21$ to $12$ by $U_0^{\mathsf T}$, and use any symmetric flat matrix of order $\ell$ on each diagonal block. Undo the change of coordinates. This is symmetric and orthogonal, with just one route of magnitude $1/(2\sqrt\ell)$ between each input and output.
+
+Use independent uniform signed permutations $L_i,R_i$ of order $h$, put $U_i=L_i U R_i^{\mathsf T}$ and form
+\[
+ W=\frac1{\sqrt{32}}\left[P\otimes H+
+  \sum_i\left(u_i v_i^{\mathsf T}\otimes U_i+
+      v_i u_i^{\mathsf T}\otimes U_i^{\mathsf T}\right)\right].
+\]
+As in the counting note, disjoint rectangles give the entries and the orthogonal decomposition gives the isometry, so $W$ is symmetric and flat.
+We will exclude, for both signs $\tau$, the event
+\begin{equation}\label{eq:near}
+  \norm{Wx-\tau x}_2\le\rho\sqrt h
+  \qquad\text{for some }x\in\{-1,1\}^{N}.
+\end{equation}
+
+\paragraph{What a match would specify.}
+Regard $x$ as 32 rows of length $h$. Let $c_i,e_i$ be the words of normalized dot products of each column with $u_i,v_i$. Write $w=P^2x/32$, $z=Px/\sqrt{32}$ and let $\mathcal E$ have rows $Hw_j-\tau z_j$, reading each row as a column when applying $H$. Write $\norm{\cdot}_F$ for the Euclidean norm of all entries together. Define $a_i$ by
+\[
+ a_i\sqrt h=\norm{U R_i^{\mathsf T}e_i-\tau L_i^{\mathsf T}c_i}_2 .
+\]
+The two residuals in each pair have equal norm by orthogonality. Applying $P/\sqrt{32}$ in the first factor to the residual on the complement gives $\mathcal E$. Hence
+\begin{equation}\label{eq:budget}
+  2\sum_i a_i^2+\norm{\mathcal E}_F^2/h\le\rho^2.
+\end{equation}
+We list candidate words $(R_i^{\mathsf T}e_i,L_i^{\mathsf T}c_i)$ before drawing any permutations. For the input, the spacing is $2/\sqrt{t_i}$ and the output alphabet has size $s_i+1$, giving squared ratio $(s_i+1)^2t_i/4\le50$. By Theorem~\ref{thm:pair-count}, monotonicity and concavity, we obtain the following upper bound on the log count of the nine inputs divided by $h$
+\begin{equation}\label{eq:nine}
+ \sum_i\Psi(50a_i^2)\le9\Psi(50\rho^2/18)<0.008
+\end{equation}
+up to arbitrarily small slack. We charge separately for recovering the nine outputs.
+
+Here and below every radius can be rounded up on a sufficiently fine fixed mesh before invoking the theorem. All radii lie in bounded intervals. Uniform continuity of $\Psi$ gives arbitrarily small losses, and listing the rounded radii and finitely many row choices costs $o(h)$ in the logarithm. Thus we only use finite lists of requirements, fixed before $t$ grows.
+
+\paragraph{The random amplitudes.}
+Fix a tuple of the nine pairs from these lists, retaining $2\sum_i a_i^2\le\rho^2$. The random permutations give proposed amplitudes $c_i/\sqrt{s_i}$ and $e_i/\sqrt{t_i}$ in $[-1,1]$. A match requires
+\begin{equation}\label{eq:rewrite}
+ x=w+\sum_i \left[u_i(c_i/\sqrt{s_i})^{\mathsf T}
+    +v_i(e_i/\sqrt{t_i})^{\mathsf T}\right].
+\end{equation}
+Sample each amplitude independently at each site from its empirical magnitude law with a fair sign. Conditioning on the prescribed magnitude histograms restores the permutation law with a factor at most $(h+1)^{18\cdot17}$ in probability estimates by the multinomial mode bound in Lemma 1 of the counting note. Write $X_i,Y_i$ for a single draw from a pair. The reverse triangle inequality for the fixed candidate words gives
+\[
+ \abs{\E X_i^2-(t_i/s_i)\E Y_i^2}
+ \le \rho(\sqrt{s_i}+\sqrt{t_i})/s_i<1/100 .
+\]
+If all zero probabilities exceed $0.9$, the probability of an all-zero site exceeds $0.9^{18}>0.1$. Such a site is impossible by the sign exclusion for the image of $P$. This branch thus has probability at most $0.9^h$ before conditioning, with no need to list any part of $w$.
+
+Otherwise one amplitude takes the value zero with probability at most $0.9$. If its mass at absolute value one exceeds $0.9$, it must be the smaller-support side and its partner has second moment between $0.89/8$ and $1.01/2$. The partner then has both probabilities at most $0.9$. Thus we may fix a direction $d$ with amplitude $X$ satisfying both conditions. Its residue distribution $p$ on the multiples of $1/8$ modulo $2$ has no atom above $0.9$. The two endpoints form one class and each interior nonzero value has mass at most $1/2$ by symmetry. Consequently
+\[
+  \mathcal H(p)=-\sum_r p_r\log p_r\ge h_2(0.9)>0.32 .
+\]
+Indeed, for largest atom at most $1/2$ use $\log 2$, and otherwise group all remaining atoms together.
+
+\paragraph{Which part of $w$ is needed?}
+Use a hat for the order-two Walsh change of coordinates, so each off-diagonal entry is a normalized sum or difference of two original entries. For integral test vectors $f,g$ with $\abs{f^{\mathsf T}d}=\abs{g^{\mathsf T}d}=1$, we need only
+\begin{equation}\label{eq:two-words}
+ f^{\mathsf T}\widehat w_{12},\qquad g^{\mathsf T}\widehat w_{21}.
+\end{equation}
+Fix these two words and reveal all the other amplitudes. Apply $f^{\mathsf T}$ or $g^{\mathsf T}$ to \eqref{eq:rewrite} at the two sites of a Walsh pair and take their difference or sum. The same operation on $x$ gives an even integer. Hence for every pair of sites the two residues of $X$ obey $r\pm s=b$ modulo $2$, with $b$ now fixed. An inconsistent right side only removes possibilities. All $h$ sites occur once in these $h/2$ disjoint pairs.
+
+Write $P_*(y)$ for the product probability of a half-word of residues. Given the first site in each pair, the other sites are prescribed by a permutation $y\mapsto T y$ of the half-word space. On the event of the prescribed magnitude histogram the full residue word has probability
+\[
+ P_*(y)P_*(T y)=\exp(-h\mathcal H(p)).
+\]
+Indeed each magnitude fixes the residue up to negation, and opposite residues have equal probability. Even when several magnitudes map to a common class up to sign, their combined counts give the same identity. Sum over the admissible $y$ and use
+\[
+ \sum_y\sqrt{P_*(y)P_*(T y)}\le1
+\]
+by Cauchy--Schwarz. The probability of satisfying the pair equations together with the required histogram is at most $\exp(-h\mathcal H(p)/2)$ before conditioning. It remains to fit the word lists into the resulting rate of $0.16$.
+
+\paragraph{Choosing the two projections.}
+For an integer column $f$ write $p_f=Pf$, $q_f=P^2f$, let $b_f,c_f$ be the respective positive gcds of their entries, and put $k_f=\norm{p_f}_1/b_f$, $l_f=\norm{q_f}_1/c_f$. All tests below have $b_f=1$, $c_f\ge2$. In Walsh coordinates the $f$ projections of $w,z$ have respective grid spacings and alphabet size bounds
+\[
+ \Delta_w=\frac{c_f}{16\sqrt2},\quad 2l_f+1,\qquad
+ \Delta_z=\frac{b_f}{4},\quad 2k_f+1 .
+\]
+This follows since the sum or difference of two sign columns is even in every coordinate. Put
+\[
+ A_f=(2k_f+1)/\Delta_w,\qquad B_f=(2l_f+1)/\Delta_z.
+\]
+The two errors can be bounded together. Put $T=P/\sqrt{32}$, $\Pi=T^2$ and $D=\widehat{\mathcal E}_{12}$. Since $Tw=z$ and $Tz=w$, we have
+\[
+ D=U_0^{\mathsf T}\widehat w_{21}-\tau\widehat z_{12},
+ \qquad \widehat{\mathcal E}_{21}=-\tau U_0 T D .
+\]
+Here $U_0$ acts along each word and $T$ acts across the 32 rows. The columns of $D$ are in $\operatorname{im}P$, so
+$2\norm D_F^2\le\norm{\mathcal E}_F^2\le \rho^2 h$.
+We claim that for each direction $d$ and each such $D$ one can choose tests $f,g$ with $\abs{f^{\mathsf T}d}=\abs{g^{\mathsf T}d}=1$ and
+\begin{equation}\label{eq:row-cost}
+ A_f^2\norm{(Tf)^{\mathsf T}D}_2^2+B_g^2\norm{g^{\mathsf T}D}_2^2
+ \le82^2\norm D_F^2 .
+\end{equation}
+
+Here is the finite certificate, with coordinates starting at zero and $e_j$ now denoting coordinate vectors. First take $f=g$ from
+\[
+ e_2,\ e_4,\ e_5,\ e_{11},\ e_{17}+e_{21},\
+ e_3+e_9+e_{22}+e_{28},\ e_0-e_5 .
+\]
+For each test $\norm{Tf}_2^2=\norm{\Pi f}_2^2\le1$. All except $e_{17}+e_{21}$ satisfy
+$(A_f^2+B_f^2)\norm{Tf}_2^2<82^2$, so Cauchy--Schwarz gives \eqref{eq:row-cost}. For $e_{17}+e_{21}$, $Tf$ and $\Pi f$ are orthogonal unit vectors and $A_f^2=6498$, $B_f^2=1296$, so Bessel's inequality suffices. These tests have dot product $\pm1$ with every direction between them except the $v$ sides of the first and fourth pairs in the counting note.
+
+For either exception take $f=-e_0+e_1-e_2+e_5-e_7+e_9$ and put $S=\operatorname{supp}d$. Direct substitution gives $\abs{f^{\mathsf T}d}=1$, $\norm{Tf}_2^2=6/32$, $A_f^2\norm{Tf}_2^2=4056$. Write $\xi=Tf/\norm{Tf}_2$ and $r=\norm{\xi_S}_2^2$. The respective values of $(r,b)$ are $(0,4700)$ and $(2/3,3000)$, where $b$ is chosen so that
+\[
+ \sum_{j\in S}B_{e_j}^{-2}>1/b,\qquad
+ 4056\left(\frac r{82^2-b}+\frac{1-r}{82^2}\right)<1 .
+\]
+Thus some $g=e_j$ with $j\in S$ has $B_g^2\norm{g^{\mathsf T}D}_2^2\le b\norm{D_S}_F^2$ by summing over the rows in $S$. Weighted Cauchy--Schwarz on each column $y$ gives
+\[
+ 4056\abs{\xi^{\mathsf T}y}^2
+ \le (82^2-b)\norm{y_S}_2^2+82^2\norm{y_{S^c}}_2^2 .
+\]
+This proves \eqref{eq:row-cost}. All the finite calculations use only the displayed tests and the two tables defining $P$.
+
+\paragraph{Counting the two words.}
+The errors for the forward and reverse maps are
+\[
+ U_0(f^{\mathsf T}\widehat w_{12})-\tau f^{\mathsf T}\widehat z_{21},
+ \qquad U_0(g^{\mathsf T}\widehat z_{12})-\tau g^{\mathsf T}\widehat w_{21},
+\]
+where words are read as columns. Their norms are $\norm{(Tf)^{\mathsf T}D}_2$ and $\norm{g^{\mathsf T}D}_2$, respectively, by the error identity and orthogonality. Denote them by $\alpha\sqrt\ell,\gamma\sqrt\ell$. Then
+\[
+ A_f^2\alpha^2+B_g^2\gamma^2\le82^2\norm D_F^2/\ell\le2\cdot82^2\rho^2.
+\]
+All choices of $f,g$ are included in the lists, so their dependence on a possible match costs only a constant factor. Applying Theorem~\ref{thm:pair-count} to the two inputs costs a log count per $h$ at most
+\[
+ \tfrac14\big(\Psi(A_f^2\alpha^2)+\Psi(B_g^2\gamma^2)\big)
+ \le\tfrac12\Psi(82^2\rho^2)
+\]
+up to arbitrarily small slack.
+By \eqref{eq:psi-upper} this last quantity is below $0.143$. The first input is one of the words in \eqref{eq:two-words}. For the second we must also recover the output of the reverse map.
+
+\paragraph{Decoding and conclusion.}
+For a translated lattice ball the log count at parameter $\lambda$ is bounded by $\lambda$ times the squared radius in grid units plus the dimension times $\log\Theta(\lambda)$. For the reverse output the spacing is at least $1/(8\sqrt2)$, and its squared error is at most $\rho^2h$, since each test has $\norm{p_f}_2/\sqrt{32}\le1$. For the nine pair outputs the spacing is at least one, with total squared error at most $\rho^2h/2$. Using $\lambda=8,13$ respectively and $\log\Theta(\lambda)\le 2/(e^\lambda-1)$, we bound the combined decoding rate per $h$ by
+\[
+ 8\cdot128\rho^2+\frac2{e^8-1}+13\rho^2/2+\frac{18}{e^{13}-1}<0.006 .
+\]
+Here we even allowed $h$ entries for the reverse output. The \href{https://github.com/Robby955/mo-413935-research/blob/paired-rows-v1/verification/verify_paired.py}{rational checks}
+use $\pi<22/7$ and lower Taylor sums for the exponential to verify the three listing rates.
+
+In the all-zero branch the listing rate is at most $0.008+0.006$ up to arbitrarily small slack, less than $-\log(0.9)$. In the other branch the total rate is at most $0.143+0.008+0.006=0.157$ up to arbitrarily small slack, less than $0.16$. Choose the slack strictly smaller than these margins. The conditioning factors, two orientations and finite choices cost $\exp(o(h))$ in total. A union bound therefore excludes \eqref{eq:near} for some $W$.
+
+Since $\norm{Wx-\tau x}_2^2=2N-2\tau x^{\mathsf T}Wx$, removing the diagonal of $\sqrt N W$ gives an edge signing with
+\[
+ \frac{F(N)}{N^{3/2}}\le\frac12-\frac{\rho^2}{128}+\frac1{2\sqrt N},
+ \qquad \frac{\rho^2}{128}=2^{-25}.
+\]
+The orders $32\cdot12^b2^t$ have arbitrarily small relative excess above any sufficiently large requested order, even with a fixed lower cutoff on $t$. Indeed the multiples of $\log_2 12$ are dense modulo one by irrationality, so a sufficiently long finite initial segment meets every interval of a prescribed positive length on the circle. Choose $b$ from that segment and then $t$ to round up. Averaging over deleted vertex signs gives monotonicity of $F$. Restriction now gives the upper bound.
+
+\section{A four-slope Gaussian test}\label{sec:profile}
+
+\begin{theorem}\label{thm:profile}
+The lower limit of $F(n)/n^{3/2}$ is greater than $0.4551046$.
+\end{theorem}
+
+\begin{proof}
+We use the Gaussian inequality in Sections 1--4 of the \href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf}{earlier paper}.
+The change is in the conditional mean of the terminal sign. Take the odd continuous function $p$ that interpolates linearly between the points
+\[
+ (0,0),\qquad
+ (0.727,0.543),\qquad
+ (1.012,0.765),\qquad
+ (1.168,0.905),\qquad
+ (1.238,1)
+\]
+on the positive half-line and is one thereafter. All these decimals are exact.
+Write the four nonzero points as $(u_i,v_i)$, put $(u_0,v_0)=(0,0)$,
+$h_i=(v_i-v_{i-1})/(u_i-u_{i-1})$, $h_5=0$ and $g_i=h_i-h_{i+1}$.
+Thus $p'(x)=\sum_i g_i\mathbf 1_{\{\abs x<u_i\}}$ almost everywhere. Some $g_i$ are negative, but the four slopes $h_i$ are positive.
+
+\paragraph{The test functional.}
+Let $X,Y$ be standard normals with correlation $r\in[0,1]$, and let $U$ be independent uniform on $[-1,1]$. Set
+\[
+ q=\E[Xp(X)],\qquad K(r)=1-\E\abs{p(X)-p(Y)}-\E[p(X)p(Y)].
+\]
+For $0<c<1$ such that $K(c)>cK'(c)$, the earlier argument gives
+\begin{equation}\label{eq:profile-test}
+ \liminf_n F(n)/n^{3/2}\ge
+ q\left(\sqrt{cK(c)}+\int_c^1\sqrt{K'(r)}\,dr\right).
+\end{equation}
+To check that the argument applies, use $\sgn(p(X)-U)$ as terminal sign. Its mean given $X$ is $p(X)$. The covariance of the two centered signs with common seed is $K(r)$, since the signs disagree with conditional probability $\abs{p(X)-p(Y)}/2$. The Hermite expansion in $X$ gives a series in $r$ with nonnegative coefficients for $K$. It has a positive constant term and a positive nonconstant term, since the centered sign has a nonconstant mean over $X$ as a function of $U$ and varies with $X$ for a positive measure of seeds.
+
+For a partition $0=r_0<\cdots<r_l=1$ take $X=\sum_j\sqrt{r_j-r_{j-1}}Z_j$ with independent standard normals $Z_j$. The means paired with $Z_j$ in Section 3 of the earlier paper are now $q\sqrt{r_j-r_{j-1}}$ by Gaussian regression. The successive conditional expectations of the centered sign given $U,Z_1,\ldots,Z_{j-1}$ have squared norms $t_j=K(r_{j-1})$ by independent continuation. Each increment is jointly odd and centered over $U$ at fixed Gaussian history, since $\E_U[\sgn(p(x)-U)-p(x)]=0$. With $t_0=0$, their normalized increments therefore give the lower bound $q\sum_j\sqrt{(r_j-r_{j-1})(t_j-t_{j-1})}$. As in Section 4, use $s=K(c)/c$ and iterate $r_{j+1}=K(r_j)/s$ from zero. Strict increase and convexity, with $K'(c)<s$, make the iterates increase to $c$. The sum without $q$ through $r_j$ is $r_j\sqrt s$. Append $c$ and then a fine uniform partition to $1$. The remaining sums on compact subintervals of $(c,1)$ converge to the corresponding integrals of $\sqrt{K'}$, since each $t$ increment uses the preceding interval. Nonnegativity gives \eqref{eq:profile-test} by taking limits.
+
+\paragraph{Evaluation.}
+Use $P_0(x)=2\Phi(x)-1$ and $d_0(x)=\sqrt{2/\pi}\exp(-x^2/2)$.
+Gaussian integration by parts gives $q=\sum_i g_i P_0(u_i)$.
+For $b_i=v_i-h_i u_i$ and $\Delta_i f=f(u_i)-f(u_{i-1})$,
+\[
+ K(1)=\E[1-p(X)^2]
+  =\sum_i\left[(1-h_i^2-b_i^2)\Delta_i P_0+
+      \Delta_i\big((h_i^2 x+2b_i h_i)d_0(x)\big)\right],
+\]
+where $\Delta_i$ acts on $x$. Put $a=0.403$, $c=1-a^2$ and, for $0\le t\le1$,
+\[
+ z=at^2,\qquad y=2-z^2,\qquad r=1-z^2,\qquad
+ H(t)=\frac1{\sqrt\pi}\sum_i g_i P_0\big(u_i\sqrt{2/y}\big),
+ \quad G(t)=\E[p'(X)p'(Y)] .
+\]
+The functions satisfy $V(t):=H(t)-zG(t)=zK'(r)$ for $t>0$.
+Indeed let $f_r$ be the bivariate normal density, so that
+$\partial_r f_r=\partial_x\partial_y f_r$. Integrating by parts in the product term gives $G(t)$.
+For the absolute difference integrate the disagreements of the two threshold indicators at level $u$, with weight $p'(u)$. The derivative of each disagreement probability is $-2f_r(u,u)$. Thus
+$K'(r)=2\int p'(u)f_r(u,u)\,du-G(t)$, as claimed. Gaussian decay justifies differentiation locally for $0<r<1$.
+
+Set $A_{ij}=(u_i+u_j)^2/4$, $B_{ij}=(u_i-u_j)^2/4$ and
+$E_{A,B}=\exp(-A/y-B/z^2)$, using the continuous extension at zero.
+Integrating $\partial_r f_r$ over the rectangles $[-u_i,u_i]\times[-u_j,u_j]$ and taking the four corner values gives the formula for $G'$ below. Direct differentiation gives $H'$.
+\begin{align*}
+ H(0)&=q/\sqrt\pi,&
+ H'(t)&=\frac{4a^2t^3}{\pi y^{3/2}}\sum_i g_i u_i e^{-u_i^2/y},\\
+ G(0)&=\sum_i h_i^2\Delta_i P_0,&
+ G'(t)&=-\frac{4at}{\pi\sqrt y}
+  \sum_{i,j}g_i g_j(E_{A_{ij},B_{ij}}-E_{B_{ij},A_{ij}}).
+\end{align*}
+The change of variables removes the endpoint singularity and gives
+\[
+ K(c)=K(1)-4a\int_0^1 tV(t)\,dt,\qquad
+ \int_c^1\sqrt{K'(r)}\,dr=4a^{3/2}\int_0^1t^2\sqrt{V(t)}\,dt.
+\]
+
+\paragraph{Bounds for quadrature.}
+The script \texttt{verification/verify\_profile.py} uses the following bounds for $0\le j\le4$.
+\begin{equation}\label{eq:profile-cauchy}
+ \abs{H^{(j+1)}}\le 2j!5^j,\qquad
+ \abs{G^{(j+1)}}\le 6j!5^j(1+600^{j/4}).
+\end{equation}
+Indeed $\sum_i\abs{g_i}\le2$, $u_i\le1.25$ and every positive $A_{ij},B_{ij}$ is at least $0.001$. For a complex argument $w$ with $\abs w\le1.2$, we have $\Re(2-a^2w^4)>1.5$. Thus $H'$ and the part of $G'$ with second exponential parameter zero are analytic and bounded in modulus by $2$ and $6$, respectively, on the disk. This gives their derivative bounds by Cauchy's estimate with radius $1/5$.
+
+For the remaining terms use $\abs{w-t}\le t/5$ about any $0<t\le1$. Here $\abs{\arg w}\le\arcsin(1/5)$, so
+\[
+ \Re(w^{-4})\ge (5/6)^4\cos(4\arcsin(1/5))t^{-4}>0.3t^{-4}.
+\]
+The remaining part of $G'$ is bounded by $6\exp(-1/(600t^4))$ on this disk. Apply Cauchy's estimate and $x^{j/4}e^{-x}\le1$ for $x\ge0$ to obtain \eqref{eq:profile-cauchy}. These exponentially small terms and their derivatives extend by zero at the origin.
+
+By Cauchy--Schwarz $\abs G\le G(0)<1$. From \eqref{eq:profile-cauchy} the bounds for the first five derivatives of $G$ are $12,180,7800,560000,60000000$ in order. The product rule applied to $V=H-at^2G$ bounds its first four derivatives by $8,105,3800,260000$. The calculation below checks $0.1<V<4$ at all nodes with more than $8/n$ to spare, hence throughout the interval. For $W=\sqrt V$, successive differentiation of $W^2=V$ and division by $2W>0.6$ bound its first four derivatives by $14,850,126000,35000000$. Consequently the fourth derivatives of $tV$ and $t^2W$ are bounded by $300000$ and $40000000$, respectively.
+
+\paragraph{Rational verification.}
+Use $n=4096$, $S=10^{18}$, $\epsilon=1/S$. At the nodes $i/n$ accumulate $H,G$ by Simpson's rule for $H',G'$ on each consecutive interval, evaluating its midpoint as well. The single-interval error for a function $f$ on a length $h$ is at most $h^5\sup\abs{f^{(4)}}/2880$. The accumulated analytic error is at most $60000000/(2880n^4)$ for either primitive. The outer integrals use Simpson panels of length $2/n$, giving respective errors $300000/(180n^4)$ and $40000000/(180n^4)$.
+
+The script uses Machin's identity to enclose $\pi$ and alternating Taylor bounds for the initial Gaussian quantities. Square roots are rounded down to multiples of $\epsilon$ by integer square roots, adding $\epsilon$ for an upper endpoint. For the many kernel evaluations approximate $e^{-x}$ to absolute error $2000\epsilon$. Return zero for $x\ge64$. Otherwise round $x/64$ down to the grid, evaluate the degree-20 Taylor polynomial by Horner's rule and square six times. The Taylor remainder is at most $1/21!<\epsilon$. Each Horner step $v\mapsto 1-(x/64)v/j$ is nonexpanding and its rounding costs at most $\epsilon$. The values stay in $[0,1]$. The first rounding of the argument costs at most $\epsilon$ in the exponential. Each squaring at most doubles the error and adds $\epsilon$, proving the stated bound.
+
+Rounding either derivative costs less than $10^5\epsilon$ per evaluation. Indeed $\pi$ is enclosed to $50\epsilon$, $\sqrt y$ to $\epsilon$, and the reciprocal factor $1/(\pi\sqrt y)$ changes by at most $7\epsilon$ since $\pi>3$ and $\sqrt y>1$. The exponential coefficient sums before the prefactors are at most $2.5$ and $8$ in absolute weight. With the initial enclosures, rounding each Simpson increment down, the script allows an additional $(10001+10^5+n)\epsilon$ error for both primitives. All Simpson weights are positive, so endpoint bounds propagate directly. The resulting downward-rounded bounds are
+\begin{align*}
+ q&\ge0.617652208088,& K(1)&\ge0.596846126499,\\
+ K(c)&\ge0.385810868165,& K(c)-cK'(c)&\ge0.002183289002,\\
+ \int_c^1\sqrt{K'(r)}\,dr&\ge0.168365567345,&
+ \liminf_n F(n)/n^{3/2}&\ge0.455104621988 .
+\end{align*}
+In particular the tangent condition in \eqref{eq:profile-test} holds. The final line proves the theorem.
+\end{proof}
+
+\end{document}
