@@ -1,0 +1,305 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=0.94in,vmargin=0.925in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={Counting close matches in quadratic sign discrepancy}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{1em}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{1pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt}
+\begin{center}
+{\Large\bfseries Counting close matches in quadratic sign discrepancy}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+For a signing $A$ of the edges of the complete graph, let
+\[
+ F(n)=\min_A\max_{x\in\{-1,1\}^n}
+ \abs*{\sum_{1\le i<j\le n} A_{ij}x_ix_j}.
+\]
+\begin{theorem}\label{thm:main}
+The normalized optimum satisfies
+\[
+ \limsup_{n\to\infty}\frac{F(n)}{n^{3/2}}\le\frac12-2^{-56}.
+\]
+\end{theorem}
+
+Our \href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf}{earlier argument} gave the gap $2^{-2^{291}}$ in Appendix C. The
+\href{https://github.com/Robby955/mo-413935-research/blob/strict-upper-v1/verification/StrictUpper.lean}{Lean proof} of strict improvement gives an unspecified positive gap. Here we keep track of the number of words that nearly match a target. We can afford exceptions because the final construction imposes several conditions on the \emph{same} sign vector. A single row suffices to detect a conflict between those conditions.
+
+\section{Counting inputs near a product set}
+Call a matrix of order $N$ flat if it is orthogonal with entries $\pm1/\sqrt N$. The orders used below are $N=12^b2^t$ for nonnegative integers $b,t$. Symmetric flat matrices exist at these orders by tensor products at orders 2 and 12. Throughout, sufficiently large $t$ means a common threshold for all $b$. All logarithms are natural.
+
+\begin{theorem}\label{thm:count}
+Let $D,F\subset\R$ be finite nonempty alphabets with $\card D\le10^5$, and suppose distinct points of $D$ differ by at least $\Delta>0$. Fix $a>0$ and $d=\Delta/10$. For all sufficiently large $t$ there exists a flat matrix $U$ of order $N$ with
+\begin{equation}\label{eq:count}
+ \frac1N\log\#\{x\in D^N:\dist(Ux,F^N)\le a\sqrt N\}
+ \le 10^{-4}+\frac{\card F\,a}{d}.
+\end{equation}
+The same $U$ can meet any fixed finite list of these requirements. We use $\log 0=-\infty$.
+\end{theorem}
+
+The main point is the linear dependence on $a$. At one intermediate level the empirical laws of most blocks resemble Gaussians. Some limiting variances can vanish, since a few large coordinates may carry much of the energy. Blocks of small variance have few possible inputs. On the other blocks we use random signed permutations and project the target onto as many coordinates as there are active variables.
+
+\paragraph{Smoothed entropy.}
+For a vector $v$ of length $s$ let $\mu_v$ be the law of a uniform coordinate multiplied by an independent fair sign. For any law $\mu$ put
+\[
+ H_q(\mu)=h(X+qG)-h(qG),\qquad X\sim\mu,\quad q>0,
+\]
+where $h$ denotes differential entropy and $G$ is an independent standard normal. The unsmoothed scalar block laws and their mixtures have second moments bounded by $M^2$, with $M=\max(1,\max_{z\in D}\abs z)$. Thus $0\le H_q\le L_q=\frac12\log(1+M^2/q^2)$ by the Gaussian entropy bound. This bound follows by nonnegativity of relative entropy against a Gaussian of the indicated variance, together with subadditivity and concavity of the logarithm for vectors. For fixed $q$, smoothed entropy is continuous under weak convergence with bounded second moments, in one or two dimensions. Indeed, the smoothed densities converge pointwise and are uniformly bounded. On a ball use dominated convergence. On its complement of mass $p$, bounded density bounds the positive part of the integral of $f\log f$ by $O(p)$. The Gaussian entropy bound for the conditional density, with second moment $O(1/p)$, then bounds the negative part by $O(p\log(e/p))$. The tail mass tends uniformly to zero as the radius increases.
+
+\paragraph{Histograms.}
+Bin magnitudes up to $s^{1/8}$ at mesh $s^{-1/8}$, with one overflow bin. There are $m_s\le s^{1/4}+2$ bins, hence $\exp(o(s))$ histograms. For a random magnitude $V$ of second moment at most $M^2$, bin $B$, and independent fair sign $\xi$,
+\begin{equation}\label{eq:bins}
+ I(V;\xi V+qG\mid B)\le
+ \tfrac12\log(1+s^{-1/4}/q^2)+
+ \tfrac p2\log(1+M^2/(pq^2))=o(1)
+\end{equation}
+where $p\le M^2s^{-1/4}$ is the overflow probability, with the last term zero when $p=0$. Reveal $\xi$ and apply the variance bound in each bin. Consequently the $H_q$ of any two empirical laws with the same magnitude histogram differ by $o(1)$. Indeed their magnitudes can be coupled within the mesh outside the overflow bin, whose mass vanishes. The claim follows by weak compactness and continuity. The same argument covers arbitrary mixtures in a histogram class. All errors here are uniform for fixed $q$.
+
+We need two counts, one for the original word and another for its random reordering.
+
+\begin{lemma}\label{lem:two}
+Let $T$ be an orthogonal matrix of order $s$. Fix a histogram of the magnitudes of $Tx$ for $x\in D^s$, and take any one representative $v=Tx$. For this class $\mathcal C$ and $\beta=h_2(2\Phi(-5))+2\Phi(-5)\log\card D$ we have
+\begin{equation}\label{eq:inputs}
+ \log\card{\mathcal C}\le s\big(H_d(\mu_v)+\beta+o(1)\big).
+\end{equation}
+Here $\Phi$ denotes the normal distribution function and $h_2$ binary entropy. Also, for a uniform signed permutation $P$ and independent standard Gaussian vector $G_s$,
+\begin{equation}\label{eq:orbit}
+ h(Pv+qG_s)\ge s\big(h(qG)+H_q(\mu_v)-o(1)\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $X$ uniform on the class. From $TX+dG_s$ apply $T^{\mathsf T}$ and decode each coordinate to the nearest symbol. Each error probability is at most $2\Phi(-5)$. Revealing the error indicators and symbols on errors costs at most $s\beta$ in entropy. By subadditivity and concavity, averaging over coordinates and signs bounds the mutual information by $s H_d(\E\mu_{TX})$. The common histogram gives \eqref{eq:inputs}. We have $\beta<2\cdot10^{-5}$ since $2\Phi(-5)\le 2e^{-25/2}/(5\sqrt{2\pi})<6\cdot10^{-7}$ and $h_2(p)\le p\log(e/p)$.
+
+For \eqref{eq:orbit}, write $Y=Pv+qG_s$, let $V$ be the magnitude vector before smoothing and $B$ its bin vector. Its histogram is fixed, so $B$ is uniform over strings with these counts. Its total correlation $\sum_i H(B_i)-H(B)$ is at most $m_s\log(s+1)$. Indeed these counts are a mode for independent draws from the empirical frequencies, by moving counts from excess to deficit in the multinomial formula. The mode has probability at least $(s+1)^{-m_s}$. Since $I(B;Y)\ge\sum_i I(B_i;Y_i)-m_s\log(s+1)$ by conditional subadditivity, and $h(Y\mid B)\ge h(Y\mid V)=\sum_i h(Y_i\mid V_i)$, we obtain
+\[
+ \sum_i h(Y_i)-h(Y)\le m_s\log(s+1)+\sum_i I(V_i;Y_i\mid B_i)=o(s)
+\]
+by \eqref{eq:bins}. Each marginal has the claimed smoothed law.
+\end{proof}
+
+\section{Finding Gaussian empirical laws}
+Fix a depth $L$, to be chosen before the order grows. Start with flat matrices on $2^L$ disjoint blocks of order $N/2^L$. At every node, including the leaves, apply a fresh independent uniform signed permutation to the output. Merge adjacent children of length $s$ by
+\[
+ (v,w)\longmapsto 2^{-1/2}(v+Pw,v-Pw),
+\]
+where $P$ is a fresh independent uniform permutation. This is orthogonal. Since the children act on disjoint inputs, each merged matrix is flat.
+
+\begin{lemma}\label{lem:level}
+Fix a weak neighborhood tolerance and a positive exceptional fraction. If $L$ is sufficiently large, then with probability tending to one, every $x\in D^N$ has a child level at which all but the allowed fraction of the blocks have signed empirical law within that tolerance of some centered Gaussian of variance in $[0,M^2]$. The level may depend on $x$.
+\end{lemma}
+\begin{proof}
+We include the information estimate from Section 6 of the earlier argument. For each merge let $\nu$ be the law of the magnitudes of a uniform paired coordinate with independent fair signs attached. For a pair law $\nu$, let $I_1(\nu)$ denote mutual information after adding independent standard Gaussian noises. For $R(x,y)=(x+y,x-y)/\sqrt2$, both marginals of $R_*\nu$ equal the signed empirical law of the output $z$. Invariance of joint entropy gives
+\[
+ 2H_1(\mu_z)=H_1(\mu_v)+H_1(\mu_w)-I_1(\nu)+I_1(R_*\nu).
+\]
+If $J$ is the empirical mutual information of the two magnitude bins, \eqref{eq:bins} and the chain rule give $I_1(\nu)\le J+o(1)$, by adjoining each bin to its corresponding smoothed observation.
+
+Given the children, $\E_P e^{sJ}\le (s+1)^{m_s^2+m_s}$. In fact each joint histogram has probability at most $(s+1)^{m_s}e^{-sJ}$. The second string is uniform on a class of size at least $e^{sH(B_2)}(s+1)^{-m_s}$ by the mode estimate, and at most $e^{sH(B_2\mid B_1)}$ strings fit the specified joint counts by the multinomial upper bound on each first-symbol class. Sum over joint histograms. By successive conditioning and the union bound over inputs, with probability tending to one,
+\[
+ \sum_{\rm merges}(s/N)J\le \log\card D+1
+\]
+simultaneously for every input. Here the depth is fixed while $N$ grows. Telescoping the entropy identity then bounds $\sum(s/N)(I_1(\nu)+I_1(R_*\nu))$ by $2\log\card D+2+L_1+o(1)$.
+
+A merge whose child is outside the specified neighborhood has the sum of the two informations bounded below by a positive constant. Otherwise pass to a weak limit using the second moment bound. By smoothed entropy continuity, the smoothed pair consists of independent variables and its sum and difference are also independent. Their even input characteristic functions $f,g$ obey $f(2u)=g(2u)=f(u)^2g(u)^2$ by evaluating independence of sum and difference at $(u,\pm u)$. Thus $f=g$, and iteration from zero using the second moment expansion gives a centered Gaussian. Removing the Gaussian noise gives a possibly degenerate centered Gaussian for each original marginal, a contradiction. Take distance in any metric for weak convergence, with the neighborhood open. Each level has total merge weight $1/2$, so the bounded total cost proves the lemma.
+\end{proof}
+
+\section{A projection estimate for the active blocks}
+Fix a level of blocks of size $s$. Freeze all the transforms except the signed output permutations at this level. Select some blocks, called active, of total dimension $r=pN>0$. Freeze the permutations on the other blocks. For fixed words the terminal vector is $BY_0+c$, where $Y_0$ concatenates the active outputs after their random permutations. The matrix $B$ has orthonormal columns. Every row of $B$ has squared norm $p$, since each terminal coordinate uses one entry from each block at this level with equal absolute weight, by induction up the tree.
+
+\begin{lemma}\label{lem:minor}
+Let $\mathcal A$ be the event $\dist(BY_0+c,F^N)\le a\sqrt N$. For fixed $q>0$ and active words $v_i$ before permutation,
+\begin{equation}\label{eq:minor}
+ \log\Prb(\mathcal A)\le
+ \frac r2\log\frac{e\card F^2(a^2+p q^2)}p
+ -\frac s2\sum_{i\ {\rm active}}\big(2H_q(\mu_{v_i})+\log q^2\big)+o(N).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Assume positive probability. Smooth the active coordinates with an independent noise $Y=Y_0+qG_r$. The unconditional density $f$ is invariant under signed permutations within each block. Thus $\E[\log f(Y)\mid\mathcal A]=\E\log f(Y)$, since the conditional expectation given any orbit point $Y_0$ is the same. The density conditional on $\mathcal A$ is at most $f/\Prb(\mathcal A)$. Therefore
+\[
+ h(Y\mid\mathcal A)\ge h(Y)+\log\Prb(\mathcal A).
+\]
+Independence between blocks and \eqref{eq:orbit} bound $h(Y)$ from below.
+
+For the other direction sample $r$ rows $J$ with probability $\det(B_J)^2$, independently of $Y$ and $Y_0$. Cauchy--Binet gives total mass one. The inclusion probability of row $j$ is its squared norm $p$, by differentiating $\det(B^{\mathsf T}\operatorname{diag}(t)B)$ at $t=\mathbf1$ in coordinate $j$. Also
+\[
+ -\E_J\log\abs{\det B_J}\le\tfrac12\log\binom Nr\le\tfrac r2\log(e/p)
+\]
+by the entropy bound for the row set.
+
+Choose a nearest word $Z\in F^N$ to $BY_0+c$ before smoothing. Conditional on $\mathcal A$, the expected squared error of $BY+c-Z$ is at most $a^2N+q^2r$. Its expected contribution on $J$ is at most $r(a^2+p q^2)$. For each fixed $J$ of positive probability, change variables by $B_J$, reveal $Z_J$ at cost at most $r\log\card F$, and apply the Gaussian entropy bound to the error. Averaging over $J$ and using concavity of log gives
+\[
+ h(Y\mid\mathcal A)\le r\log\card F+\tfrac r2\log(2\pi e(a^2+p q^2))
+ +\tfrac r2\log(e/p).
+\]
+Subtract the lower estimate for $h(Y)$ to obtain \eqref{eq:minor}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:count}]
+Put $K=\card F\,a$ and $u=Kd$. Choose $q>0$ small. At each possible level condition on the transforms as above, initially leaving all its signed permutations free. Classify the inputs by the magnitude histogram in each block before these permutations. There are $\exp(o(N))$ classes. For each block take a representative and mark it good if its empirical law is close to a centered Gaussian of variance $v_i\in[0,M^2]$. Choose one such variance. We count only classes with at most the allowed fraction of bad blocks. The neighborhood in Lemma~\ref{lem:level} can be taken smaller, so the histogram approximation ensures that every input found there belongs to a class with at most the allowed fraction of bad blocks.
+
+For good blocks both $H_d$ and $H_q$ are as close as desired to $\frac12\log(1+v_i/d^2)$ and $\frac12\log(1+v_i/q^2)$ respectively, uniformly throughout the class. This uses compactness and the common histogram. Bound the log count on bad blocks by $s\log\card D$ each. Choose as active the good blocks with $v_i\ge u$. For the resulting class $\mathcal C$ of full inputs, \eqref{eq:inputs} gives
+\[
+ \frac1N\log\card{\mathcal C}\le\beta+\tfrac12\log(1+u/d^2)
+       +\frac{s}{2N}\sum_{i\ {\rm active}}\log(v_i/u)+\zeta+o(1),
+\]
+where $\zeta$ can be arbitrarily small. Here $(1+v_i/d^2)/(1+u/d^2)\le v_i/u$ on the active blocks.
+
+For each word, \eqref{eq:minor} applies conditionally on all inactive permutations. On the active blocks $2H_q+\log q^2$ is at least $\log v_i$ up to the chosen tolerance. Adding the two estimates cancels the sum of $\log v_i$. If $Z_{\mathcal C}$ counts matches in this class, we obtain
+\begin{equation}\label{eq:cost}
+ \frac1N\log\E Z_{\mathcal C}\le \beta+\tfrac12\log(1+u/d^2)+\tfrac p2\log\frac{eK^2}{pu}
+ +2\zeta+o(1).
+\end{equation}
+The third term is zero at $p=0$, when counting alone suffices. We absorbed the extra term from $p q^2$ by choosing $q$ sufficiently small compared to $a$, before fixing the neighborhood and depth. All bounds are uniform over the frozen transforms.
+
+By $\log x\le x-1$, the second and third terms sum to at most $u/(2d^2)+K^2/(2u)=K/d$. Sum over these admissible histogram classes and the fixed number of levels. Markov's inequality bounds this count with probability tending to one at any fixed positive slack in the exponent. Intersect with the event of Lemma~\ref{lem:level} to cover every matching input. Choosing $2\zeta$ and the slack smaller in total than $10^{-4}-\beta$ proves \eqref{eq:count}. All choices can be made for a finite list by taking a common sufficiently large depth and a union bound.
+\end{proof}
+
+\section{A symmetric transform with few matches}
+Write $\rho=43\cdot10^{-9}$ and $m=64$. Put
+\[
+ D_w=\tfrac18(\mathbb Z\cap[-20,20]),\qquad
+ D_z=\tfrac1{\sqrt8}(\mathbb Z\cap[-11,11]).
+\]
+We will need a symmetric transform of order $h=12^b2^t$.
+\begin{lemma}\label{lem:symm}
+For all sufficiently large $t$ there is a symmetric flat $H$ such that the number of $w\in D_w^h$ with $\dist(Hw,D_z^h)\le\rho\sqrt h$ is at most
+\[
+ \exp\left[h\left(\frac{\log41}{64}+10^{-3}+902000\cdot44\cdot10^{-9}\right)\right].
+\]
+\end{lemma}
+\begin{proof}
+Write $h=m^2 l$ and index by $(i,j,k)\in[m]^2\times[l]$. Apply a normalized Walsh matrix of order $m$ in the second coordinate, obtaining length-$l$ words in positions $(i,j)$. For $i<j$ send $(i,j)$ to $(j,i)$ by a flat matrix $U_0$ and send $(j,i)$ to $(i,j)$ by $U_0^{\mathsf T}$. At $(i,i)$ use any symmetric flat matrix of order $l$. Undo the Walsh transformation. The result is symmetric and orthogonal. Between any input and output coordinate there is exactly one route, with entry magnitude $1/(m\sqrt l)$.
+
+Denote the Walsh images by $\widehat w,\widehat z$. Their alphabets have respective sizes at most $40m+1=2561$ and $22m+1=1409$, with spacings at least $1/(8\sqrt m)$ and $1/\sqrt{8m}$. The two directional errors for $i<j$ are
+\[
+ \norm{U_0\widehat w_{ij}-\widehat z_{ji}}_2,\qquad
+ \norm{U_0\widehat z_{ij}-\widehat w_{ji}}_2 .
+\]
+The second uses orthogonality to reverse the map. Write each error as $a_j'\sqrt l$, using one index for each directed position. Thus $\sum_j(a_j')^2\le m^2\rho^2$. Round each $a_j'$ up to a positive multiple $a_j$ of $10^{-9}$ at distance at most $10^{-9}$. There are finitely many choices independent of $l$ and $\sum_j a_j\le m^2\cdot44\cdot10^{-9}$ by Cauchy--Schwarz. For both directions,
+\[
+ \frac{\card F}{d}\le\max(1409\cdot640,2561\cdot10\sqrt{512})<902000 .
+\]
+Choose $U_0$ using Theorem~\ref{thm:count} for this finite list. Thus the log number of possible inputs to the displayed maps, divided by $h$, is at most $10^{-4}+902000\cdot44\cdot10^{-9}+o(1)$.
+
+To recover the output words in the second direction, take the nearest symbol in each coordinate. The true words differ on at most $4\cdot64^2\rho^2 h<10^{-9}h$ coordinates in total. Specifying these positions and symbols costs at most $h(h_2(10^{-9})+10^{-9}\log 2561+o(1))<10^{-4}h$ for large $h$. We have now recovered every off-diagonal $\widehat w$ word. In each original Walsh group just one coefficient remains unknown. One \emph{original} entry of $w$ determines it because every Walsh entry is nonzero. These entries cost at most $(h/m)\log41$. This proves the claim with slack.
+\end{proof}
+
+\section{Independent permutations in the order-32 construction}
+Use the order-32 sign matrix of Section 7 of the \href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf}{earlier paper}. We recall its construction to specify the finite data. Starting with $S_{ij}=(-1)^{i\cdot j}$ on the five binary digits of $0,\dots,31$, conjugate successively by $I-ww^{\mathsf T}/2$, with the following supports and signs for $w$.
+\[
+\begin{array}{cc@{\qquad}cc}
+ (1,14,18,29)&(+,-,-,+)&(2,9,23,28)&(+,-,-,+)\\
+ (16,21,26,31)&(+,+,-,-)&(6,13,19,24)&(+,+,+,+)
+\end{array}
+\]
+For each $(I,j_0)$ below put $u=S_{I,j_0}$ extended by zero and let $v_j$ equal the common value of $S_{ij}u_i$ over $i\in I$ if it exists, zero otherwise.
+\[
+\begin{array}{cc@{\qquad}cc@{\qquad}cc}
+ I&j_0&I&j_0&I&j_0\\
+ (2,6)&3&(11,29)&0&(21,26)&1\\
+ (0,5,10,15)&3&(22,25)&1&(3,12)&1\\
+ (7,8,17,30)&0&(4,18)&0&(5,10)&1
+\end{array}
+\]
+Index these nine pairs by $i$, set $s_i=\norm{u_i}_2^2$, $t_i=\norm{v_i}_2^2$ and put
+\[
+ P=S-\sum_i(u_i v_i^{\mathsf T}+v_i u_i^{\mathsf T}).
+\]
+The rectangles, including transposes, are disjoint and $(s_i,t_i)$ equals $(2,16)$ or $(4,8)$. The eighteen normalized vectors form an orthonormal family. The matrix $P/\sqrt{32}$ annihilates this family and is an isometry on its orthogonal complement with square the projector $P^2/32$. Indeed $S/\sqrt{32}$ exchanges the normalized vectors in each pair, since the specified rectangle accounts for the whole squared norm of the image. For any two rectangles either their row or their column supports are disjoint, proving orthogonality on both sides.
+
+Two finite checks enter here. The image of $P$ contains no sign vector, as shown by the \href{https://github.com/Robby955/mo-413935-research/blob/strict-upper-v1/verification/Frame.lean}{frame certificate}. For every sign column $x$,
+\[
+ P^2x/32\in D_w^{32},\qquad Px/\sqrt{32}\in D_z^{32}.
+\]
+Indeed rows of $P$ have absolute sum at most 22 and even sum. Rows of $P^2$ have absolute sum at most 80, even entries and sum divisible by four. These integer statements can be checked directly from the displayed recipe.
+
+\paragraph{Construction.}
+Take $H$ from Lemma~\ref{lem:symm}. Use Theorem~\ref{thm:count} to choose one flat $U$ of order $h$ for the two pairs of alphabets of normalized dot products with $v_i,u_i$, in that order, at tolerance $\rho$. For each pair take two independent uniform signed permutations $L_i,R_i$, independently across pairs. Put $U_i=L_i U R_i^{\mathsf T}$. Our matrix of order $N=32h$ is
+\[
+ W=\frac1{\sqrt{32}}\left[P\otimes H+
+  \sum_i\left(u_i v_i^{\mathsf T}\otimes U_i+
+      v_i u_i^{\mathsf T}\otimes U_i^{\mathsf T}\right)\right].
+\]
+It is symmetric and flat. Disjointness gives the entries, and on each pair of normalized directions the map exchanges the two components isometrically.
+
+\paragraph{Consequences of a near match.}
+Arrange a sign vector $x$ in 32 rows of length $h$. Let $c_i,e_i$ be the vectors of normalized dot products of each column with $u_i,v_i$ respectively. Set $w=P^2x/32$ and $z=Px/\sqrt{32}$, acting columnwise. Suppose for some $\tau\in\{-1,1\}$ that
+\begin{equation}\label{eq:match}
+ \norm{Wx-\tau x}_2\le\rho\sqrt h .
+\end{equation}
+Projection onto the $u_i$ direction gives
+\[
+ \norm{U R_i^{\mathsf T} e_i-\tau L_i^{\mathsf T}c_i}_2\le\rho\sqrt h .
+\]
+Applying $P/\sqrt{32}$ in the first factor to the residual also gives $\norm{H w_j-\tau z_j}_2\le\rho\sqrt h$ for each row $j$, viewing each row as a column.
+
+For fixed $\tau$, the number of possible pairs $(R_i^{\mathsf T}e_i,L_i^{\mathsf T}c_i)$ is at most $\exp(h/5000)$ for large $h$. The input has at most 17 symbols of spacing at least $1/2$ and the output at most five of spacing at least one. Formula~\eqref{eq:count} gives rate at most $10^{-4}+100\rho$ for the input. Given that input, decoding the output requires correcting at most $4\rho^2 h$ coordinates, which costs less than $10^{-5}h$ for large $h$. These lists are fixed before drawing the permutations. Each single row of $w$ likewise belongs to a fixed list by Lemma~\ref{lem:symm}, since $D_z$ is symmetric.
+
+\section{One row detects a conflict}
+Fix a candidate tuple of the nine pairs of words. Applying the random signed permutations to these fixed words gives the proposed $c_i,e_i$. The corresponding amplitudes are $c_i/\sqrt{s_i}$ and $e_i/\sqrt{t_i}$, all in $[-1,1]$. For any column, the proposed original sign vector is that column of
+\begin{equation}\label{eq:reconstruct}
+ w+\sum_i\left(u_i(c_i/\sqrt{s_i})^{\mathsf T}
+             +v_i(e_i/\sqrt{t_i})^{\mathsf T}\right).
+\end{equation}
+
+We may first sample amplitudes independently across columns and directions, using for each direction its empirical magnitude distribution and an independent fair sign. Conditioning on all eighteen magnitude histograms restores the required permutation law. The conditioning event has probability at least $(h+1)^{-18\cdot17}$ by the mode estimate in Lemma~\ref{lem:two}. It therefore costs only $\exp(o(h))$ in a probability upper bound.
+
+In a sampled column write $X_i,Y_i$ for the amplitudes in the two directions and $p_i=\E X_i^2$, $q_i=\E Y_i^2$. Retain only tuples satisfying the projected bounds. The norms below refer to the fixed candidate words, before any independent sampling. Thus
+\[
+ \abs{p_i-(t_i/s_i)q_i}
+ =\frac{\abs{\norm{c_i}_2^2-\norm{e_i}_2^2}}{h s_i}
+ \le \rho\,\frac{\sqrt{s_i}+\sqrt{t_i}}{s_i}<1/100.
+\]
+Here the reverse triangle inequality controls the two norms and each unnormalized dot product is at most its support size.
+
+\paragraph{A dichotomy.}
+Either all eighteen amplitudes vanish simultaneously with probability greater than $1/10$, or there is one amplitude $X$ for which
+\[
+ \Prb(X=0)\le 9/10,\qquad \Prb(\abs X=1)\le 9/10 .
+\]
+Indeed, if every zero probability exceeds $9/10$, their product exceeds $(9/10)^{18}>1/10$. Otherwise choose one with zero probability at most $9/10$. If its full magnitude probability exceeds $9/10$, its second moment exceeds $9/10$. It must be the smaller-support side, since $t_i/s_i\ge2$. The partner then has second moment between $0.89/8$ and $1.01/2$. This forces both required probability bounds on the partner.
+
+In the first case no column with all amplitudes zero can be a sign column, since it would belong to the image of $P$. The probability of avoiding such a column everywhere is at most $(9/10)^h$ even without specifying $w$. In the second case select a row meeting the support of the chosen direction. Fix \emph{just that row} of $w$ from its list. Given all other amplitudes in a column, the entry of \eqref{eq:reconstruct} has law $b+X$ for some real $b$, by symmetry. The probability of a sign is at most $9/10$. For $b=0$ this uses the full magnitude bound, for $b=\pm1$ the zero bound, and otherwise at most one nonzero value in $[-1,1]$ works, of mass at most $1/2$. The row passes in every column with probability at most $(9/10)^h$.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:main}]
+Sum over the two orientations, the nine word pairs and, where needed, the one row from Lemma~\ref{lem:symm}. If $p_h$ denotes the probability of any match \eqref{eq:match}, including the histogram conditioning gives
+\[
+ \frac1h\log p_h\le\frac{\log 41}{64}+10^{-3}+902000\cdot44\cdot10^{-9}
+       +\frac9{5000}+\log(0.9)+o(1)<0
+\]
+for large $h$. Indeed $\log(41)/64<0.059$ and $-\log(0.9)>0.103$. We can therefore fix $W$ with no match for either sign. Since $\norm{Wx-\tau x}_2^2=2N-2\tau x^{\mathsf T}Wx$, using the off-diagonal entries of $\sqrt N W$ as edge signs gives
+\[
+ \frac{F(N)}{N^{3/2}}\le\frac12-\frac{\rho^2}{128}+\frac{1}{2\sqrt N},
+ \qquad \frac{\rho^2}{128}>2^{-56}.
+\]
+The last term accounts for removing the diagonal. These orders have relative gaps tending to zero. Indeed $\log_2 12$ is irrational, so a finite initial segment of its multiples modulo one meets every interval of a prescribed positive length. For any sufficiently large requested order choose one of those multiples and then the dyadic exponent to reach an order just above it, with arbitrarily small logarithmic excess. The dyadic exponent tends to infinity. Averaging over deleted vertex signs gives monotonicity of $F$, so restriction proves the theorem.
+\end{proof}
+
+\paragraph{Verification and scope.}
+The \href{https://github.com/Robby955/mo-413935-research/blob/close-matches-v1/verification/README.md#counting-close-matches}{verification guide} covers the integer grids, the single-column probability estimates, optimization of \eqref{eq:cost} and the numerical comparison. The counting theorem and its application here are written proofs pending independent review. The formal theorem giving an unspecified positive gap is separate. Whether $F(n)/n^{3/2}$ converges remains open.
+
+\end{document}

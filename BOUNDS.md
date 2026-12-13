@@ -23,14 +23,15 @@ quadratic form `xᵀAx` counts each edge twice. Divide that score by two.
 \begin{array}{lcc}
 \text{Manuscript} & \text{Lower bound} & \text{Upper bound} \\
 \text{25 Jul 2026} & C_- \ge 1/\pi & C_+ \le 1/2 \\
-\text{12 Dec 2026} & C_- > 0.4550648 & C_+ \le 1/2-2^{-2^{291}}
+\text{12 Dec 2026} & C_- > 0.4550648 & C_+ \le 1/2-2^{-56}
 \end{array}
 ```
 
 [Lean proves the strict inequality](verification/StrictUpper.lean)
 `C₊ < 1/2` with a fixed positive gap for all sufficiently large orders.
-The specific gap in the table comes from the manuscript. It is too small
-to change the usual decimal display. The numerical gap and the analytic
+The specific gap in the table comes from
+[Counting close matches](paper/mo-413935-close-matches.pdf).
+It is too small to change the usual decimal display. The numerical gap and the analytic
 lower bound await independent review.
 
 ### Upper bounds on the limsup
@@ -41,13 +42,19 @@ lower bound await independent review.
   using symmetric Hadamard matrices.
 - **12 Dec 2026** · [December draft, Sections 6–7 and Appendix C][dec].
   A symmetric construction separates both eigenspaces from sign vectors.
-  Appendix C supplies the numerical gap.
+  Appendix C gives the earlier explicit gap `2^(-2^291)`.
 - **12 Dec 2026** · [Strict upper bound in Lean](verification/StrictUpper.lean).
   The [discrete proof, Section 3](paper/mo-413935-discrete-separation.pdf)
   explains how to choose a single permutation per level. This supplies the
   finite-alphabet separation needed in Section 7. The
   [replay](verification/README.md#lean-upper-bound) covers the construction,
   the passage to every sufficiently large order and the strict limsup.
+- **12 Dec 2026** · [Counting close matches](paper/mo-413935-close-matches.pdf).
+  Theorem 1 improves the gap to `2^(-56)`. Theorem 2 gives a linear bound
+  on the exponential rate of close matches, up to a decoding error.
+  [Lean and exact arithmetic](verification/README.md#counting-close-matches)
+  check the frame grids, the column estimate and the numerical margins.
+  The entropy argument awaits independent review.
 
 ### Lower bounds on the liminf
 

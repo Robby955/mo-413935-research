@@ -14,18 +14,19 @@ F(n)=\min_A M(A).
 ```
 
 **Does the normalized score converge?** This remains open. Our December
-2026 draft gives a narrower interval for every subsequential limit.
+2026 manuscripts give a narrower interval for every subsequential limit.
 
 ```math
 0.4550648
 < \liminf_{n\to\infty}\frac{F(n)}{n^{3/2}}
 \le \limsup_{n\to\infty}\frac{F(n)}{n^{3/2}}
-< \frac12.
+\le \frac12-2^{-56}.
 ```
 
 [Bounds and their history](BOUNDS.md) ·
 [Submit a bound or check](https://github.com/Robby955/mo-413935-research/issues/new?template=bound.yml) ·
-[Read the paper](paper/mo-413935-strict-bounds.pdf) ·
+[Original bounds paper](paper/mo-413935-strict-bounds.pdf) ·
+[Improved upper bound](paper/mo-413935-close-matches.pdf) ·
 [Three-page convergence note](paper/mo-413935-one-split.pdf) ·
 [LaTeX source](paper/strict_bounds.tex) ·
 [Lean proof of the strict bound](verification/StrictUpper.lean) ·
@@ -43,8 +44,12 @@ quadratic form cancels a term that a one-sided test leaves behind.
 Our construction rules out 1/2 even along a subsequence. A score near
 that value in our construction would force a sign vector close to an
 eigenspace. A 32-by-32 matrix turns that event into an impossible match
-between two finite sets of coordinate values. Appendix C makes the gap
-explicit. Its size is too small to affect ordinary decimal rounding.
+between two finite sets of coordinate values. A
+[second argument](paper/mo-413935-close-matches.pdf) counts the near
+matches that survive a random permutation. One row of the matrix suffices
+to detect a conflict. This improves the explicit gap to `2^(-56)`. Use the
+exact expression above since ordinary floating point rounds the upper
+bound to 0.5.
 
 ![The symmetric construction uses 288 copies of a transform, 288 of its transpose and 448 of a symmetric transform. Signs are omitted.](figures/sign_frame.svg)
 
@@ -67,9 +72,11 @@ transforms. Neither assumes convergence.
 
 Rob Sneiderman with Astra 6.3, 12 December 2026. The
 [replay instructions](verification/README.md#lean-upper-bound) cover the
-qualitative strict upper bound. The particular gap in Appendix C and the
-lower bound remain written proofs. Exact rational arithmetic checks the
-numerical certificate for the lower bound. Independent review is pending.
+qualitative strict upper bound and
+[parts of the new argument](verification/README.md#counting-close-matches).
+The full proofs of the specific gap `2^(-56)` and of the lower bound are
+written arguments. Exact arithmetic checks both numerical certificates.
+Independent review is pending.
 
 ## Film
 
@@ -97,6 +104,10 @@ asymptotic ceiling.
 
 ## Focused outputs
 
+- [Counting close matches in quadratic sign discrepancy](paper/mo-413935-close-matches.pdf)
+  proves the improved explicit gap by bounding the number of inputs near
+  a product set. [Source](paper/close_matches.tex) and
+  [numerical checks](verification/verify_matches.py).
 - [Strict asymptotic bounds for quadratic sign discrepancy](paper/mo-413935-strict-bounds.pdf)
   gives the new interval, bounds for the square Gale–Berlekamp switching
   game and constraints on possible proofs of convergence.

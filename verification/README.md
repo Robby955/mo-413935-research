@@ -39,9 +39,10 @@ vector `w` with entries from −1024 to 1024. See
 Here `c` is the square of the paper's separation constant.
 For `0 < c ≤ 1/16`, `quantitative_limsup` gives the bound `1/2 − c/4096`.
 
-The explicit numerical gap in Appendix C of the
-[December paper](../paper/mo-413935-strict-bounds.pdf) and the analytic
-lower bound remain outside the formalization. Convergence remains open.
+The explicit gaps in the
+[December paper](../paper/mo-413935-strict-bounds.pdf) and
+[Counting close matches](../paper/mo-413935-close-matches.pdf) and the
+analytic lower bound have no end-to-end formalization here. Convergence remains open.
 
 **Proof structure**
 
@@ -139,6 +140,39 @@ The change of variables, Gaussian coupling, transfer to signs and
 probability estimates remain written arguments. These two modules are
 included in `./replay.sh` from `cross-tail-v1` onward, bringing the total
 to 48. The proof of `SignGap.strict_upper` is independent of both.
+
+## Counting close matches
+
+[Theorem 1](../paper/mo-413935-close-matches.pdf) gives the gap `2^(-56)`
+in a written proof. Three further modules bring `./replay.sh` to 51
+proof modules at `close-matches-v1`.
+
+- [FrameGrid](FrameGrid.lean) checks the integer grids using the original
+  order-32 certificate. `Frame.grid_codes` gives integer labels bounded
+  by 11 and 20 for the two images.
+- [Channel](Channel.lean) proves `SignChannel.dichotomy` for nine pairs
+  with support ratios between 2 and 8. Either the product law gives
+  all zeros with probability above 1/10 or a single amplitude has a
+  shifted-sign success probability at most 9/10 for every shift. This
+  lets Section 6 specify just one row of the remaining projection.
+- [EntropyCost](EntropyCost.lean) proves the optimization of equation (6)
+  and the final comparisons `SignEntropyCost.margin` and `SignEntropyCost.gap`.
+
+The entropy estimates, the symmetric construction, the count of possible
+rows and their combination in Theorem 1 remain written arguments. The
+earlier unconditional theorem `SignGap.strict_upper` uses a different
+construction and is independent of these three modules.
+
+Run the finite checks from the repository root with Python 3.10 or newer.
+
+```bash
+python3 verification/verify_frame.py --compare-lean
+python3 verification/verify_matches.py
+```
+
+The second script uses rational arithmetic for the Gaussian tail estimate,
+alphabet sizes, rounding errors and final exponent. The gap comparison
+is exact. Computing `0.5 - 2**(-56)` in double precision loses the gap.
 
 ## Strict asymptotic bounds
 
