@@ -1,4 +1,8 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
 
 /- Order-32 frame for quadratic sign discrepancy. Lean 4, standard library.
    Each row is stored little-endian in base 8. Digits 0,1,2,3,4 are
@@ -46,9 +50,6 @@ theorem products : ∀ i j : Idx, mul D D i j = 0 ∧ mul P D i j = 0 ∧
     mul D P i j = 0 ∧
     mul D T i j + mul T D i j + mul P P i j = (if i = j then 32 else 0) := by
   decide +kernel
-
-#print axioms support
-#print axioms products
 
 /-- Five linear identities that hold for each column of P. -/
 def relations (x : Vec) : Prop :=
@@ -140,5 +141,4 @@ theorem excludes_sign (x y : Vec) (hx : ∀ i, x i = 1 ∨ x i = -1) :
   simp only [relations] at *
   omega
 
-#print axioms excludes_sign
 end Frame

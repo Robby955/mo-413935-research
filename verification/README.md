@@ -1,9 +1,79 @@
 # Verification guide
 
+## Lean upper bound
+
+[UpperBound.lean](UpperBound.lean) contains the main statements for the
+[December paper](../paper/mo-413935-strict-bounds.pdf).
+
+**Unconditional.** `SignGap.spectral_limsup` proves that the limsup is
+at most 1/2. For every positive ε, `eventually_spectral` bounds every
+sufficiently large order by 1/2 + ε. The formalization counts each edge
+once, takes the absolute score and divides the optimum by `n √n`.
+[Orders](Upper/Orders.lean) defines the game and
+[Asymptotic](Upper/Asymptotic.lean) proves that both extrema are attained.
+[Transfer](Upper/Transfer.lean) proves monotonicity of the unnormalized
+optimum and transfers bounds from available orders to all orders.
+
+**Conditional.** `SignGap.strict_limsup` and `eventually_strict` assume
+`∃ c, 0 < c ∧ SeparationFamily c`. This is the special case of Section 6
+needed by Section 7. The same positive constant must work at every order
+`h = 12^b 2^t` with `b ≥ 0` and `t` above a common threshold. At each such
+order one normalized Hadamard transform `U` must satisfy
+
+```math
+\|v\|_2^2 \ge h/128
+\quad\Longrightarrow\quad
+\|\sqrt{32}\,Uv-w\|_2^2 > 32ch
+```
+
+for every integer vector `v` with entries from −32 to 32 and every integer
+vector `w` with entries from −1024 to 1024. See
+[Separates](Upper/Alphabet.lean) for the exact predicate.
+Here `c` is the square of the paper's separation constant.
+For `0 < c ≤ 1/16`, `quantitative_limsup` gives the bound `1/2 − c/4096`.
+
+The unproved Lean input is the existence of these transforms with a uniform
+positive separation. The numeric value in Appendix C, the analytic lower
+bound and convergence also remain outside this formalization.
+
+**Proof structure**
+
+1. [Frame](Frame.lean) and [RealFrame](Upper/RealFrame.lean) exclude real
+   sign vectors from the image of the order-32 matrix. Every sign column
+   contributes at least one unit of energy to the two frame outputs.
+2. [Symmetric](Upper/Symmetric.lean) builds symmetric transforms from
+   orders 2 and 12. [Lift](Upper/Lift.lean) constructs the larger symmetric
+   matrix and proves orthogonality and the projection identity.
+3. [Projection](Upper/Projection.lean), [Alphabet](Upper/Alphabet.lean)
+   and [Gap](Upper/Gap.lean) convert the stated separation into a finite
+   score gap. The non-strict spectral estimate needs no separation.
+4. [Restriction](Upper/Restriction.lean) removes the diagonal and handles
+   smaller orders. [Density](Upper/Density.lean) proves that the next
+   available order divided by the requested order tends to one.
+
+**Reproduction**
+
+With elan installed, run from the repository root. The toolchain and
+mathlib revision are pinned under `verification/`. The first build needs
+network access to fetch missing dependencies. The cache step avoids
+building mathlib from source.
+
+```bash
+cd verification
+lake exe cache get
+./replay.sh
+```
+
+The script builds the library and runs `leanchecker` in a separate process
+for each project module. The axiom reports for the final theorems list
+only `propext`, `Classical.choice` and `Quot.sound`. A kernel replay checks
+the theorem with all its hypotheses. It does not establish the separation
+hypothesis or constitute independent mathematical review.
+
 ## Strict asymptotic bounds
 
 Run from the repository root. The scripts require Python 3.10 or newer
-with the standard library. The Lean file uses only Std.
+with the standard library. The standalone frame file uses only Std.
 
 ```bash
 python3 verification/verify_constant.py
@@ -24,9 +94,9 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error \
   signed sums have sizes 60,224 and 41,232 and empty intersection.
   The optional flag compares all 1,024 encoded cells with the Lean table.
 - `Frame.lean` proves the support partition, matrix products and exclusion
-  of an integer witness to 32x = Py for any sign vector x. The paper
-  derives the real image exclusion by taking y = Px. Lean reports only
-  propext, Classical.choice and Quot.sound across the three axiom checks.
+  of an integer witness to 32x = Py for any sign vector x. The mathlib
+  project above imports this file and proves the real image exclusion
+  using the integer witness y = Px.
 
 These checks leave the analytic proofs, including the entropy argument,
 the explicit asymptotic gap and the deletion theorem, to the reader.

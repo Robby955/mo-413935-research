@@ -34,11 +34,14 @@ review.
 ### Upper bounds on the limsup
 
 - **25 Jul 2026** · [July note, Section 4][july]. Restrict a conference
-  matrix of slightly larger order to get the bound 1/2.
+  matrix of slightly larger order to get the bound 1/2. A separate
+  [Lean proof](verification/UpperBound.lean) now gives the same bound
+  using symmetric Hadamard matrices.
 - **12 Dec 2026** · [December draft, Sections 6–7 and Appendix C][dec].
   A symmetric construction separates both eigenspaces from sign vectors.
-  [Python and Lean][checks] check the order-32 matrices and the finite
-  exclusion. The explicit gap uses further analysis.
+  [Lean verifies Section 7](verification/README.md#lean-upper-bound)
+  assuming the fixed-alphabet case of Section 6. The separation theorem
+  and the explicit constant in Appendix C remain written proofs.
 
 ### Lower bounds on the liminf
 
@@ -67,9 +70,10 @@ a_n\le u\,(N/n)^{3/2}.
 ```
 
 Choose the next available order above each `n`. If the ratios tend to
-one, the extra factor tends to one too. More generally, if the limiting
-upper ratio is `R` and the designs have scores at most `u + o(1)`, this
-gives `C₊ ≤ u R^(3/2)`. A finite example alone determines neither limit.
+one, the extra factor tends to one too. If `N(n)/n` tends to `R` and the
+designs have normalized scores at most `u + o(1)`, then `C₊ ≤ u R^(3/2)`.
+[The Lean transfer theorem](verification/Upper/Transfer.lean) proves
+this statement. A finite example alone determines neither limit.
 
 ## Work on convergence
 

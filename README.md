@@ -28,7 +28,8 @@ F(n)=\min_A M(A).
 [Read the paper](paper/mo-413935-strict-bounds.pdf) ·
 [Three-page convergence note](paper/mo-413935-one-split.pdf) ·
 [LaTeX source](paper/strict_bounds.tex) ·
-[Verification](verification/README.md#strict-asymptotic-bounds) ·
+[Lean theorems](verification/UpperBound.lean) ·
+[Verification](verification/README.md#lean-upper-bound) ·
 [BibTeX](CITATION.bib)
 
 ## What changed since July
@@ -55,9 +56,11 @@ limit must have exponentially many well-separated near-maximizers.
 **Review status**
 
 Rob Sneiderman with Astra 6.3, research draft v1, 12 December 2026.
-The analytic proofs await independent review. Exact arithmetic checks the
-lower-bound certificate. Lean verifies the finite matrix identities and
-sign exclusion. This work makes no claim to a solution of the limit problem.
+[Lean proves](verification/UpperBound.lean) the unconditional upper bound
+of 1/2 for the limsup. The proof of strict improvement in Lean assumes
+the finite-alphabet separation result of Section 6. Exact arithmetic
+checks the lower-bound certificate. The analytic arguments await
+independent review, and convergence remains open.
 
 ## Film
 
@@ -277,8 +280,12 @@ those particular designs.
 
 ## Reproduce the focused checks
 
-For the new bounds use Python 3.10 or later and Lean 4.28.0. Both Python
-scripts use only the standard library.
+The [upper-bound project](verification/README.md#lean-upper-bound) uses
+Lean and mathlib 4.36.0. Run `./verification/replay.sh` from the repository
+root after installing the dependencies described there.
+
+The following smaller checks use Python 3.10 or later and Lean 4.28.0.
+Each runs with its language's standard library.
 
 ```bash
 python3 verification/verify_constant.py
