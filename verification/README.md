@@ -65,10 +65,64 @@ lake exe cache get
 ```
 
 The script builds the library and runs `leanchecker` in a separate process
-for each project module. The axiom reports for the final theorems list
+for each module containing proofs. It runs `lake env lean Separation.lean`
+for the combined axiom reports. That file contains only imports and
+report commands. Running `leanchecker` on its combined imports crashed
+on macOS, so the script replays each proof module separately. The axiom reports for the final theorems list
 only `propext`, `Classical.choice` and `Quot.sound`. A kernel replay checks
 the theorem with all its hypotheses. It does not establish the separation
 hypothesis or constitute independent mathematical review.
+
+## Finite-alphabet separation
+
+The [discrete proof](../paper/mo-413935-discrete-separation.pdf) uses
+two steps. First construct a smaller transform U for which few input
+words come close to a target alphabet. Then combine copies of U with
+signed permutations to eliminate all close matches of substantial norm.
+
+**Step 2 has a finite Lean theorem.**
+[SignBlock.remove_exceptions](Separation/Removal.lean) starts with
+normalized Hadamard matrices R and U, a bound on the cardinality of
+`exceptional D E U b`, and the alphabet and numerical conditions
+in the statement. It constructs a normalized Hadamard matrix of product
+order with squared distance greater than `b` for every qualifying input
+and target. Section 3 of the note specifies the constants.
+
+- [Support](Separation/Support.lean) finds an incompatible tuple whose
+  entries all have sufficiently large probability.
+- [Trials](Separation/Trials.lean) and [Swaps](Separation/Swaps.lean)
+  count hits in the actual finite space of signed permutations. A swap
+  preserves all earlier observations and can change the current symbol.
+- [Mixer](Separation/Mixer.lean) proves a simultaneous distance bound
+  for a family of rounded words. [Block](Separation/Block.lean) proves
+  orthogonality and transfers both forward and inverse errors.
+
+**Step 1 has individually checked estimates.**
+The statements below are in the same pinned build. They do not yet imply
+the cardinality hypothesis of `remove_exceptions` within Lean.
+
+- [Information](Separation/Information.lean), [Average](Separation/Average.lean),
+  [Dyadic](Separation/Dyadic.lean) and [Pair](Separation/Pair.lean)
+  show that small mutual information before and after a sum and difference
+  forces integer inputs with sign symmetry to vanish with high probability.
+- [Pairing](Separation/Pairing.lean) proves the permutation estimate
+  including the lower bound on the probability of a histogram.
+  [LogRatio](Separation/LogRatio.lean) and [Signed](Separation/Signed.lean)
+  identify the exponent for signed empirical samples.
+- [Sequence](Separation/Sequence.lean), [Penalty](Separation/Penalty.lean)
+  and [Tree](Separation/Tree.lean) bound the information cost of all
+  trial labels simultaneously when the rounded strings are determined
+  by earlier permutations and the stated numerical budget holds.
+- [Merge](Separation/Merge.lean) and [Levels](Separation/Levels.lean)
+  find a sparse level given the entropy identities between levels and
+  the input information bound. [Sparse](Separation/Sparse.lean) bounds
+  the number of words near sparse vectors under an orthogonal map.
+
+The remaining links are to build the recursive transforms and reverse
+labels, verify these hypotheses on that tree, sum the count over levels
+and assemble a uniform `SignGap.SeparationFamily`. The new proofs do
+not change the hypotheses of `SignGap.strict_limsup`. The project
+[prints the axioms](Separation.lean) of key results during `./replay.sh`.
 
 ## Strict asymptotic bounds
 

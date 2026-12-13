@@ -40,8 +40,12 @@ review.
 - **12 Dec 2026** · [December draft, Sections 6–7 and Appendix C][dec].
   A symmetric construction separates both eigenspaces from sign vectors.
   [Lean verifies Section 7](verification/README.md#lean-upper-bound)
-  assuming the fixed-alphabet case of Section 6. The separation theorem
-  and the explicit constant in Appendix C remain written proofs.
+  assuming the fixed-alphabet case of Section 6. The
+  [discrete proof](paper/mo-413935-discrete-separation.pdf) gives an
+  alternative argument for Section 6. [Lean checks](verification/README.md#finite-alphabet-separation)
+  the finite step that removes all high-energy exceptions given a bound
+  on their number. The full construction and the explicit constant in
+  Appendix C remain written proofs.
 
 ### Lower bounds on the liminf
 
@@ -84,6 +88,10 @@ this statement. A finite example alone determines neither limit.
   treats random restrictions of vanishing density and enlargement by
   local functions. It leaves room for exceptional restrictions and for
   estimates that compare maxima directly. Both arguments await review.
+- [Noise and near-optimal signings](paper/mo-413935-perturbations.pdf)
+  compares the original problem with a continuous optimization problem
+  with independent Gaussian noise. Section 4 bounds the cost of adding
+  vertices. The bounds are too far apart to prove convergence.
 
 ## Contributing
 

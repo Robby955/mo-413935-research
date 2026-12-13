@@ -1,0 +1,267 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={A discrete proof of finite-alphabet separation}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{1em}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A discrete proof of finite-alphabet separation}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+A normalized Hadamard matrix is an orthogonal matrix of order $N$ with entries $\pm 1/\sqrt N$. Can it keep every vector with coordinates from a fixed finite set away from a second such set? We give a finite counting proof of the separation theorem in Section~6 of the
+\href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf}{strict bounds paper}. We use Euclidean distance throughout.
+
+\begin{theorem}\label{thm:alph}
+For nonempty finite $D,F\subset\R$ and $\lambda>0$ there exist $c>0$ and $t_0$ such that, for all integers $b\ge0$ and $t\ge t_0$, some normalized Hadamard matrix $A$ of order $N=12^b2^t$ satisfies
+\[
+ x\in D^N,\quad \norm{x}_2\ge\lambda\sqrt N
+ \quad\Longrightarrow\quad \operatorname{dist}(Ax,F^N)>c\sqrt N.
+\]
+\end{theorem}
+
+The proof has two steps. Random permutations in a sequence of binary Hadamard transforms make the number of exceptions small on an exponential scale. One further transform of fixed order eliminates the exceptions of substantial norm.
+
+The key observation is that a pair of integer variables with independent fair signs cannot be nearly independent both before and after taking their sum and difference unless both variables vanish with high probability. We will apply this to exact labels recovered by running a transform backwards from a nearby target.
+
+\paragraph{Application.}
+Write $F(n)$ for the minimum over edge signings of the complete graph of the maximum absolute quadratic score on vertex signs, with each edge counted once. Section~7 of the linked paper needs just
+\[
+ D=[-32,32]\cap\mathbb Z,\qquad
+ F=([-1024,1024]\cap\mathbb Z)/\sqrt{32},\qquad \lambda=1/(2\sqrt{32}).
+\]
+For these choices and $c\le 1/4$, its construction gives $\limsup_n F(n)/n^{3/2}\le 1/2-c^2/4096$. The proof below supplies a positive $c$. The explicit value from Appendix~C of that paper uses a separate argument.
+
+\section{Few inputs can have a close match}
+
+\begin{lemma}\label{lem:rare}
+Let $D,E\subset\mathbb R$ be nonempty finite sets, with $E\subset\sigma\mathbb Z$ for some $\sigma>0$. For every $\epsilon>0$ there are $a>0$ and $t_0\in\mathbb N$ such that for all integers $b\ge0$, $t\ge t_0$ there is a normalized Hadamard matrix $U$ of order $N=12^b2^t$ satisfying
+\[
+ \#\{x\in D^N:\operatorname{dist}(Ux,E^N)\le a\sqrt N\}\le e^{\epsilon N}.
+\]
+\end{lemma}
+
+\begin{proof}
+We may enlarge $E$ to include zero and all negatives of its elements. Write $M=\max_{z\in D}\abs{z}$. The claim is immediate if $D$ has one element, using the available orders below. Otherwise denote the minimum spacing in $D$ by $\Delta>0$.
+
+The proof uses a fixed number of levels of binary Hadamard transforms. We first choose this number and only then choose the distance tolerance. Inverting the levels from a target in $E^N$ gives exact labels in a fixed finite alphabet at each level. We will show that at some level almost all those labels vanish.
+
+\paragraph{A discrete concentration estimate.}
+For finite laws $p,q$ on the same set use $\norm{p-q}_1=\sum_z\abs{p_z-q_z}$. For a pair of variables $X,Y$ let $H(X)$ be Shannon entropy with natural logarithms and let
+\[
+ I(X;Y)=H(X)+H(Y)-H(X,Y).
+\]
+If $p$ is their joint law and $q$ the product of its marginals, then
+\[
+ \norm{p-q}_1\le 2\sqrt{I(X;Y)}.
+\]
+Indeed $I=\sum_{p_z>0}p_z\log(p_z/q_z)\ge\sum_z(\sqrt{p_z}-\sqrt{q_z})^2$ by $-\log u\ge1-u$ applied to $u=\sqrt{q_z/p_z}$. Factor $p_z-q_z$ and use Cauchy--Schwarz.
+
+Suppose $X,Y$ take finitely many integer values and their joint law is invariant under changing either sign separately. Put $S=X+Y$, $T=X-Y$. Both $S,T$ have the same symmetric law. Suppose the joint laws of $(X,Y)$ and of $(S,T)$ are each within $\delta$ in $\ell^1$ of their own product of marginals, where $0<\delta\le 1/1000$. Then
+\begin{equation}\label{eq:discretezero}
+ \Pr(X\ne0)\le4\delta,\qquad \Pr(Y\ne0)\le4\delta.
+\end{equation}
+To see this, write $f(u)=\mathbb E\cos(uX)$, $g(u)=\mathbb E\cos(uY)$, $h(u)=\mathbb E\cos(uS)$. Comparing expectations of cosines under each joint law and its product gives
+\[
+ \abs{h(u)-f(u)g(u)}\le\delta,\qquad
+ \abs{f(2u)-h(u)^2}\le\delta,\qquad \abs{g(2u)-h(u)^2}\le\delta .
+\]
+Here the sine averages vanish by symmetry, and $S+T=2X$, $S-T=2Y$. In particular $f,g\ge-\delta$ everywhere. If $f(2u)\ge1-4\delta$ then
+\[
+ \abs{f(u)g(u)}\ge\sqrt{1-5\delta}-\delta\ge1-4\delta,
+\]
+since $(1-3\delta)^2\le1-5\delta$. Both factors have modulus at most one and neither can be negative at this magnitude. Thus $f(u),g(u)\ge1-4\delta$. Starting at all integer multiples of $2\pi$ and halving repeatedly proves this bound at every $2\pi j/2^k$. Average over $0\le j<2^k$ for $2^k$ larger than every absolute value in the two supports. By the finite geometric sum the two averages are exactly $\Pr(X=0)$ and $\Pr(Y=0)$. This proves \eqref{eq:discretezero}. The same conclusion holds for variables on a common scaled integer lattice by dividing by the scale.
+
+\paragraph{Counting near a sparse vector.}
+For every orthogonal matrix $V$ of order $N$ and every $0<\rho<1$, consider those $x\in D^N$ for which $Vx$ lies within $\sqrt{\rho N}$ of a vector $y$ with at most $\rho N$ nonzero coordinates. For $0<r<1$ their number is at most
+\begin{equation}\label{eq:discretesparse}
+ \left[
+ r^{-(M+2)\sqrt\rho-16\rho/\Delta^2}
+ \frac{1+r}{1-r}\bigl(1+(\abs{D}-1)r\bigr)
+ \right]^N.
+\end{equation}
+Round $y$ to an integer vector $w$ coordinate by coordinate, preserving zeros. Then
+\[
+ \norm{w-Vx}_2\le 2\sqrt{\rho N},\qquad
+ \norm{w}_1\le\sqrt{\rho N}\,\norm{w}_2\le(M+2)\sqrt\rho\,N.
+\]
+The sum of $r^{\norm{w}_1}$ over all integer vectors is $((1+r)/(1-r))^N$, giving the first count. For any fixed $w$ choose one possible input if there is one. All others are within Euclidean distance $4\sqrt{\rho N}$ of that input by orthogonality. They differ from it in at most $16\rho N/\Delta^2$ coordinates. The sum over all input strings of $r$ to the power of their Hamming distance from the chosen input is $(1+(\abs{D}-1)r)^N$. This proves \eqref{eq:discretesparse}. Choose $r$ sufficiently small, then $\rho$ sufficiently small, that the bracket is at most $e^{\epsilon/2}$.
+
+\paragraph{Construction and reverse labels.}
+Fix $0<\delta\le\min(1/1000,\rho/8)$, put $\tau=\delta^2/4$ and $C=2(\log \abs{D}+2)+\log\abs{E}$. Fix an integer depth $L\ge1$ so large that $2C/(L\tau)\le\rho/2$. Assume $t\ge L$ and put $s_0=N/2^L$. On each disjoint base block of size $s_0=12^b2^{t-L}$ use any fixed normalized Hadamard transform, available by tensoring the order-$2$ and order-$12$ matrices. For order $12$ take the matrix with block rows $(C+I,C-I)$ and $(C-I,-C-I)$, divided by $\sqrt{12}$. Here $C$ is indexed by $\{\infty\}\cup\mathbb Z/5\mathbb Z$, with zero diagonal and $+1$ on edges incident to $\infty$. On the finite off-diagonal use $+1$ for differences $\pm1$ and $-1$ otherwise. Direct multiplication gives $C^2=5I$ and the stated orthogonality.
+
+At level $\ell$ the blocks have size $s_\ell=2^\ell s_0$. Merge consecutive pairs of child vectors $v,w$ of length $s=s_\ell$ by
+\[
+ (v,w)\longmapsto (v+Pw,v-Pw)/\sqrt 2,
+\]
+where $P$ is a uniform permutation matrix of order $s$, independently at every merge. The operation is orthogonal. The two children act on disjoint inputs so every merged transform has entries of modulus $1/\sqrt{2s}$. Write $V_\ell$ for the entire block diagonal transform through level $\ell$ and $U=V_L$.
+
+Set $E_L=E$ and successively
+\[
+ E_\ell=\{(u\pm v)/\sqrt2:u,v\in E_{\ell+1}\}\qquad(0\le\ell<L).
+\]
+These are finite symmetric alphabets contained in $\sigma 2^{-(L-\ell)/2}\mathbb Z$. Write $m=\max_\ell\abs{E_\ell}$, and let $\gamma>0$ be the minimum of $1$ and all positive spacings within these alphabets. If $\norm{Ux-y_L}_2\le a\sqrt N$ for some $y_L\in E^N$, invert the actual merges on $y_L$ down to level zero. The resulting label vectors obey
+\begin{equation}\label{eq:discretelabels}
+ y_\ell\in E_\ell^N,\qquad \norm{V_\ell x-y_\ell}_2\le a\sqrt N.
+\end{equation}
+This uses only orthogonality, including the inverse permutation on the second child.
+
+\paragraph{The cost of a random pairing.}
+At any node carrying a label vector $z$ write $\mu_z$ for the law of a uniformly selected coordinate multiplied by an independent fair sign. At a merge of label vectors $v,w$ of size $s$, choose a uniform coordinate $j$ and two independent fair signs $\xi,\xi'$, independent of $j$. Let $\nu$ be the law of
+\[
+ (X,Y)=(\xi \abs{v_j},\xi'\abs{(Pw)_j}),\qquad
+ R(X,Y)=((X+Y)/\sqrt2,(X-Y)/\sqrt2).
+\]
+The two marginals of $\nu$ are $\mu_v,\mu_w$. The two marginals after applying $R$ both equal $\mu_z$ for the merged label vector $z$, since the two outputs appear equally often with a fair overall sign. Denote the input and output mutual informations by $I_{\rm in}$ and $I_{\rm out}$. Invertibility preserves the entropy of a discrete pair, giving
+\begin{equation}\label{eq:discretemerge}
+ 2H(\mu_z)=H(\mu_v)+H(\mu_w)-I_{\rm in}+I_{\rm out}.
+\end{equation}
+The independent signs leave input mutual information equal to that of the magnitudes. Indeed taking absolute values recovers the magnitudes and the conditional sign choices on the two sides are independent.
+
+\paragraph{Allowing errors in the labels.}
+The reverse labels may depend on the permutation at the merge. To include these choices, fix $x$ and round each magnitude in $V_\ell x$ to the nearest element of $B_\ell=\{\abs{u}:u\in E_\ell\}$, breaking ties deterministically. At a merge let $u_0,v_0$ be the rounded child strings before pairing. Conditional on previous merges in bottom-up order these are fixed and $P$ is uniform.
+
+For trial strings $u,v\in B_\ell^s$ let $J(u,Pv)$ be the mutual information of their paired symbols sampled at a uniform coordinate. For every fixed trial pair,
+\begin{equation}\label{eq:discreteperm}
+ \mathbb E_P e^{sJ(u,Pv)}\le (s+1)^{m^2+m}.
+\end{equation}
+Indeed $Pv$ is uniform on its histogram class. If its empirical law is $q$, that class has size at least $e^{sH(q)}(s+1)^{-m}$. Under independent draws of law $q$ each such string has probability $e^{-sH(q)}$, and the specified histogram is a mode among at most $(s+1)^m$ histograms. By the factorial formula, moving one count from an excess to a deficit relative to $sq$ cannot decrease the multinomial probability. Counts on zero-probability symbols need not be considered. For a given joint histogram there are at most $e^{sH(\mathrm{second}\mid\mathrm{first})}$ possible second strings. Apply the upper bound for a histogram class separately on each class of first symbols, using that independent probabilities on each class sum to at most one. Dividing the counts bounds the probability by $(s+1)^m e^{-sJ(u,Pv)}$. Sum over at most $(s+1)^{m^2}$ joint histograms to obtain \eqref{eq:discreteperm}.
+
+Choose $\beta>0$ large enough that $L\log(1+(m-1)e^{-\beta})\le1/2$. Let $d(u,v)$ be the sum of the Hamming distances from $u,v$ to $u_0,v_0$ respectively. At the merge set
+\[
+ Z=\sum_{u,v\in B_\ell^s}\exp\big(sJ(u,Pv)-\beta d(u,v)\big).
+\]
+Using \eqref{eq:discreteperm} for each trial pair gives
+\[
+ \mathbb E_P Z\le(s+1)^{m^2+m}\big(1+(m-1)e^{-\beta}\big)^{2s},
+\]
+by summing the penalty weights separately for every symbol. There are $2^L-1$ merges and the sum of $2s$ over them is $LN$. Successive conditional expectations, Markov's inequality and a union bound over $\abs{D}^N$ inputs give
+\[
+ \Pr\left\{\exists x\in D^N:\ \sum_{\rm merges}\log Z>N(\log \abs{D}+3/2)\right\}
+ \le (N+1)^{(2^L-1)(m^2+m)} e^{-N}.
+\]
+For all sufficiently large $N$ fix a realization with the simultaneous bound.
+
+Choose $0<a\le\sqrt\rho$ so small that $4\beta L a^2/\gamma^2\le1/2$. For the trial strings given by the exact child label magnitudes we have $J(u,Pv)=I_{\rm in}$. At each level a mismatch with a rounded magnitude requires a coordinate error of at least $\gamma/2$ in \eqref{eq:discretelabels} since $E_\ell$ is symmetric. Thus for these choices $\sum d(u,v)\le4L a^2 N/\gamma^2$. The definition of $Z$ now gives $\sum s I_{\rm in}\le N(\log\abs{D}+2)$ for every exceptional input and every associated reverse labeling.
+Telescoping \eqref{eq:discretemerge} over the tree with weights $s$ gives
+\[
+ \sum_{\rm merges}s(I_{\rm in}+I_{\rm out})
+ \le 2\sum_{\rm merges}s I_{\rm in}+N\log\abs{E}\le CN,
+\]
+because the terminal entropy is at most $\log\abs{E}$ and the base entropies are nonnegative.
+
+\paragraph{Finding a sparse level.} At some level $0\le\ell<L$ the mean of $I_{\rm in}+I_{\rm out}$ over its merges is at most $2C/L$. At most a fraction $2C/(L\tau)\le\rho/2$ of these merges exceed $\tau$. In every other merge both pairs are within $2\sqrt\tau=\delta$ of independence in $\ell^1$. Rescaling the inputs to integers and the two outputs to their sum and difference preserves these distances. By \eqref{eq:discretezero} at most a fraction $4\delta$ of the labels in each child are nonzero. The whole vector $y_\ell$ therefore has at most $(\rho/2+4\delta)N\le\rho N$ nonzero coordinates. By \eqref{eq:discretelabels} and \eqref{eq:discretesparse}, there are at most $e^{\epsilon N/2}$ inputs for each possible choice of this level. The total is at most $L e^{\epsilon N/2}\le e^{\epsilon N}$ for large $N$. All thresholds depend only on the fixed data. Increasing $t_0\ge L$ enforces them uniformly for $b\ge0$.
+\end{proof}
+
+\section{Removing the exceptions of substantial norm}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alph}]
+Enlarge $D,F$ to contain zero and all their negatives. If either has only zero, add $\pm1$ to that alphabet. Write
+$M=\max_{x\in D}\abs{x}$, $B=\max_{y\in F}\abs{y}$, and let $\Delta>0$ be the minimum spacing of $F$. Set $K=2M^2+2$ and choose a power of two $m$ so large that
+\[
+ d=\frac{m\lambda^2}{4}-\frac{2B}{\Delta}K>0.
+\]
+Let $R$ be a normalized Walsh matrix of order $m$. Let $E$ consist of all coordinate values of all vectors in $R^{\mathsf T}F^m$. It is finite and symmetric. When $F\subset\sigma\mathbb Z$ we have $E\subset (\sigma/\sqrt m)\mathbb Z$, as required in Lemma~\ref{lem:rare}.
+
+\paragraph{Extension to arbitrary real symbols.}
+For general $E$ we drop the lattice requirement on each $E_\ell$ and extend \eqref{eq:discretezero} as follows. All other steps of Lemma~\ref{lem:rare} use only finiteness of the alphabets. To apply that estimate to arbitrary finite supports, let $K$ be the finite set consisting of zero, the values of $X,Y,X+Y,X-Y$ and their negatives. Choose $0<\zeta<1/4$ smaller than every nonzero magnitude in $K$. There is an integer $n\ge1$ such that every $nz$ for $z\in K$ is within $\zeta$ of an integer. Indeed partition the unit cube indexed by $K$ into finitely many boxes of side less than $\zeta$. Two vectors of fractional parts of $(jz)_{z\in K}$, for distinct positive integers $j$, lie in the same box. Take $n$ to be the positive difference of those integers. The nearest integer $q(z)$ to $nz$ satisfies $q(-z)=-q(z)$ and vanishes exactly at zero. Also $q(X)\pm q(Y)=q(X\pm Y)$ because the difference is an integer of magnitude less than $3\zeta$. Applying $q$ separately to the coordinates cannot increase the $\ell^1$ distance between a joint law and the product of its marginals, by summing over fibers. Thus \eqref{eq:discretezero} for $q(X),q(Y)$ proves the same estimate for $X,Y$.
+
+\paragraph{An incompatible tuple of symbols with positive mass.}
+Set
+\[
+ \tau=\min\left\{\frac1{\abs{E}+1},\frac{d}{1+m\sum_{z\in E}z^2}\right\}.
+\]
+Consider symmetric probability laws $p_1,\ldots,p_m$ on $E$, with second moments $v_j=\sum_{z\in E}p_j(z)z^2$ satisfying
+\begin{equation}\label{eq:streamnorm}
+ v_j\le K,\qquad \sum_{j=1}^m v_j\ge m\lambda^2/4.
+\end{equation}
+We claim there is a tuple $z^*\in E^m$ such that
+\begin{equation}\label{eq:incompatible}
+ Rz^*\notin F^m,\qquad p_j(z_j^*)\ge\tau\quad(1\le j\le m).
+\end{equation}
+Indeed each set $S_j=\{z\in E:p_j(z)\ge\tau\}$ is symmetric and nonempty since $\abs{E}\tau<1$. Retaining only these symbols in the second moments loses at most $m\tau\sum_{z\in E}z^2<d$ in total. The remaining sum exceeds $(2B/\Delta)K$. Thus more than $2B/\Delta$ sets $S_j$ contain a nonzero symbol.
+
+If every tuple chosen from these sets gave an output in $F^m$, choose one with all nonzero contributions to the first row positive and with a nonzero contribution whenever possible. Flipping any such symbol keeps it in its set and changes the first output by twice that positive contribution. The change is at least $\Delta$. The first output would therefore exceed $(2B/\Delta)(\Delta/2)=B$, a contradiction. This proves \eqref{eq:incompatible}.
+
+\paragraph{The final transform.}
+Put $\kappa=(\tau/2)^m$ and choose $\epsilon>0$ so that $m\epsilon<\kappa\tau/24$. At order $l=N/m$ take the matrix $U$ and tolerance $a$ from Lemma~\ref{lem:rare} for $D,E,\epsilon$. Let $P_j$ be independent uniform signed permutations of $l$ coordinates, with independent fair signs, and set
+\[
+ A=(R\otimes I_l)\operatorname{diag}(P_1U,\ldots,P_mU).
+\]
+The factors are orthogonal and each entry of $A$ is a product of one entry of $R$ and one signed entry of $U$. Hence $A$ is a normalized Hadamard matrix.
+
+Let $\gamma>0$ be the minimum of $1$ and all positive values of $\abs{(Rz)_i-u}$ for $z\in E^m$, $u\in F$ and $1\le i\le m$. Choose $c>0$ so small that, with $\alpha=c\sqrt m$,
+\[
+ \alpha\le\min(a,1,\lambda/2),\qquad
+ 2(c^2+\alpha^2)m/\gamma^2\le\kappa\tau/12.
+\]
+Suppose $x=(x_1,\ldots,x_m)\in D^N$ has $\norm{x}_2\ge\lambda\sqrt N$ and $\operatorname{dist}(Ax,F^N)\le c\sqrt N$. Undo $R\otimes I_l$ on a nearest target and then undo each signed permutation. The resulting vector belongs to $(E^l)^m$ by symmetry, and the total error remains at most $c\sqrt N=\alpha\sqrt l$. Hence $\operatorname{dist}(Ux_j,E^l)\le\alpha\sqrt l$ for every $j$. This restricts each $x_j$ to a set of at most $e^{\epsilon l}$ possibilities fixed before the permutations are drawn.
+
+Retain all tuples of these inputs with total squared norm at least $\lambda^2ml$. For each such candidate choose a deterministic nearest $w_j\in E^l$ to $Ux_j$. We have $\norm{w_j}_2^2\le(M+1)^2l\le Kl$ and
+\[
+ \left(\sum_j\norm{w_j}_2^2\right)^{1/2}
+ \ge\norm{x}_2-\alpha\sqrt{ml}\ge(\lambda/2)\sqrt{ml}.
+\]
+Consequently the laws $p_j$ of uniformly selected coordinates of $w_j$ multiplied by independent fair signs satisfy \eqref{eq:streamnorm}. For each such candidate fix a tuple $z^*$ as in \eqref{eq:incompatible}. If the original input matches, the vector $(R\otimes I_l)(P_jw_j)_{j=1}^m$ is within $(c+\alpha)\sqrt{ml}$ of $F^{ml}$. Every position at which the $m$ permuted symbols equal $z^*$ contributes at least $\gamma^2$ to the squared distance. Since $(c+\alpha)^2\le2(c^2+\alpha^2)$, there are at most $\kappa\tau l/12$ such positions whenever the original input matches within the stated tolerance.
+
+\paragraph{Sampling without replacement.}
+For a fixed candidate expose the first $r=\lfloor\tau l/2\rfloor$ positions of the signed permutations, one position at a time, recording the original indices and signs. For each $j$, before exposure the sum over indices of the probabilities of producing $z_j^*$ by a fair sign is $lp_j(z_j^*)\ge l\tau$. Before any of these $r$ draws fewer than $r$ indices have been removed, each costing at most one in this sum. Dividing the remaining sum by the remaining length, at most $l$, gives conditional probability at least $\tau/2$. The streams are conditionally independent given their full past, so the conditional probability of seeing $z^*$ at the next position is at least $\kappa$.
+
+If $J$ is the number of occurrences in these $r$ positions, each draw multiplies the current weight by $1/2$ on a hit and by one otherwise. Thus
+\[
+ \mathbb E 2^{-J}\le(1-\kappa/2)^r\le e^{-\kappa r/2}.
+\]
+For large $l$ we have $r\ge\tau l/3$. Markov's inequality gives
+\[
+ \Pr(J\le\kappa\tau l/12)
+ \le 2^{\kappa\tau l/12}e^{-\kappa r/2}
+ \le e^{-\kappa\tau l/12}.
+\]
+The union bound over at most $e^{m\epsilon l}$ candidates is less than one. Some choice of permutations therefore excludes every candidate. Since $m$ is a fixed power of two, increasing the threshold for $t$ ensures that $l=12^b2^t/m$ is an available order and is sufficiently large for every $b\ge0$.
+\end{proof}
+
+\section{Verification and remaining work}
+
+The \href{https://github.com/Robby955/mo-413935-research/tree/discrete-separation-v1/verification}{Lean project} checks a finite version of the entire second step and several parts of the first.
+
+\paragraph{Eliminating exceptions.}
+The theorem \texttt{SignBlock.remove\_exceptions} takes the cardinality estimate in Lemma~\ref{lem:rare} at one order $l$ as a hypothesis. It produces the matrix of order $ml$, including its entry magnitudes, orthogonality and separation. For the notation of its statement, substitute
+\[
+ b=c^2ml,\qquad M_{\rm Lean}=\sqrt K,\qquad L_{\rm Lean}=m\lambda^2/4,\qquad
+ \texttt{gap}\ R\,E\,F=\gamma.
+\]
+Here $b$ denotes a squared distance, unrelated to the exponent of $12$. The count at tolerance $\alpha\sqrt l$ follows from $\alpha\le a$. The remaining scalar conditions include $\tau l\ge6$, $2M^2l+2b\le Kl$, and
+\[
+ 2lL_{\rm Lean}+2mb\le \lambda^2ml,\qquad
+ 2mb+2b\le\kappa\tau l\gamma^2/12.
+\]
+These follow for large $l$ by the choices above. The Lean proof of the sampling estimate double counts swaps of an unexposed coordinate together with a sign choice. It works directly on the finite space of signed permutations.
+
+\paragraph{Counting the exceptions.}
+The following results are separate theorems. They have yet to be combined into the cardinality estimate.
+\begin{itemize}
+\item \texttt{SignDyadic.concentration\_of\_info} gives \eqref{eq:discretezero} for integer samples, starting from the two information bounds and sign symmetry. Its proof includes the relative entropy estimate and the finite dyadic average.
+\item \texttt{SignPairing.simultaneous\_info} bounds the total input information for all candidate inputs and all trial labels at once. It assumes the rounded strings are fixed before the corresponding permutation and that a stated numerical budget holds. This includes a proof of \eqref{eq:discreteperm}.
+\item \texttt{SignDyadic.signed\_merge\_identity} proves the entropy identity at a merge. The theorem \texttt{SignDyadic.sparse\_from\_inputs} selects a sparse level given matching entropy averages between levels and a bound on total input information.
+\item \texttt{SignSparse.sparse\_exponential} counts the inputs to an orthogonal map near sparse vectors. The choice of the sparsity threshold works in every dimension.
+\end{itemize}
+
+\paragraph{Remaining links.}
+One must still construct the recursive transforms with their reverse labels in Lean, verify the information and rounding budgets on that tree, and apply the sparse count across all possible levels. The passage to a uniform family at orders $12^b2^t$ and the connection to \texttt{SignGap.SeparationFamily} also remain. The conditional Lean theorem \texttt{SignGap.strict\_limsup} still takes that family as input. The unconditional Lean bound is $\limsup_n F(n)/n^{3/2}\le 1/2$.
+
+\end{document}

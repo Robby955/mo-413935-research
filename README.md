@@ -29,6 +29,7 @@ F(n)=\min_A M(A).
 [Three-page convergence note](paper/mo-413935-one-split.pdf) ·
 [LaTeX source](paper/strict_bounds.tex) ·
 [Lean theorems](verification/UpperBound.lean) ·
+[Discrete separation proof](paper/mo-413935-discrete-separation.pdf) ·
 [Verification](verification/README.md#lean-upper-bound) ·
 [BibTeX](CITATION.bib)
 
@@ -58,8 +59,11 @@ limit must have exponentially many well-separated near-maximizers.
 Rob Sneiderman with Astra 6.3, research draft v1, 12 December 2026.
 [Lean proves](verification/UpperBound.lean) the unconditional upper bound
 of 1/2 for the limsup. The proof of strict improvement in Lean assumes
-the finite-alphabet separation result of Section 6. Exact arithmetic
-checks the lower-bound certificate. The analytic arguments await
+the finite-alphabet separation result of Section 6. The
+[new Lean proofs](verification/README.md#finite-alphabet-separation)
+cover several counting estimates and the elimination of exceptions.
+The recursive construction still needs to be formalized. Exact arithmetic
+checks the lower-bound certificate. The written arguments await
 independent review, and convergence remains open.
 
 ## Film
@@ -91,6 +95,15 @@ asymptotic ceiling.
 - [Strict asymptotic bounds for quadratic sign discrepancy](paper/mo-413935-strict-bounds.pdf)
   gives the new interval, bounds for the square Gale–Berlekamp switching
   game and constraints on possible proofs of convergence.
+- [A discrete proof of finite-alphabet separation](paper/mo-413935-discrete-separation.pdf)
+  gives another proof of Section 6 using finite entropies, permutations
+  and a cosine estimate. Section 3 maps the proof to the
+  [Lean statements](verification/Separation.lean). [Source](paper/discrete_separation.tex).
+- [Noise and near-optimal signings](paper/mo-413935-perturbations.pdf)
+  gives a continuous optimization problem with error of order `n^(-1/6)`
+  and a bound on how much the optimum changes with the noise.
+  Section 4 compares two orders and explains the remaining gap.
+  [Source](paper/perturbations.tex).
 - [A single split for the quadratic sign limit](paper/mo-413935-one-split.pdf)
   reduces convergence to a signed series and gives two sufficient tests.
 - [Changing the order of a quadratic sign design](paper/mo-413935-changing-order.pdf)

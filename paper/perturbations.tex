@@ -1,0 +1,323 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={Noise and near-optimal signings}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{1em}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Noise and near-optimal signings}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+Put $Q_A(x)=\sum_{i<j} A_{ij}x_i x_j$ and $M(A)=\max_{x\in\{-1,1\}^n}\abs{Q_A(x)}$ for any real symmetric matrix with zero diagonal. Define $F(n)$ by minimizing $M(A)$ over signings, meaning the matrices with off-diagonal entries equal to $\pm1$.
+
+This note gives a continuous optimization problem equivalent up to a vanishing error to the original discrete problem. Its optimum varies at a controlled rate as Gaussian noise is added. We also derive restrictions on the near-maximizers of individual signings. A comparison of optima at different orders is still missing.
+
+\section{A continuous relaxation}
+Write $f_n=F(n)/n^{3/2}$ and $f_A=M(A)/n^{3/2}$.
+In all statements $A$ is a signing.
+Write $G$ for a symmetric matrix with zero diagonal and independent
+standard Gaussians above the diagonal.
+
+\paragraph{Matching two moments.}
+For $0\le\rho\le1$ set
+\[
+ u_n(\rho)=n^{-3/2}\min_A\mathbb E M(\rho A+\sqrt{1-\rho^2}\,G).
+\]
+The following estimate is uniform in $n$ and $\rho$. For any real symmetric
+zero-diagonal $B$ with $\abs{B_{ij}}\le\rho$ put
+$Y(B)_{ij}=B_{ij}+\sqrt{1-B_{ij}^2}\,G_{ij}$ for $i\ne j$, and put
+$Y(B)_{ii}=0$. Then
+\begin{equation}\label{eq:limitnew-relax}
+ 0\le u_n(\rho)-n^{-3/2}\min_{\abs{B_{ij}}\le\rho}\mathbb E M(Y(B))
+    \le C n^{-1/6}.
+\end{equation}
+Indeed the first inequality uses $B=\rho A$. For $\rho>0$ let $D$
+have independent signs above the diagonal with means $B_{ij}/\rho$,
+independent of $G$. The independent upper triangular entries of
+$\rho D+\sqrt{1-\rho^2}G$ have the same first two moments as those of
+$Y(B)$, and uniformly bounded third absolute moments.
+Smooth $M(V)/n^{3/2}$ by
+\[
+ (n\beta)^{-1}\log\sum_{x,\tau}
+    \exp(\beta\tau Q_V(x)/\sqrt n),
+\]
+where $\tau=\pm1$ and $x$ ranges over signs.
+The error is at most $2\log(2)/\beta$.
+In one upper triangular entry the third derivative is bounded by
+$8\beta^2/n^{5/2}$ by the centered third moment of the slopes.
+Taylor expansion to order two and replacement of one entry at a time
+therefore give total error $O(1/\beta+\beta^2/\sqrt n)$.
+Take $\beta=n^{1/6}$. The expectation over $D$ is at least the minimum
+over deterministic signings, proving \eqref{eq:limitnew-relax}.
+At $\rho=0$ there is equality.
+
+Consequently $u_n(\rho_1)\ge u_n(\rho_2)-Cn^{-1/6}$ for
+$0\le\rho_1\le\rho_2\le1$. Taking the endpoint $\rho_2=1$ gives the lower estimate in
+\[
+ f_n-Cn^{-1/6}\le u_n(\rho)\le
+ \rho f_n+\sqrt{1-\rho^2}\,n^{-3/2}\mathbb E M(G).
+\]
+The upper estimate
+follows by testing a minimizer. Thus convergence
+of $u_n(\rho)$ for any fixed sequence of parameters increasing to one
+would suffice for the original problem, since $\mathbb E M(G)=O(n^{3/2})$
+by the Gaussian tail bound. Monotonicity by itself does not give that
+convergence.
+
+\paragraph{A uniform comparison at fixed order.}
+Parametrize the relaxed problem by the minimum noise standard deviation. Write
+\[
+ g_n=n^{-3/2}\mathbb E M(G),\qquad
+ V_n(t)=n^{-3/2}\min_{\abs{B_{ij}}\le\sqrt{1-t^2}}\mathbb E M(Y(B)),\qquad 0\le t\le1.
+\]
+The minima exist by compactness and continuity. For $0\le t\le u\le1$ we have the exact inequalities
+\begin{equation}\label{eq:profile}
+ 0\le V_n(u)-V_n(t)\le (u-t)g_n.
+\end{equation}
+Indeed the boxes are nested. For the upper bound take a minimizer $B$ at $t<1$ and put $r=\sqrt{(1-u^2)/(1-t^2)}$. Then $rB$ is admissible at $u$. Keeping the original Gaussian component fixed, replacing the mean $B$ by $rB$ can only decrease the expected maximum, by convexity and evenness as a function of the scalar multiplying $B$. To obtain $Y(rB)$ with the same Gaussian sample, add centered Gaussian entries of standard deviations
+\[
+ \sqrt{1-r^2 B_{ij}^2}-\sqrt{1-B_{ij}^2}\le u-t.
+\]
+The difference increases with the squared entry up to $1-t^2$. The expected maximum of this added matrix is at most $(u-t)\mathbb E M(G)$, since adding independent Gaussian increments to complete the variances increases the expectation by Jensen's inequality. The triangle inequality proves \eqref{eq:profile}. The case $t=1$ is immediate.
+
+In particular $V_n(1)=g_n$ and $0\le f_n-V_n(0)\le C n^{-1/6}$. For two arbitrary orders $m,n$ this yields
+\[
+ \abs{f_n-f_m}\le \abs{V_n(t)-V_m(t)}
+      + t(g_n+g_m)+ C(n^{-1/6}+m^{-1/6}).
+\]
+Thus for each desired accuracy it would suffice to bound the oscillation across all large orders of a problem in which every entry has a fixed positive noise level. One also has, for $t<1$ and the same $r$,
+\[
+ V_n(u)-u g_n\le r\big(V_n(t)-t g_n\big).
+\]
+Indeed couple $Y(rB)$ to $rY(B)$ using the same sample. The coefficient left over on edge $ij$ is $\sqrt{1-r^2 B_{ij}^2}-r\sqrt{1-B_{ij}^2}$. It is nonnegative and increasing as a function of $B_{ij}^2$, so is at most $u-rt$. Apply the same comparison and the triangle inequality. These bounds leave the comparison between different orders open.
+
+\section{Noise gain and the geometry of high scores}
+\paragraph{A disk of achievable scores.}
+For a fixed signing $A$, let $K_A$ be the closure of the set of pairs
+\[
+ n^{-3/2}\left(\mathbb E\tau Q_A(X),\mathbb E\tau Q_G(X)\right)
+\]
+where $(X,\tau)$ may be any randomized function of $G$, with values in
+$\{\pm1\}^n\times\{\pm1\}$. This is a compact convex set by boundedness
+of the expectations and randomization between rules. In direction
+$(a,b)$ its support function equals $n^{-3/2}\mathbb E M(aA+bG)$,
+by choosing a maximizing pair, resolving ties in a fixed order.
+Taking $\rho=1$ and $B=aA$ in \eqref{eq:limitnew-relax} for
+$a^2+b^2=1$ shows that $K_A$ contains the closed disk centered at the
+origin of radius $(f_n-Cn^{-1/6})_+$. This radius is sharp up to the
+error for minimizing signings, by the horizontal support function.
+In particular, for every sequence $f_A-f_n\to0$ and fixed $\lambda>0$,
+\[
+ n^{-3/2}\bigl(\mathbb E M(A+\lambda G)-M(A)\bigr)
+ \ge (\sqrt{1+\lambda^2}-1)f_n-o(1).
+\]
+The same conclusion holds with independent fair signs replacing the
+Gaussian entries by the same two-moment replacement. This gives a
+quadratic lower bound for the gain as $\lambda\downarrow0$, taking
+the order limit first.
+
+\paragraph{A finite-order packing theorem.}
+There are absolute constants $C,c,s_0>0$ with the following property.
+For every large $n$, every
+$C\sqrt{\log n/n}\le s\le s_0$, and every signing with
+$f_A\le f_n+0.03s^2$, there is a number
+\[
+ s^2\le\theta\le 6s
+\]
+such that at least $\exp(c\theta n)$ spins satisfy
+\[
+ \abs{Q_A(x)}\ge M(A)-\theta n^{3/2},\qquad
+ d_\pm(x,y)\ge c n\sqrt{\theta/\log(2/\theta)}
+ \quad(x\ne y).
+\]
+Here $d_\pm(x,y)$ is the smaller Hamming distance from $x$ to $y,-y$.
+The result applies to every exact minimizer at every sufficiently large order. In \href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf}{Appendix~D of the strict bounds paper} a deletion argument gives a packing at a prescribed loss level along a sequence approaching the lower limit. Here the loss level can depend on the matrix.
+
+\begin{proof}
+Use independent biased signs for the entries of $D$ above the diagonal,
+with $\mathbb E D_{ij}=A_{ij}/\sqrt{1+s^2}$. Put
+$Z=(\sqrt{1+s^2}D-A)/s$. Its upper triangular entries have mean zero,
+variance one and absolute value at most $3/s$ for $s\le1$.
+For every outcome,
+\[
+ \frac{M(A+sZ)}{n^{3/2}}=\sqrt{1+s^2}\frac{M(D)}{n^{3/2}}
+ \ge f_A+0.1s^2,
+\]
+using $f_n\ge1/\pi-o(1)$ from the \href{https://github.com/Robby955/mo-413935-research/blob/61ac2268b6f9234c3ea268e7a7072ac72141f36b/paper/mo-413935-ai-attempt.pdf}{July lower bound} and
+$\sqrt{1+s^2}-1\ge s^2/(1+\sqrt2)$.
+
+We use Bernstein's inequality in the following normalization.
+For a fixed linear combination $Y$ of upper triangular entries with
+coefficients of magnitude at most two and sum of squares at most $v n^2$,
+\[
+ \Pr(\abs{Y}\ge t n^{3/2})
+ \le 2\exp\left(-\frac{n t^2}{2(v+2t/(s\sqrt n))}\right).
+\]
+For each spin take $Y=Q_Z(x)$ and $v=1/2$. A union bound with $t=3$
+shows that $M(Z)\le 3n^{3/2}$ with probability tending uniformly to one.
+
+Use the grid $\theta_j=2^j s^2$, $0\le j\le J$, stopping at the first
+$\theta_J\ge3s$, so $\theta_J\le6s$. For any maximizer $x$ for $A+sZ$
+put $d=f_A-\abs{Q_A(x)}/n^{3/2}$. The triangle inequality gives
+\[
+ \abs{Q_Z(x)}/n^{3/2}\ge 0.1s+d/s.
+\]
+On the high-probability event just obtained, $0\le d\le3s$.
+Choose the first grid level $\theta$ with $d\le\theta$.
+Then $\abs{Q_Z(x)}/n^{3/2}\ge0.1\sqrt\theta$.
+Indeed at the initial level this is immediate, and on every later level
+$d>\theta/2$ with $\sqrt\theta\ge s$.
+
+Suppose no grid level has the required packing. At each level choose a
+maximal projective packing of the indicated near-maximizers with
+separation $\delta n$, where
+$\delta=c\sqrt{\theta/L}$ and $L=\log(2/\theta)$.
+There are fewer than $e^{c\theta n}$ centers, and their ordinary Hamming
+balls of radius $\lfloor\delta n\rfloor$ cover the family up to sign.
+Since $Q_Z$ is unchanged by globally negating a spin, it suffices to
+consider these balls alone.
+
+Set $t=0.04\sqrt\theta$. The chance that any center has absolute score
+above $t n^{3/2}$ is at most $2\exp(-c_1\theta n)$ by Bernstein with
+$v=1/2$, choosing $c$ sufficiently small and $n$ large.
+Within a ball about $y$, the difference $Q_Z(x)-Q_Z(y)$ involves at most
+$\delta n^2$ edges with coefficients of magnitude two. Use $v=4\delta$.
+For sufficiently large $C$ depending on $c$, the inequality
+$2t/(s\sqrt n)\le\delta$ holds on the entire grid, since
+$L\le2\log n$. Thus a union bound over centers and their balls bounds
+the probability that any such difference exceeds $t n^{3/2}$ in
+absolute value by
+\[
+ 2\exp\left(n\left[c\theta+\delta\log(e/\delta)
+              -0.00016\,\theta/\delta\right]\right).
+\]
+For $s_0$ small enough that $L\ge1$, we have
+$\delta\log(e/\delta)\le c(2+\log(1/c))\sqrt{\theta L}$
+and $\theta/\delta=\sqrt{\theta L}/c$.
+Choosing $c$ small enough makes this probability at most
+$2e^{-c_2\theta n}$ with $c_2>0$. The union of all failure probabilities
+over the grid tends to zero because $\theta_j n=2^j s^2n$ and
+$s^2 n\ge C^2\log n$.
+With probability tending to one, every covered spin therefore has
+$\abs{Q_Z(x)}/n^{3/2}\le0.08\sqrt\theta$ at its covering level.
+This contradicts the preceding forced lower bound at the first level
+covering the maximizing spin.
+\end{proof}
+
+\paragraph{A prescribed window at every large order.}
+For any sufficiently small $\eta>0$ with $\eta\ge 6 C\sqrt{\log n/n}$, apply the theorem with $s=\eta/6$. Every exact minimizer has at least $\exp(c'\eta^2 n)$ spins in the prescribed window $M(A)-\eta n^{3/2}$ with pairwise projective distance at least $c'\eta n/\sqrt{\log(2/\eta)}$. Indeed $\theta$ lies between $\eta^2/36$ and $\eta$, and the required distance increases with $\theta$. Here $c'>0$ is absolute.
+
+\section{Signed correlations}
+\paragraph{A distribution on high scores.}
+For each $0<p\le1$ and every signing $A$, there is a probability law
+on sign vectors $X$ and orientations $\tau\in\{-1,1\}$ such that
+\begin{equation}\label{eq:limitnew-contact}
+ \frac{\mathbb E\tau Q_A(X)}{n^{3/2}}
+ -\frac{2p}{n^{3/2}}\sum_{i<j}
+     \bigl(A_{ij}\mathbb E[\tau X_iX_j]\bigr)_+
+ \ge f_n-C(\sqrt p+n^{-1/2}).
+\end{equation}
+Here $C$ is absolute and the positive part is taken separately on each
+edge. Take arbitrary numbers $0\le r_{ij}\le p$ and put
+$B_{ij}=A_{ij}(1-2r_{ij})$ above the diagonal, reflecting symmetrically
+and keeping the diagonal zero. Flip the signs of $A$ independently with
+probabilities $r_{ij}$ to form $D$. For each spin $x$, the centered
+sum $Q_{D-B}(x)$ has variance at most $2p n^2$ and summands bounded by
+two. Bernstein's inequality and a union bound over $2^n$ spins show
+that some realization satisfies
+$M(D-B)\le C(\sqrt p\,n^{3/2}+n)$. Thus
+$M(B)\ge F(n)-C(\sqrt p\,n^{3/2}+n)$ for every such choice of $r$.
+Apply finite minimax to the bilinear payoff
+$\mathbb E\tau Q_B(X)$, maximizing over laws of $(X,\tau)$ and
+minimizing over $r$ in its box. The inner minimum sets $r_{ij}=p$
+exactly on edges whose signed correlation is positive, proving
+\eqref{eq:limitnew-contact}.
+
+In particular, given $n^{-1/2}\le\eta\le1$ and $f_A-f_n\le\eta$,
+take $p=\eta^2$. The law has
+\[
+ \mathbb E\tau Q_A(X)\ge (f_A-C'\eta)n^{3/2},\qquad
+ \sum_{i<j}\abs{\mathbb E[\tau X_iX_j]}\le C' n^{3/2}/\eta.
+\]
+Indeed the positive parts sum to at most $C'n^{3/2}/\eta$ by
+\eqref{eq:limitnew-contact}, and the signed total is
+$\mathbb E\tau Q_A(X)$. For independent copies $(X,\tau),(Y,\sigma)$
+this implies
+\[
+ 0\le\mathbb E\left[\tau\sigma
+      \left(\frac{X^{\mathsf T}Y}{n}\right)^2\right]
+ =n^{-2}\sum_{i,j}(\mathbb E[\tau X_iX_j])^2
+ \le \frac{C''}{\eta\sqrt n}.
+\]
+This is a bound on the signed overlap. Cancellation between opposite
+orientations remains possible.
+
+For an exact minimizer, a version supported entirely on a prescribed
+energy window is available. Given $0<\eta\le1$, restrict the
+maximizing player to pairs with $\tau Q_A(x)\ge M(A)-\eta n^{3/2}$,
+using $p=\eta/(3\sqrt n)$. For each $r$ the maximum is unchanged,
+since every payoff changes from its value at $r=0$ by at most
+$2p\binom n2\le\eta n^{3/2}/3$. Thus \eqref{eq:limitnew-contact}
+holds on that support. In particular when $\eta\ge n^{-1/2}$ the
+signed overlap is $O(n^{-1/4}/\sqrt\eta)$ by the same calculation.
+
+\newpage
+\paragraph{At positive temperature.}
+Fix $\beta>0$. Choose a signing $A$ minimizing
+$\sum_{x,\tau}\exp(\beta\tau Q_A(x)/\sqrt n)$ and let $(X,\tau)$
+have probabilities proportional to these weights. For $i\ne j$ one has
+\[
+ A_{ij}\mathbb E[\tau X_iX_j]\le\tanh(\beta/\sqrt n),\qquad
+ \sum_{j\ne i}\abs{\mathbb E[\tau X_i X_j]}\le 2\beta\sqrt n .
+\]
+Indeed the partition function ratio upon flipping just this edge is
+$\cosh(2\beta/\sqrt n)-A_{ij}\mathbb E[\tau X_i X_j]
+\sinh(2\beta/\sqrt n)$, and is at least one by minimality.
+For the second claim, the signed row total is nonnegative. Conditional
+on $\tau$ and the other spins, writing $h_i=\sum_j A_{ij}X_j$, one has
+$\mathbb E[\tau X_i h_i\mid \tau,X_{-i}]
+=h_i\tanh(\beta h_i/\sqrt n)\ge0$. Twice the positive parts therefore
+control the row sum of absolute values.
+
+These choices of $A$ satisfy $0\le f_A-f_n\le2\log(2)/\beta$ by the
+same smooth maximum estimate as before, and the Gibbs mean score divided
+by $n^{3/2}$ is within $2\log(2)/\beta$ of $f_A$ by the entropy bound.
+Thus along any $1\ll\beta\ll\sqrt n$ there are near-minimizing signings
+with a near-maximizing Gibbs law obeying the row estimates.
+
+\section{A comparison across orders}
+
+The noise level gives a lower bound on the cost of adding vertices. For $1\le m<n$ let $d=\binom n2-\binom m2$ count the new edges. Then
+\begin{equation}\label{eq:extension}
+ t\sqrt{2/\pi}\sum_{k=m}^{n-1}\sqrt k
+ \ \le\ n^{3/2}V_n(t)-m^{3/2}V_m(t)
+ \ \le\ \sqrt{2d(n+1)\log 2}.
+\end{equation}
+
+For the lower bound, fix any admissible matrix $B$ at order $n$. Reveal the Gaussian entries on the first $m$ vertices. Choose a spin and orientation $\tau$ that give the absolute maximum there. The expected score at this point is at least $m^{3/2}V_m(t)$ because the restricted mean matrix is admissible. Keep $\tau$ fixed. After choosing $k$ spins reveal the edges from the next vertex to the previous ones, then choose its spin so that the increment in the oriented score is
+\[
+ \left\lvert\sum_{i=1}^k X_i Y(B)_{i,k+1}\right\rvert.
+\]
+Conditionally on the observations through step $k$, the sum inside the absolute value is Gaussian with variance at least $kt^2$. Its mean can be nonzero. The expected absolute value is minimized at zero mean, so the expected gain is at least $t\sqrt{2k/\pi}$. Sum over $k$ and minimize over $B$.
+
+For the upper bound, extend an optimal mean matrix at order $m$ by zero on the new edges. Their independent Gaussian coefficients contribute at most the maximum of $2^{n+1}$ centered Gaussian linear forms of variance $d$, counting both orientations. For any $a>0$ their expected maximum is at most $(n+1)\log(2)/a+ad/2$ by the exponential moment bound. Minimizing over $a$ proves \eqref{eq:extension}.
+
+\paragraph{What is missing.}
+At fixed $m/n$ the two bounds on the increment still differ on the scale $n^{3/2}$. The lower estimate keeps all previously chosen signs, while the upper estimate permits a fresh maximizer for the new edges. Controlling this loss for the optimizing matrices could give a sharper comparison. The estimates here leave convergence open. This note has not been formalized in Lean or independently reviewed.
+\end{document}
