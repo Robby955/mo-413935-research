@@ -10,7 +10,7 @@ bounds on two numbers that exist regardless of convergence.
 
 ```math
 a_n=\frac{1}{n^{3/2}}\min_{a_{ij}\in\{-1,1\}}\max_{x\in\{-1,1\}^n}
-\left\lvert\sum_{1\le i<j\le n} a_{ij}x_i x_j\right\rvert,
+\left\lvert\sum_{1\le i\lt j\le n} a_{ij}x_i x_j\right\rvert,
 \qquad C_-=\liminf_{n\to\infty}a_n,\quad C_+=\limsup_{n\to\infty}a_n.
 ```
 
