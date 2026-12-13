@@ -28,7 +28,7 @@ F(n)=\min_A M(A).
 [Read the paper](paper/mo-413935-strict-bounds.pdf) ·
 [Three-page convergence note](paper/mo-413935-one-split.pdf) ·
 [LaTeX source](paper/strict_bounds.tex) ·
-[Lean theorems](verification/UpperBound.lean) ·
+[Lean proof of the strict bound](verification/StrictUpper.lean) ·
 [Discrete separation proof](paper/mo-413935-discrete-separation.pdf) ·
 [Verification](verification/README.md#lean-upper-bound) ·
 [BibTeX](CITATION.bib)
@@ -54,17 +54,22 @@ at a smaller size. Appendices A and B show why counting or sampling block
 signs is difficult. Appendix D proves that a sequence attaining the lower
 limit must have exponentially many well-separated near-maximizers.
 
+**What Lean proves**
+
+[Theorem `SignGap.eventual_signings`](verification/StrictUpper.lean) gives
+one positive ε such that for every sufficiently large n, some edge signing
+keeps the absolute score below `(1/2 − ε) n √n` for every vertex signing.
+[`SignGap.strict_upper`](verification/StrictUpper.lean) gives the strict
+limsup inequality. Both proofs include the construction of the separating
+transforms. Neither assumes convergence.
+
 **Review status**
 
-Rob Sneiderman with Astra 6.3, research draft v1, 12 December 2026.
-[Lean proves](verification/UpperBound.lean) the unconditional upper bound
-of 1/2 for the limsup. The proof of strict improvement in Lean assumes
-the finite-alphabet separation result of Section 6. The
-[new Lean proofs](verification/README.md#finite-alphabet-separation)
-cover several counting estimates and the elimination of exceptions.
-The recursive construction still needs to be formalized. Exact arithmetic
-checks the lower-bound certificate. The written arguments await
-independent review, and convergence remains open.
+Rob Sneiderman with Astra 6.3, 12 December 2026. The
+[replay instructions](verification/README.md#lean-upper-bound) cover the
+qualitative strict upper bound. The particular gap in Appendix C and the
+lower bound remain written proofs. Exact rational arithmetic checks the
+numerical certificate for the lower bound. Independent review is pending.
 
 ## Film
 
@@ -97,8 +102,10 @@ asymptotic ceiling.
   game and constraints on possible proofs of convergence.
 - [A discrete proof of finite-alphabet separation](paper/mo-413935-discrete-separation.pdf)
   gives another proof of Section 6 using finite entropies, permutations
-  and a cosine estimate. Section 3 maps the proof to the
-  [Lean statements](verification/Separation.lean). [Source](paper/discrete_separation.tex).
+  and a cosine estimate. Section 3 explains how the
+  [Lean construction](verification/Separation/Construction.lean) uses one
+  permutation per level and proves the strict bound for every large order.
+  [Source](paper/discrete_separation.tex).
 - [Noise and near-optimal signings](paper/mo-413935-perturbations.pdf)
   gives a continuous optimization problem with error of order `n^(-1/6)`
   and a bound on how much the optimum changes with the noise.

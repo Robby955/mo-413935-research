@@ -9,7 +9,8 @@ public import Upper.Transfer
 
 /- The upper bound for MathOverflow 413935, using one score per unordered edge.
    The spectral bound is unconditional. Only the strict improvement below
-   assumes a uniform separation theorem for a fixed pair of finite alphabets. -/
+   assumes a uniform separation theorem for a fixed pair of finite alphabets.
+   StrictUpper.lean proves that input and the unconditional strict bound. -/
 
 open Filter Matrix SignRestriction SignLift
 namespace SignGap

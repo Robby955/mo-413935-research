@@ -2,23 +2,30 @@
 
 ## Lean upper bound
 
-[UpperBound.lean](UpperBound.lean) contains the main statements for the
-[December paper](../paper/mo-413935-strict-bounds.pdf).
+[StrictUpper.lean](StrictUpper.lean) proves the strict upper bound with
+no separation or convergence assumption. Lean and mathlib are pinned to
+4.36.0. The following theorems are in the `SignGap` namespace.
 
-**Unconditional.** `SignGap.spectral_limsup` proves that the limsup is
-at most 1/2. For every positive ε, `eventually_spectral` bounds every
-sufficiently large order by 1/2 + ε. The formalization counts each edge
-once, takes the absolute score and divides the optimum by `n √n`.
-[Orders](Upper/Orders.lean) defines the game and
-[Asymptotic](Upper/Asymptotic.lean) proves that both extrema are attained.
-[Transfer](Upper/Transfer.lean) proves monotonicity of the unnormalized
-optimum and transfers bounds from available orders to all orders.
+- `strict_upper` proves that the limsup of the normalized optimum is
+  strictly less than 1/2.
+- `uniform_gap` gives an ε > 0 such that the normalized optimum is
+  below 1/2 − ε at every sufficiently large order.
+- `eventual_signings` writes out the sum and the order of play. The
+  designer chooses edge signs before the player chooses vertex signs.
+- `separation_exists` provides a positive squared separation constant
+  that works throughout the required family of orders.
 
-**Conditional.** `SignGap.strict_limsup` and `eventually_strict` assume
-`∃ c, 0 < c ∧ SeparationFamily c`. This is the special case of Section 6
-needed by Section 7. The same positive constant must work at every order
-`h = 12^b 2^t` with `b ≥ 0` and `t` above a common threshold. At each such
-order one normalized Hadamard transform `U` must satisfy
+[Orders](Upper/Orders.lean) defines the game. Each edge counts once.
+[Asymptotic](Upper/Asymptotic.lean) proves attainment of both extrema.
+The optimum is divided by `n √n`. [Transfer](Upper/Transfer.lean) proves
+monotonicity of the unnormalized optimum and transfers the bound from
+the constructed orders to all large orders.
+
+[UpperBound.lean](UpperBound.lean) isolates the implication
+`SignGap.strict_limsup`. The input `∃ c, 0 < c ∧ SeparationFamily c`
+is now a theorem. The same positive constant works at every order
+`h = 12^b 2^t` with `b ≥ 0` and `t` above a common threshold. At each
+such order one normalized Hadamard transform `U` satisfies
 
 ```math
 \|v\|_2^2 \ge h/128
@@ -32,9 +39,9 @@ vector `w` with entries from −1024 to 1024. See
 Here `c` is the square of the paper's separation constant.
 For `0 < c ≤ 1/16`, `quantitative_limsup` gives the bound `1/2 − c/4096`.
 
-The unproved Lean input is the existence of these transforms with a uniform
-positive separation. The numeric value in Appendix C, the analytic lower
-bound and convergence also remain outside this formalization.
+The explicit numerical gap in Appendix C of the
+[December paper](../paper/mo-413935-strict-bounds.pdf) and the analytic
+lower bound remain outside the formalization. Convergence remains open.
 
 **Proof structure**
 
@@ -68,61 +75,50 @@ The script builds the library and runs `leanchecker` in a separate process
 for each module containing proofs. It runs `lake env lean Separation.lean`
 for the combined axiom reports. That file contains only imports and
 report commands. Running `leanchecker` on its combined imports crashed
-on macOS, so the script replays each proof module separately. The axiom reports for the final theorems list
-only `propext`, `Classical.choice` and `Quot.sound`. A kernel replay checks
-the theorem with all its hypotheses. It does not establish the separation
-hypothesis or constitute independent mathematical review.
+on macOS, so the script replays each proof module separately. All 46
+proof modules passed a clean project rebuild and replay for
+`strict-upper-v1`. The final theorems use only `propext`,
+`Classical.choice` and `Quot.sound`. These checks were run locally.
+Independent review is pending.
 
 ## Finite-alphabet separation
 
-The [discrete proof](../paper/mo-413935-discrete-separation.pdf) uses
-two steps. First construct a smaller transform U for which few input
-words come close to a target alphabet. Then combine copies of U with
-signed permutations to eliminate all close matches of substantial norm.
+Section 3 of the [discrete proof](../paper/mo-413935-discrete-separation.pdf)
+describes the induction used by Lean. Section 1 also gives a version with
+independent permutations at every node. The formal proof uses the same
+child transform on both halves and chooses one permutation per level.
 
-**Step 2 has a finite Lean theorem.**
-[SignBlock.remove_exceptions](Separation/Removal.lean) starts with
-normalized Hadamard matrices R and U, a bound on the cardinality of
-`exceptional D E U b`, and the alphabet and numerical conditions
-in the statement. It constructs a normalized Hadamard matrix of product
-order with squared distance greater than `b` for every qualifying input
-and target. Section 3 of the note specifies the constants.
+1. [Stage](Separation/Stage.lean) defines an estimate on the number of
+   large coordinates across levels, with a cost for each input word.
+   [Magnitude](Separation/Magnitude.lean) bounds the sum of exponential
+   costs over all pairs by averaging over the new permutation. This
+   chooses one permutation that works simultaneously for all inputs.
+2. [Binary](Separation/Binary.lean) reverses a merge on exact integer
+   labels. [Forest](Separation/Forest.lean) bounds their nonzero counts
+   by mutual information and an entropy difference.
+   [Advance](Separation/Advance.lean) cancels both child entropies and
+   adds the cost of rounding to the squared error coefficient.
+3. [Construction](Separation/Construction.lean) proves `SignStage.good`
+   by induction. [Depth](Separation/Depth.lean), [Cover](Separation/Cover.lean)
+   and [Rare](Separation/Rare.lean) choose the depth and tolerance,
+   locate a sparse level and count inputs. The result `SignStage.rare`
+   bounds the number of close matches by `exp(ε n)` for any fixed ε > 0.
+4. [Removal](Separation/Removal.lean) eliminates all matches of substantial
+   norm. [Support](Separation/Support.lean) supplies an incompatible tuple.
+   [Trials](Separation/Trials.lean), [Swaps](Separation/Swaps.lean) and
+   [Mixer](Separation/Mixer.lean) count hits under signed permutations.
+   [Block](Separation/Block.lean) transfers the error through the final
+   transform.
+5. [Family](Separation/Family.lean) chooses the constants and a uniform
+   order threshold. [Concrete](Separation/Concrete.lean) specializes the
+   alphabets, giving `SignGap.separation_exists` in
+   [StrictUpper](StrictUpper.lean).
 
-- [Support](Separation/Support.lean) finds an incompatible tuple whose
-  entries all have sufficiently large probability.
-- [Trials](Separation/Trials.lean) and [Swaps](Separation/Swaps.lean)
-  count hits in the actual finite space of signed permutations. A swap
-  preserves all earlier observations and can change the current symbol.
-- [Mixer](Separation/Mixer.lean) proves a simultaneous distance bound
-  for a family of rounded words. [Block](Separation/Block.lean) proves
-  orthogonality and transfers both forward and inverse errors.
-
-**Step 1 has individually checked estimates.**
-The statements below are in the same pinned build. They do not yet imply
-the cardinality hypothesis of `remove_exceptions` within Lean.
-
-- [Information](Separation/Information.lean), [Average](Separation/Average.lean),
-  [Dyadic](Separation/Dyadic.lean) and [Pair](Separation/Pair.lean)
-  show that small mutual information before and after a sum and difference
-  forces integer inputs with sign symmetry to vanish with high probability.
-- [Pairing](Separation/Pairing.lean) proves the permutation estimate
-  including the lower bound on the probability of a histogram.
-  [LogRatio](Separation/LogRatio.lean) and [Signed](Separation/Signed.lean)
-  identify the exponent for signed empirical samples.
-- [Sequence](Separation/Sequence.lean), [Penalty](Separation/Penalty.lean)
-  and [Tree](Separation/Tree.lean) bound the information cost of all
-  trial labels simultaneously when the rounded strings are determined
-  by earlier permutations and the stated numerical budget holds.
-- [Merge](Separation/Merge.lean) and [Levels](Separation/Levels.lean)
-  find a sparse level given the entropy identities between levels and
-  the input information bound. [Sparse](Separation/Sparse.lean) bounds
-  the number of words near sparse vectors under an orthogonal map.
-
-The remaining links are to build the recursive transforms and reverse
-labels, verify these hypotheses on that tree, sum the count over levels
-and assemble a uniform `SignGap.SeparationFamily`. The new proofs do
-not change the hypotheses of `SignGap.strict_limsup`. The project
-[prints the axioms](Separation.lean) of key results during `./replay.sh`.
+The construction uses inputs in [−32, 32], finite lattice targets and a
+squared norm threshold of `h/128`. These cover the sign problem. The
+general real-target and arbitrary-threshold statement in Section 2 is a
+written extension. [Separation.lean](Separation.lean) collects additional
+axiom reports, including estimates for the independent permutation argument.
 
 ## Strict asymptotic bounds
 
@@ -152,8 +148,8 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error \
   project above imports this file and proves the real image exclusion
   using the integer witness y = Px.
 
-These checks leave the analytic proofs, including the entropy argument,
-the explicit asymptotic gap and the deletion theorem, to the reader.
+The analytic lower bound, the explicit asymptotic gap and the deletion
+theorem remain written proofs.
 Convergence remains open.
 
 ## Focused manuscript builds

@@ -9,5 +9,5 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "Upper"
-roots = ["Frame", "UpperBound", "Upper"]
-globs = ["Frame", "UpperBound", "Upper.+", "Separation.+"]
+roots = ["Frame", "UpperBound", "Upper", "StrictUpper"]
+globs = ["Frame", "UpperBound", "Upper.+", "Separation.+", "StrictUpper"]

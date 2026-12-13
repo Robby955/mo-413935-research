@@ -45,7 +45,7 @@ Write $F(n)$ for the minimum over edge signings of the complete graph of the max
  D=[-32,32]\cap\mathbb Z,\qquad
  F=([-1024,1024]\cap\mathbb Z)/\sqrt{32},\qquad \lambda=1/(2\sqrt{32}).
 \]
-For these choices and $c\le 1/4$, its construction gives $\limsup_n F(n)/n^{3/2}\le 1/2-c^2/4096$. The proof below supplies a positive $c$. The explicit value from Appendix~C of that paper uses a separate argument.
+For these choices and $c\le 1/4$, its construction gives $\limsup_n F(n)/n^{3/2}\le 1/2-c^2/4096$. Section~3 gives the Lean proof of strict improvement for these alphabets. The explicit value from Appendix~C of that paper uses a separate argument.
 
 \section{Few inputs can have a close match}
 
@@ -235,33 +235,91 @@ For large $l$ we have $r\ge\tau l/3$. Markov's inequality gives
 The union bound over at most $e^{m\epsilon l}$ candidates is less than one. Some choice of permutations therefore excludes every candidate. Since $m$ is a fixed power of two, increasing the threshold for $t$ ensures that $l=12^b2^t/m$ is an available order and is sufficiently large for every $b\ge0$.
 \end{proof}
 
-\section{Verification and remaining work}
+\section{The strict upper bound in Lean}
 
-The \href{https://github.com/Robby955/mo-413935-research/tree/discrete-separation-v1/verification}{Lean project} checks a finite version of the entire second step and several parts of the first.
-
-\paragraph{Eliminating exceptions.}
-The theorem \texttt{SignBlock.remove\_exceptions} takes the cardinality estimate in Lemma~\ref{lem:rare} at one order $l$ as a hypothesis. It produces the matrix of order $ml$, including its entry magnitudes, orthogonality and separation. For the notation of its statement, substitute
+\begin{theorem}\label{thm:signs}
+There exist $\varepsilon>0$ and $n_0$ such that for every $n\ge n_0$ one can choose edge signs $a_{ij}\in\{-1,1\}$ for which every $x\in\{-1,1\}^n$ satisfies
 \[
- b=c^2ml,\qquad M_{\rm Lean}=\sqrt K,\qquad L_{\rm Lean}=m\lambda^2/4,\qquad
- \texttt{gap}\ R\,E\,F=\gamma.
+ \abs*{\sum_{1\le i<j\le n}a_{ij}x_i x_j}
+ < \left(\tfrac12-\varepsilon\right)n\sqrt n.
 \]
-Here $b$ denotes a squared distance, unrelated to the exponent of $12$. The count at tolerance $\alpha\sqrt l$ follows from $\alpha\le a$. The remaining scalar conditions include $\tau l\ge6$, $2M^2l+2b\le Kl$, and
+In particular $\limsup_{n\to\infty} F(n)/n^{3/2}<1/2$.
+\end{theorem}
+
+The \href{https://github.com/Robby955/mo-413935-research/blob/strict-upper-v1/verification/StrictUpper.lean}{formal proof} gives both statements without hypotheses. It uses the special case of Theorem~\ref{thm:alph} in the application above. We describe a shorter way to organize Section~1 for this purpose. The two children at every merge use the \emph{same} transform. One permutation per level suffices. The reason is that a sum over input pairs factors into the square of a sum over single inputs.
+
+\paragraph{An inductive estimate.}
+Let $T_r(v)=\#\{i:\abs{v_i}>r\}$ and let $H(z)$ denote the entropy of a uniform coordinate of $z$ multiplied by a fair independent sign. Fix integers $k,K\ge0$, numbers $d,r,\eta>0$ and $0<\delta\le1/1000$. For $n=12^b2^t$ and all sufficiently large $t$, uniformly in $b$, we construct a normalized Hadamard matrix $U$, orthogonal matrices $V_1,\ldots,V_k$ and a function $p:D^n\to\R$ such that
+\begin{equation}\label{eq:weight}
+ \sum_{x\in D^n}e^{p(x)}\le e^{(\abs{D}+\eta)n}.
+\end{equation}
+For some $B\ge0$ independent of $b,t$, every $x\in D^n$ and every $z\in\mathbb Z^n$ with $\abs{z_i}\le K$ satisfy
+\begin{equation}\label{eq:inductive}
+ \sum_{j=1}^k T_r(V_jx)\le 4\delta kn+
+ \frac8{\delta^2}\bigl(2p(x)+nH(z)\bigr)+B\norm{Ux-dz}_2^2.
+\end{equation}
+The matrices $V_j$ record the outputs just before each merge level. At depth zero use any available normalized Hadamard matrix and take $p=0$, $B=0$.
+
+\paragraph{One permutation for every input pair.}
+To pass from depth $k$ to $k+1$ at order $2s$, use the depth $k$ construction at order $s$ with parameters $2K$, $d'=d/\sqrt2$ and $\eta/2$. Denote its matrix and cost by $U,p$. For inputs $x,y\in D^s$, round the magnitudes in $Ux,Uy$ to the grid $d'\{0,\ldots,2K\}$. Let $Z_\sigma(x,y)$ be the trial sum of Section~1 for these rounded strings, with permutation $\sigma$ and penalty $\beta$. With $q=2K+1$, first taking $\beta$ sufficiently large and then $s$ sufficiently large gives
 \[
- 2lL_{\rm Lean}+2mb\le \lambda^2ml,\qquad
- 2mb+2b\le\kappa\tau l\gamma^2/12.
+ \E_\sigma Z_\sigma(x,y)\le (s+1)^{q^2+q}
+ (1+(q-1)e^{-\beta})^{2s}\le e^{\eta s}.
 \]
-These follow for large $l$ by the choices above. The Lean proof of the sampling estimate double counts swaps of an unexposed coordinate together with a sign choice. It works directly on the finite space of signed permutations.
+Define $p_\sigma(x,y)=p(x)+p(y)+\log Z_\sigma(x,y)$. Then
+\[
+ \E_\sigma\sum_{x,y} e^{p_\sigma(x,y)}
+ \le e^{\eta s}\left(\sum_x e^{p(x)}\right)^2
+ \le e^{(\abs{D}+\eta)2s}.
+\]
+Fix a single $\sigma$ attaining at most this bound. This proves \eqref{eq:weight} at order $2s$.
+The construction makes no use of the eventual target when choosing $\sigma$.
 
-\paragraph{Counting the exceptions.}
-The following results are separate theorems. They have yet to be combined into the cardinality estimate.
-\begin{itemize}
-\item \texttt{SignDyadic.concentration\_of\_info} gives \eqref{eq:discretezero} for integer samples, starting from the two information bounds and sign symmetry. Its proof includes the relative entropy estimate and the finite dyadic average.
-\item \texttt{SignPairing.simultaneous\_info} bounds the total input information for all candidate inputs and all trial labels at once. It assumes the rounded strings are fixed before the corresponding permutation and that a stated numerical budget holds. This includes a proof of \eqref{eq:discreteperm}.
-\item \texttt{SignDyadic.signed\_merge\_identity} proves the entropy identity at a merge. The theorem \texttt{SignDyadic.sparse\_from\_inputs} selects a sparse level given matching entropy averages between levels and a bound on total input information.
-\item \texttt{SignSparse.sparse\_exponential} counts the inputs to an orthogonal map near sparse vectors. The choice of the sparsity threshold works in every dimension.
-\end{itemize}
+\paragraph{Why the error stays under control.}
+The merged transform $W$ pairs $(Ux)_i$ with $(Uy)_{\sigma(i)}$. For a parent label $z$ put
+\[
+ u_i=z_{i,+}+z_{i,-},\qquad v_{\sigma(i)}=z_{i,+}-z_{i,-}.
+\]
+Orthogonality gives the exact identity
+\[
+ R_0=\norm{W(x,y)-dz}_2^2=\norm{Ux-d'u}_2^2+\norm{Uy-d'v}_2^2.
+\]
+The magnitude strings of $u,v$ disagree with the rounded strings in at most $4R_0/(d')^2$ places. Their term in the trial sum therefore gives
+\[
+ sI_{\rm in}\le\log Z_\sigma(x,y)+4\beta R_0/(d')^2.
+\]
+Counting nonzero coordinates by $\nu$, the local estimate used in Lean is
+\begin{equation}\label{eq:mergebound}
+ \nu(u)+\nu(v)\le 8\delta s+
+ \frac8{\delta^2}\bigl(2sI_{\rm in}+2sH(z)-sH(u)-sH(v)\bigr).
+\end{equation}
+Indeed the parenthesis equals $s(I_{\rm in}+I_{\rm out})$ by \eqref{eq:discretemerge}. If both informations are at most $\delta^2/4$, apply \eqref{eq:discretezero} to the signed child variables. Otherwise the second term alone bounds $2s$.
 
-\paragraph{Remaining links.}
-One must still construct the recursive transforms with their reverse labels in Lean, verify the information and rounding budgets on that tree, and apply the sparse count across all possible levels. The passage to a uniform family at orders $12^b2^t$ and the connection to \texttt{SignGap.SeparationFamily} also remain. The conditional Lean theorem \texttt{SignGap.strict\_limsup} still takes that family as input. The unconditional Lean bound is $\limsup_n F(n)/n^{3/2}\le 1/2$.
+The new level contributes at most $\nu(u)+\nu(v)+R_0/r^2$. Add \eqref{eq:mergebound} to the two child estimates \eqref{eq:inductive}. Both child entropies cancel. Substituting the bound on $sI_{\rm in}$ gives \eqref{eq:inductive} for $W$ with cost $p_\sigma$ and coefficient
+\[
+ B_{\rm new}=B+1/r^2+\frac8{\delta^2}\frac{8\beta}{(d')^2}.
+\]
+This closes the induction. The threshold on $t$ increases by at least one at each step so that the child construction always applies.
 
+\paragraph{From the estimate to a count.}
+Take $\eta=1$, $D\subset[-32,32]$ nonempty and $E\subset d\{-K,\ldots,K\}$. Choose $\rho>0$ small enough for the sparse count \eqref{eq:discretesparse} with exponent $\epsilon/2$, and put $r=\sqrt\rho$. By \eqref{eq:weight}, $p(x)\le(\abs{D}+1)n$, while $H(z)\le\log(2K+1)$. Choose $\delta$ small, then $k$ large, then $a_0>0$ small enough that
+\[
+ 4\delta+\frac{8}{k\delta^2}\big(2(\abs{D}+1)+\log(2K+1)\big)
+       +\frac{Ba_0}{k}\le\rho .
+\]
+Whenever $\norm{Ux-dz}_2^2\le a_0 n$, some $V_jx$ has at most $\rho n$ coordinates of magnitude greater than $r$. Keeping only those coordinates costs at most $\rho n$ in squared error. Summing the sparse count over the $k$ choices gives at most $k e^{\epsilon n/2}\le e^{\epsilon n}$ inputs for large $n$. This proves the required case of Lemma~\ref{lem:rare}.
+
+\paragraph{Eliminating the last exceptions.}
+For $\lambda^2=1/128$ and lattice targets, use Section~2 with second moment cap $64^2$ and total threshold $m/512$. Take $m$ a power of two with $(2B_F/\Delta)64^2<m/512$, where $B_F$ bounds the target magnitudes. The inverse alphabet lies on a lattice, so the preceding count applies at order $l=n/m$. With $\tau,\kappa,\gamma,\epsilon$ chosen as in Section~2, take
+\[
+ 0<\alpha_0\le\min\left\{a_0,\frac1{512},
+                 \frac{\kappa\tau\gamma^2}{12(2m+2)}\right\}.
+\]
+Use squared error $\alpha_0 l$ in the removal argument. The two energy estimates follow from $2\cdot32^2+2\alpha_0\le64^2$ and $2m/512+2m\alpha_0\le m/128$. The error allowed for hits of the incompatible tuple is at most $(2m+2)\alpha_0 l$. Thus the squared separation coefficient is $\alpha_0/m$ at every required order. This proves \texttt{SignGap.separation\_exists} for the two alphabets in the application.
+
+\paragraph{Returning to every order.}
+Section~7 of the strict bounds paper now gives a uniform gap at the constructed orders. Restricting an edge signing to a smaller order cannot increase the maximum absolute score, since averaging over the deleted signs recovers the restricted score. The ratio of the next available order to the requested order tends to one. This leaves a fixed positive gap for all sufficiently large orders, as asserted in Theorem~\ref{thm:signs}.
+
+\paragraph{Scope and reproduction.}
+The \href{https://github.com/Robby955/mo-413935-research/blob/strict-upper-v1/verification/README.md}{verification guide} gives the module dependencies and replay commands. The formal proof establishes a positive gap. The extension to arbitrary real targets and arbitrary $\lambda$, the numerical gap in Appendix~C and the analytic lower bound remain separate written arguments. Whether $F(n)/n^{3/2}$ converges remains open.
 \end{document}

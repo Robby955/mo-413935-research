@@ -20,8 +20,8 @@ public import Separation.Swaps
 public import Separation.Tree
 public import Separation.Trials
 
-/- Axiom reports for the discrete separation lemmas. The existence of a
-   separating family of transforms is still an input to UpperBound. -/
+/- Axiom reports for the discrete separation lemmas. The full proof
+   discharging the hypothesis of UpperBound is in StrictUpper.lean. -/
 
 #print axioms SignInfo.l1_le
 #print axioms SignDyadic.zero_mass

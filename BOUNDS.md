@@ -27,9 +27,11 @@ quadratic form `xᵀAx` counts each edge twice. Divide that score by two.
 \end{array}
 ```
 
-The December upper bound is strictly below one half. Its gap is too small
-to change the usual decimal display. The analytic proofs await independent
-review.
+[Lean proves the strict inequality](verification/StrictUpper.lean)
+`C₊ < 1/2` with a fixed positive gap for all sufficiently large orders.
+The specific gap in the table comes from the manuscript. It is too small
+to change the usual decimal display. The numerical gap and the analytic
+lower bound await independent review.
 
 ### Upper bounds on the limsup
 
@@ -39,13 +41,13 @@ review.
   using symmetric Hadamard matrices.
 - **12 Dec 2026** · [December draft, Sections 6–7 and Appendix C][dec].
   A symmetric construction separates both eigenspaces from sign vectors.
-  [Lean verifies Section 7](verification/README.md#lean-upper-bound)
-  assuming the fixed-alphabet case of Section 6. The
-  [discrete proof](paper/mo-413935-discrete-separation.pdf) gives an
-  alternative argument for Section 6. [Lean checks](verification/README.md#finite-alphabet-separation)
-  the finite step that removes all high-energy exceptions given a bound
-  on their number. The full construction and the explicit constant in
-  Appendix C remain written proofs.
+  Appendix C supplies the numerical gap.
+- **12 Dec 2026** · [Strict upper bound in Lean](verification/StrictUpper.lean).
+  The [discrete proof, Section 3](paper/mo-413935-discrete-separation.pdf)
+  explains how to choose a single permutation per level. This supplies the
+  finite-alphabet separation needed in Section 7. The
+  [replay](verification/README.md#lean-upper-bound) covers the construction,
+  the passage to every sufficiently large order and the strict limsup.
 
 ### Lower bounds on the liminf
 
