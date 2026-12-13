@@ -1,0 +1,605 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={Changing the order of a quadratic sign design}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Changing the order of a quadratic sign design}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+Given a symmetric matrix $A$ of order $N$ with zeros on the diagonal and signs elsewhere, set
+\[
+ Q_A(x)=\sum_{i<j}A_{ij}x_ix_j,\qquad
+ M_+(A)=\max_x Q_A(x),\qquad M(A)=\max_x\abs{Q_A(x)},
+ \qquad F(N)=\min_A M(A).
+\]
+The maxima range over sign vectors. Paata Ivanisvili asks whether $F(N)/N^{3/2}$ converges. The
+\href{https://github.com/Robby955/mo-413935-research/blob/one-split-v1/paper/mo-413935-one-split.pdf}{single-split criterion}
+shows how an estimate comparing the sizes $m^2,2m^2,3m^2$ could suffice. We examine two ways of comparing sizes and prove limitations on each.
+
+\paragraph{Going down.}
+Even when the starting design minimizes the score, a small uniform random restriction has the same limiting score as a matrix of independent Gaussian couplings. The randomness here is entirely in the vertex set. In particular, random deletion typically takes us above the asymptotic ceiling for the optimum. An estimate for an exceptional choice of vertices remains possible.
+
+\paragraph{Going up.}
+One could partition the spins of a large matrix into groups and ask each group to report a single bounded value to a smaller quadratic form. Even allowing common randomness, arbitrary bounded coefficients and arbitrary corrections within groups, the expected score cannot agree with the large score up to a uniformly negligible error at the required normalization. Section~\ref{sec:decode} gives the precise hypotheses. This leaves open a direct upper bound on the maximum.
+
+\section{A Gaussian limit for random restrictions}
+
+Let $G_m$ be symmetric of order $m$ with zero diagonal and independent standard Gaussian entries above it. The same maxima are defined for real coefficients. Write $\norm{A}_{\infty\to1}=\max_{x,y\in[-1,1]^N}\abs{x^{\mathsf T}Ay}$.
+\begin{theorem}\label{thm:dilute}
+Let $A$ be a symmetric zero-diagonal signing. Suppose $\norm{A}_{\infty\to1}\le K N^{3/2}$ with $K$ fixed, and $S$ is a uniform $m$-subset of $[N]$. Along every sequence with $m\to\infty$ and $m/N\to0$, both $M_+(A[S])/m^{3/2}$ and $M(A[S])/m^{3/2}$ converge in $L^1$ to
+\[
+ P_*=\lim_{m\to\infty}\E M_+(G_m)/m^{3/2}
+ \ \ge\ \tfrac23\sqrt{2/\pi}>\tfrac12.
+\]
+The same statement holds for $-A$.
+\end{theorem}
+Polarization gives $\norm{A}_{\infty\to1}\le4M(A)$ by evaluating $Q_A$ at $(x\pm y)/2$ and using multilinearity. Thus the hypothesis includes all minimizers, since $\limsup F(N)/N^{3/2}\le1/2$ by the elementary Hadamard construction on the first page of the \href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf}{strict bounds paper}. Our argument for the Gaussian model recalls the interpolation of \href{https://arxiv.org/abs/cond-mat/0204280}{Guerra and Toninelli}. We derive the comparison for arbitrary deterministic signings below.
+
+\paragraph{Weighted projection bound.}
+Use $b_i(g)=N^{-1}\sum_j A_{ij}g_j$. There are weights $w_i\ge1/2$ of
+sum $N$ such that
+\begin{equation}\label{eq:revweight}
+ \sup_{\abs{g_j}\le1}\sum_i \abs{b_i(g)}^2/w_i\le C,
+\end{equation}
+also for complex $g$. Here $C$ may depend on $K$. For completeness, for
+any law on sign vectors $g$ put $d_i=\norm{b_i(g)}_{L^2}$. The real
+Grothendieck bound with constant two (proved in Section 2 of the strict bounds paper), applied to the vectors
+$b_i(g)/d_i$ and $g_j$ in $L^2$ (zero on vanishing denominators), gives
+$\sum d_i\le 2K\sqrt N$. Weights
+$w_i=1/2+Nd_i/(2\sum d_j)$, or all ones when the sum vanishes, give
+$\sum d_i^2/w_i\le 8K^2$. The convex minimax theorem exchanges
+minimizing over weights and maximizing over laws on sign vectors.
+Convexity then covers the real cube, and separating real and imaginary
+parts proves \eqref{eq:revweight}.
+
+\paragraph{Sampling estimates.}
+For a uniform $q$-subset $U$ of a finite set $E$, any bounded family of
+real functions $f_i(z)$ satisfies
+\begin{equation}\label{eq:revsym}
+ \mathbb E\sup_z\left(\sum_{i\in U}\abs{f_i(z)}
+ -\frac q{\abs{E}}\sum_{i\in E}\abs{f_i(z)}\right)
+ \le 2\mathbb E\sup_z\sum_{i\in J}\varepsilon_i f_i(z).
+\end{equation}
+Here $U'$ is an independent copy of $U$, $J=U\setminus U'$,
+and the $\varepsilon_i$ are independent fair signs, independent of the
+sets. Replace the mean by the independent sample and apply
+Jensen's inequality. Pair $U\setminus U'$ with $U'\setminus U$ by a
+uniform matching. Conditional on the unoriented pairs and the
+intersection, the orientations are independent fair signs. Order each
+pair by a second independent fair coin. Each list of first or second
+endpoints now has the law of $J$, and the signs comparing the two
+orientations are independent of both lists. Split the two signed
+sums by the supremum inequality and use
+Rademacher contraction separately on each. For contraction, average one
+sign at a time. In the resulting supremum over two indices the
+difference $\abs{a}-\abs{b}$ is at most $\abs{a-b}$, and the two indices may be
+exchanged to obtain $a-b$ in its place.
+
+Now sample $U$ uniformly among the $q$-subsets of $[N]$. Put $B=\{i:w_i>L\}$ with $L\ge1$. Then
+\begin{equation}\label{eq:revbad}
+ \mathbb E\sup_{\abs{g_j}\le1,\ g_j\in\mathbb R}
+   \sum_{i\in U\cap B}\abs{b_i(g)}
+ \le C\sqrt q\bigl(\sqrt{q/N}+L^{-1/2}\bigr).
+\end{equation}
+The mean term in \eqref{eq:revsym} is at most $Kq/\sqrt N$ by the norm
+bound. For the fluctuation take $f_i(g)=\mathbf1_{i\in B}b_i(g)$.
+Maximizing over $g$ gives the average of absolute signed sums over
+$J\cap B$ in each column, with expectation bounded by
+$\sqrt{\mathbb E\abs{J\cap B}}\le\sqrt{q/L}$. For $0<\delta\le1$,
+on the other rows Cauchy--Schwarz and \eqref{eq:revweight} bound the
+corresponding sum on any $\delta q$ indices by $C\sqrt{L\delta q}$.
+Taking $L=\delta^{-1/2}$ gives
+\begin{equation}\label{eq:revsparsecol}
+ \mathbb E\max_{R\subset U,\ \abs{R}\le\delta q}
+ \sup_{g\in[-1,1]^N}\sum_{i\in R}\abs{b_i(g)}
+ \le C\sqrt q\bigl(\delta^{1/4}+\sqrt{q/N}\bigr).
+\end{equation}
+
+Let $S_q$ denote a uniform $q$-subset of $[N]$, with $1\le q\le N/2$. Define
+\[
+ K_\delta(S_q)=\sup_{x,y\in[-1,1]^{S_q},\ \abs{\operatorname{supp}x}\le\delta q}
+       \abs{x^{\mathsf T} A[S_q] y}.
+\]
+We have
+\begin{equation}\label{eq:revcut}
+ \mathbb E K_\delta(S_q)\le C q^{3/2}(\delta^{1/4}+\sqrt{q/N}),
+ \qquad \mathbb E K_1(S_q)^2\le Cq^3.
+\end{equation}
+Indeed the case $q=1$ is trivial. Split $S_q$ uniformly into $U,V$
+of sizes $\lfloor q/2\rfloor,\lceil q/2\rceil$. For distinct indices $i,j$ the chance that $(i,j)\in U\times V$ is at least $1/4$.
+Taking the maximizing spins before this split bounds the first expectation
+by four times
+\[
+ \mathbb E\sup_{x\in[-1,1]^U,\ \abs{\operatorname{supp}x}\le\delta q}
+   \sum_{j\in V}\left\lvert \sum_{i\in U} A_{ij}x_i\right\rvert .
+\]
+Conditional on $U$, $V$ is sampled from $[N]\setminus U$. Apply
+\eqref{eq:revsym}. The mean term after averaging over $U$ is bounded by
+$2q$ times the left side of \eqref{eq:revsparsecol} for $U$ with
+fraction $\min(1,\delta q/\abs{U})$, by duality. The fluctuating term is
+at most twice the expected sum of the largest $\lfloor\delta q\rfloor$
+magnitudes among $\sum_{j\in J}\varepsilon_j A_{ij}$, $i\in U$, taking
+all if needed. Each has tail bounded by $2e^{-u^2/(2q)}$ conditionally
+on the sets. Integration above $\sqrt{2q\log(2/\delta)}$ gives
+$O(q^{3/2}\delta\sqrt{\log(2/\delta)})$, proving the first claim.
+Exchanging one vertex changes $K_1$ by at most $4q$. The martingale
+revealing the sample in order therefore has increments bounded by $4q$,
+by coupling completions with a transposition. The variance is thus at most $16q^3$, proving the second claim.
+
+\subsection*{A uniform central limit estimate for an unseen row}
+For every fixed finite $D\subset\mathbb R$ containing zero, as
+$q\to\infty$, $q/N\to0$,
+\begin{equation}\label{eq:revclt}
+ \mathbb E\max_{c\in D^{S_q}}
+ \left\lvert \frac1N\sum_{j=1}^N\exp\left(\frac{\mathrm i}{\sqrt q}
+             \sum_{i\in S_q} A_{ji}c_i\right)
+       -\exp\left(-\frac1{2q}\sum_{i\in S_q}c_i^2\right)\right\rvert \to0.
+\end{equation}
+The coefficients may depend on the entire sample. Deleting rows in
+$S_q$ from the average and renormalizing costs at most $2q/N$.
+
+To prove this, impose $c_i=0$ on $B$ at first. Restoring those
+coefficients costs at most $C_D$ times the left side of
+\eqref{eq:revbad} divided by $\sqrt q$ for the first exponential,
+by Lipschitz continuity and duality, and $O_D(1/L)$ in expectation for
+the second. Given $S_q$, choose a maximizing $c$ under this constraint
+before drawing a uniform ordering $I_1,\ldots,I_q$ of $S_q$. Write
+$g_j(t)=\exp(\mathrm i\sum_{s<t} A_{jI_s}c_{I_s}/\sqrt q)$ and
+$P_t=N^{-1}\sum_j g_j(t+1)$. For $a_t=c_{I_t}/\sqrt q$,
+\[
+ P_t=\cos(a_t)P_{t-1}+\mathrm i\sin(a_t)b_{I_t}(g(t))
+           +(1-\cos(a_t))g_{I_t}(t)/N .
+\]
+The last correction is due to the zero diagonal. Uniformly up to time
+$r=\lfloor(1-\eta)q\rfloor$, $0<\eta<1$, the product of cosines
+differs from the corresponding Gaussian term by $O_D(1/q)$ by Taylor's
+formula. Discarding the final $q-r$ columns changes the two terminal
+expressions by at most
+$C_D(\sqrt{L(\eta+1/q)}+\eta+1/q)$ by duality and
+\eqref{eq:revweight}. Thus the discrepancy, up to these errors and $O_D(1/N)$, cannot exceed
+\[
+ \frac{C_D}{\sqrt q}\sum_{t\le r}\mathbf1_{I_t\notin B}
+              \abs{b_{I_t}(g(t))}.
+\]
+
+For a threshold $R>0$, bound terms where $\abs{b}>R/\sqrt q$ using
+$\abs{b}\le\sqrt q \abs{b}^2/R$. Conditional on the unordered set, the chosen
+coefficients and the prefix of the ordering, the next index is uniform
+among the remaining $q-t+1$ indices. By \eqref{eq:revweight}, the
+contribution of these terms to the last display has expectation at most
+\[
+ \frac{C_D L}{R}\sum_{t\le r}\frac1{q-t+1}
+      \le \frac{C_D L}{R}\log(1/\eta).
+\]
+For the remaining terms, set
+$u_t=\min\{1,\sqrt q \abs{b_{I_t}(g(t))}/R\}$. This time consider each
+of the $\abs{D}^q$ fixed sequences of coefficients in exposure order,
+without conditioning on the unordered set. The next index is uniform
+on at least $N-q$ indices, and
+$\sum_i \abs{b_i(g(t))}\le C\sqrt N$ by \eqref{eq:revweight}.
+Consequently we can bound the conditional mean of $u_t$ by $C\sqrt{q/N}/R$. Using $e^{\lambda u}\le1+(e^\lambda-1)u$ on $[0,1]$,
+iterating conditional expectations and taking a union bound in
+exponential moments gives, for any $\lambda>0$,
+\[
+ \mathbb E\max_{D^q}\frac1q\sum_{t\le r}u_t
+ \le \frac{\log\abs{D}+C(e^\lambda-1)\sqrt{q/N}/R}{\lambda}.
+\]
+This tends to zero by first passing to the limit and then sending
+$\lambda$ to infinity. The bound applies also to the chosen maximizing
+coefficients since it is simultaneous over all sequences. Multiplying
+by $C_D R$ bounds the light contribution. Now let $R\to\infty$,
+then $\eta\downarrow0$, then $L\to\infty$. This proves \eqref{eq:revclt}.
+
+\paragraph{Consequence for finitely many spin configurations.}
+Fix $k$. Given $S_q$ and $k$ sign vectors $x^1,\ldots,x^k$ on $S_q$,
+consider the laws of
+\[
+ \left(\frac1{\sqrt q}\sum_{i\in S_q}A_{Ji}x_i^a\right)_{a\le k},
+ \qquad
+ \left(\frac1{\sqrt q}\sum_{i\in S_q}Z_i x_i^a\right)_{a\le k},
+\]
+where $J$ is uniform outside $S_q$ and $Z_i$ are independent standard
+Gaussians. Their bounded Lipschitz distance tends to zero in expectation,
+uniformly over the sign vectors, with the supremum inside the expectation.
+Indeed, if this fails choose maximizing vectors as a function of the
+sample. At each fixed frequency $v\in\mathbb R^k$ the characteristic
+functions differ by a quantity tending to zero in $L^1$, by
+\eqref{eq:revclt} with $D=\{0\}\cup\{\sum_a v_a s_a:s_a=\pm1\}$.
+The Gaussian covariance matrices lie in a compact set, and both laws
+have conditionally bounded first moments in probability. For the first
+law this follows by \eqref{eq:revsparsecol} at $\delta=1$ and duality.
+If the distance exceeds a fixed positive constant with probability
+bounded away from zero, bound these first moments by a sufficiently
+large fixed number, losing less than half that probability. Along a
+subsequence select deterministic samples on this event with vanishing
+characteristic function differences at successively more points of a
+countable dense set, by Markov's inequality and diagonalization.
+Tightness and subsequence extraction give two weak limits agreeing on
+the dense set in Fourier transform, hence identical. This contradicts
+the positive distance, since bounded Lipschitz distance metrizes weak
+convergence. Scaling both vectors by any common factor in $[0,1]$
+does not increase this distance.
+
+\subsection*{Comparison of pressures}
+Take an ordered uniform sample $I_1,\ldots,I_m$. For $0\le d\le m$
+let $D_d$ have entries $A_{I_i I_j}$ for $1\le i<j\le d$, all other
+entries above the diagonal independent standard Gaussians, reflected
+below the diagonal. Index the Gaussians by positions independently of the full sample permutation, using the same array for every $d$.
+Fix $\beta>0$. Consider
+\[
+ Z(D)=\sum_{x\in\{\pm1\}^m}\sum_{a\in\mathcal A}
+       \exp\bigl(\beta(a Q_D(x)/\sqrt m+m c_a)\bigr)
+\]
+with $\mathcal A=\{1\}$ or $\mathcal A=\{1,0\}$, $c_1=0$, and $c_0=c$
+an arbitrary fixed real number. We claim
+\begin{equation}\label{eq:revcomp}
+ \frac1m\left\lvert \mathbb E\log Z(D_m)-\mathbb E\log Z(D_0)\right\rvert \to0.
+\end{equation}
+Compare the steps $d-1,d$, putting $q=d-1$. Remove vertex $d$ and
+form the common Gibbs law $\langle\cdot\rangle$ on the remaining
+spins and $a$, omitting all edges at $d$ but retaining the same
+normalizations and constants. Conditional on the first $q$ sampled
+indices and all Gaussians off this row, this law is independent of
+$I_d$ and the Gaussians on the row. The common Gibbs law uses only the indices exposed so far.
+Summing the two signs at $d$, the log partition function changes
+from the common deleted value by
+\[
+ \log 2+\log\left\langle\cosh\bigl(\beta a(h(x)+z(x))\bigr)
+                           \right\rangle .
+\]
+Here $z(x)$ is the row field from vertices $j>d$ divided by $\sqrt m$,
+using common fresh Gaussian coefficients. The field $h(x)$ from
+$j<d$ has denominator $\sqrt m$ and coefficients $A_{I_d I_j}$ at
+step $d$ or fresh Gaussian coefficients at step $d-1$.
+
+First clip $h,z$ individually to $[-R,R]$, $R>0$. The resulting
+cosh lies in $[1,B_R]$ with $B_R=\cosh(2\beta R)$. The log of its
+Gibbs average is uniformly approximated in expected absolute error
+at most $B_R/\sqrt k$ by the log of its average on $k$ independent
+samples from the common Gibbs law, by the variance bound and the
+Lipschitz property of log on $[1,\infty)$. Conditional on the samples
+and the common $z$ coefficients, the latter expression is a bounded
+Lipschitz function of the $k$ fields $h$, with bounds depending only on
+$k,R,\beta$. Thus for fixed $R$ the expected clipped increments differ
+by $o(1)$ along every sequence $q\to\infty$, using the preceding
+comparison scaled by $\sqrt{q/m}$, then taking $k\to\infty$. This is
+also $o(1)$ after averaging over $d$. Indeed the first $\lfloor\sqrt m\rfloor$
+terms are bounded and the sequential assertion applies uniformly to
+all later terms.
+
+Here are details for removing the clips. At step $d-1$ both fields are
+Gaussian for each fixed spin, each with variance at most one, independent
+of the deleted Gibbs law. The expected log error is $o_R(1)$ uniformly
+in $d,m$, since the log is 1-Lipschitz on $[1,\infty)$ and
+$2\exp(\beta(\abs{h}+\abs{z}))\mathbf1_{\max(\abs{h},\abs{z})>R}$ has expectation
+tending uniformly to zero. At step $d$ first clip only $h$.
+The log of the Gibbs average of cosh, viewed as a function of the
+individual $h(x)$, is convex (a log-sum-exp). Its tangent at the original fields bounds the original minus
+the clipped value above by
+\[
+ \beta\,\langle (\abs{h(x)}-R)_+\rangle_{\mathrm{full}},
+\]
+where the expectation is under the full Gibbs law for $D_d$, by summing
+the spin at $d$ or differentiating before that sum. For the reverse
+difference use
+$\cosh(\beta a(\operatorname{clip}_R(h)+z))
+ \le\cosh(\beta a(h+z))$ whenever $\abs{z}\le R$.
+When $\abs{z}>R$ the excess is at most $\exp(\beta(R+\abs{z}))$.
+The log is 1-Lipschitz as before, and $z$ is Gaussian for each fixed
+spin independently of the deleted law. The expected reverse error is
+therefore $o_R(1)$. After clipping $h$, clipping $z$ as well costs
+at most $2\mathbb E[e^{\beta(R+\abs{z})}\mathbf1_{\abs{z}>R}]=o_R(1)$ by
+the same argument, uniformly in $d,m$.
+
+To control the forward error use exchangeability of the first $d$
+indices under $D_d$. Put $S_d=\{I_1,\ldots,I_d\}$ and
+$H_i(x)=(A[S_d]x)_i$, indexing spins by these vertices. The expected
+full Gibbs tail above is bounded by
+\[
+ \frac1{d\sqrt m}\mathbb E\sup_{x\in\{\pm1\}^{S_d}}
+      \sum_{i\in S_d}\abs{H_i(x)}\mathbf1_{\abs{H_i(x)}>R\sqrt m}.
+\]
+For each $x$ this sum is at most $K_\delta(S_d)$ if at most $\delta d$
+rows exceed the threshold. Otherwise $K_1(S_d)>\delta dR\sqrt m$
+and the sum is at most $K_1(S_d)^2/(\delta dR\sqrt m)$.
+By \eqref{eq:revcut} we obtain the bound $C(\delta^{1/4}+\sqrt{m/N}+1/(\delta R))$. This tends uniformly to
+zero by taking $m\to\infty$, $R\to\infty$, then $\delta\downarrow0$.
+Telescoping the expected log increments proves \eqref{eq:revcomp}.
+
+\paragraph{Gaussian limit and conclusion.}
+For $G_m$ set $X_m(x)=Q_{G_m}(x)/\sqrt m$.
+The expectations $a_m=\mathbb E\max_x X_m(x)$ are superadditive.
+Indeed let $m=u+v$ and compare $X_m$ with independent block sums
+$Y=X_u+X_v$. For spins $x,y$ of block overlaps
+$r_1=u^{-1}\sum_{i\le u}x_i y_i$ and
+$r_2=v^{-1}\sum_{i>u}x_i y_i$, their increment variances for the
+two processes are respectively
+\[
+ m\left(1-\left(\frac{ur_1+vr_2}{m}\right)^2\right),
+ \qquad u(1-r_1^2)+v(1-r_2^2).
+\]
+The first dominates the second by convexity. For independent centered
+Gaussian processes $X,Y$, differentiating the expected log-sum-exp
+of $\sqrt{t}X+\sqrt{1-t}Y$, divided by inverse temperature $s$, gives
+by Gaussian integration by parts
+$\frac{s}{4}\sum_{x,y}\mathbb E[p_xp_y]
+(\mathbb E(X_x-X_y)^2-\mathbb E(Y_x-Y_y)^2)$ with $p$ the exponential
+weights. This is nonnegative in the stated comparison. Sending
+$s\to\infty$ proves superadditivity. The Gaussian exponential moment
+bound gives $a_m=O(m)$, so $a_m/m\to P_*$ by Fekete's lemma.
+Choosing each spin to align with the field from preceding vertices
+earns in expectation $\sqrt{2/\pi}\sum_{j=1}^m\sqrt{(j-1)/m}$ in
+$X_m$, giving the stated lower bound. Resampling one independent edge
+changes $M_+(G_m)$ by at most the absolute coefficient change, hence
+its variance is $O(m^2)$ by Efron--Stein. Thus $M_+(G_m)/m^{3/2}\to P_*$
+in $L^1$.
+
+Divide \eqref{eq:revcomp} by $\beta$, and let $\beta\to\infty$ after
+the size limit. Replacing each normalized log partition function by
+its maximum costs at most $(m+1)\log 2/(\beta m)$. Writing
+$V=M_+(A[S])/m^{3/2}$, the two choices of sectors give
+$\mathbb E V\to P_*$ and $\mathbb E\max(V,P_*)\to P_*$, using
+$c=P_*$ for the second. Thus $\mathbb E\abs{V-P_*}\to0$. Applying this
+also to $-A$ and taking the maximum gives the absolute version.
+\hfill$\square$
+
+\section{Exponential lower tail at small densities}
+In fact, for each $K$ and $\epsilon>0$, there are constants
+$\rho,c>0$ and $m_0$ such that for every $m_0\le m\le\rho N$ and every
+signing with the given norm bound,
+\begin{equation}\label{eq:revexptail}
+ \Pr\bigl\{M_+(A[S])<(P_*-\epsilon)m^{3/2}\bigr\}\le e^{-cm}.
+\end{equation}
+To prove this, choose $0<\delta<1$ sufficiently small and then $\rho$
+sufficiently small that \eqref{eq:revcut} and Markov's inequality give
+$K_\delta(S)\le\epsilon m^{3/2}/4$ except on a set of probability at most $1/4$.
+After decreasing $\rho$ and increasing $m_0$, also
+$M_+(A[S])\ge(P_*-\epsilon/2)m^{3/2}$ with probability at least $3/4$.
+Otherwise a sequence violating this with $m\to\infty$ and
+$m/N\to0$ contradicts the theorem. Thus the family $\mathcal G$ of
+sets satisfying both conditions has measure at least $1/2$.
+
+For $S\in\mathcal G$ and any $m$-subset $T$ with $\abs{S\setminus T}\le\delta m$,
+retain the maximizing spins on $S\cap T$ and set all other spins to zero.
+Writing the original spin as $x=u+v$ with $u$ supported on the removed
+vertices and $v$ on the intersection, the energy loss is
+$u^{\mathsf T}A[S]v+u^{\mathsf T}A[S]u/2\le 2K_\delta(S)$.
+Zero spins may be filled by independent fair signs without changing
+the expected energy. Hence $M_+(A[T])\ge(P_*-\epsilon)m^{3/2}$.
+
+Finally the distance $D(T)=\min_{S\in\mathcal G}\abs{S\setminus T}$
+changes by at most one under a vertex exchange. The martingale revealing
+$T$ in order has increments bounded by one by the same transposition
+coupling as before. Since $\Pr(D=0)\ge1/2$, Azuma's lower tail gives
+$\mathbb E D\le\sqrt{2m\log2}$. Its upper tail then gives
+$\Pr(D>\delta m)\le\exp(-\delta^2m/8)$ for sufficiently large $m$,
+proving \eqref{eq:revexptail}.
+
+In particular, since $\limsup F(m)/m^{3/2}\le1/2<P_*$, even allowing
+a sufficiently small fixed positive tolerance on the normalized score,
+the fraction of near-minimizing restrictions is exponentially small.
+This includes every order-$N$ minimizer as the starting signing.
+
+\section{Upper tails and their sharp exponent}
+
+For the same $K,\epsilon>0$ as in \eqref{eq:revexptail}, there are
+constants $\rho,c>0$ and $m_0$ such that whenever $m_0\le m\le\rho N$,
+\begin{equation}\label{eq:revuppertail}
+ \Pr\{M(A[S])>(P_*+\epsilon)m^{3/2}\}\le e^{-c\sqrt m}.
+\end{equation}
+The power $1/2$ cannot be increased for the class with a fixed absolute
+norm bound. At fixed sufficiently small positive densities the order
+$\sqrt m$ in the exponent is sharp up to constant factors. The same
+statements hold with $M_+$.
+
+\paragraph{A concentration estimate.}
+Let $W$ be a random subset formed by independent indicators, and $H$
+a bounded nonnegative nondecreasing set function. For some $a,b>0$ suppose
+$\Delta_i=H(W)-H(W\setminus\{i\})$ satisfies
+$0\le\Delta_i\le b$ and $\sum_i\Delta_i\le a H(W)$.
+With $\mu=\mathbb EH$ and $B=ab/2$, for $s>0$ we have
+\begin{equation}\label{eq:revself}
+ \Pr\{H\ge\mu+s\}\le
+ \exp\left(-\frac{s^2}{4B(\mu+s)}\right).
+\end{equation}
+Indeed entropy tensorization gives, for $\lambda>0$,
+\[
+ \operatorname{Ent}(e^{\lambda H})
+ \le \mathbb E\left[e^{\lambda H}
+      \sum_i(e^{-\lambda\Delta_i}+\lambda\Delta_i-1)\right]
+ \le B\lambda^2\mathbb E[He^{\lambda H}].
+\]
+For the first inequality, bound each conditional entropy using
+$\operatorname{Ent}(Z)=\inf_{u>0}\mathbb E[Z\log(Z/u)-Z+u]$
+at $u=\exp(\lambda H(W\setminus\{i\}))$, constant in coordinate $i$.
+The second uses $e^{-x}+x-1\le x^2/2$ for $x\ge0$. If
+$L(\lambda)=\log\mathbb Ee^{\lambda H}$, it follows that
+$(L(\lambda)/\lambda)'\le B L'(\lambda)$. Integrating from zero gives
+$L(\lambda)\le\lambda\mu/(1-B\lambda)$ for $0<\lambda<1/B$.
+Taking $\lambda=s/(2B(\mu+s))$ in the exponential Markov bound gives
+\eqref{eq:revself}.
+
+\paragraph{Application to the sampled maximum.}
+Use independent retention probability $m/N$ and take
+\[
+ H(W)=\max_{U\subseteq W,\ \abs U\le m} M(A[U]),
+\]
+with value zero for the empty set. This function is nondecreasing. Fix a maximizing set $U$, sign vector $x$ and orientation $\tau=\pm1$ so $H(W)=\tau Q_{A[U]}(x)$. Only $i\in U$ can matter. For such $i$ deletion costs at most $\tau x_i(A[U]x)_i$ by keeping the other signs. These nonnegative bounds sum to $2H(W)$ and each is at most $m$. Thus $a=2$, $b=m$ work in \eqref{eq:revself}.
+
+For $m\to\infty$, $m/N\to0$, we have $\E H\le(P_*+o(1))m^{3/2}$. Indeed $H(W)\le M(A[W])$ by zero extension. Conditional on the size, $W$ is uniform. Theorem~\ref{thm:dilute} applies uniformly for sizes in $[m/2,2m]$ by its sequential formulation, and $\abs W/m\to1$ in probability. Outside this range the binomial probability is exponentially small in $m$, while $H\le m^2$ everywhere.
+
+Consequently for some $\rho>0,m_0$ and all $m_0\le m\le\rho N$ the mean of $H$ is at most $(P_*+\epsilon/2)m^{3/2}$. Apply \eqref{eq:revself} with $s=\epsilon m^{3/2}/2$. Conditioning on $\abs W=m$ costs at most a factor $C\sqrt m$ by Stirling's formula, absorbed by decreasing $c$ and increasing $m_0$. On that event $H=M(A[W])$. This proves \eqref{eq:revuppertail}, which also holds for $M_+\le M$.
+
+\paragraph{Why the exponent is sharp.}
+Fix $\epsilon>0$ and let $h=\lceil(P_*+2\epsilon+1)\sqrt m\rceil$.
+Take $N/m$ sufficiently large depending only on $\epsilon$, so that
+$h\le\sqrt N$ for large $m$. Give every edge incident to the first $h$
+vertices sign $+1$, and choose all remaining signs independently and
+uniformly. The first group contributes at most $2hN\le 2N^{3/2}$ to
+the $\infty\to1$ norm. The remaining matrix has norm at most
+$4N^{3/2}$ with probability $1-o(1)$. Indeed for fixed sign vectors the
+independent coefficients in the bilinear form have sum of squares at
+most $2N^2$, and a union bound over $4^N$ pairs gives failure probability
+at most $2\cdot4^N e^{-4N}$.
+
+Conditional on containing all $h$ specified vertices, a uniform
+$m$-subset has all-positive spin energy
+\[
+ h(m-h)+\binom h2+\sum_{i<j\ \mathrm{in\ the\ remaining\ subset}}A_{ij}.
+\]
+For each such subset the last term is nonnegative with probability at least $1/2$ over the signing, by symmetry. The deterministic terms exceed
+$(P_*+\epsilon)m^{3/2}$ for all large $m$. Averaging the fraction of
+successful subsets over the signing and discarding the exceptional norm
+event, we obtain one signing of norm at most $6N^{3/2}$ for which this
+conditional fraction is at least $1/3$. Consequently
+\[
+ \Pr\{M_+(A[S])>(P_*+\epsilon)m^{3/2}\}
+ \ge\frac13\prod_{j=0}^{h-1}\frac{m-j}{N-j}
+ \ge\frac13\left(\frac m{2N}\right)^h.
+\]
+For $N=\lceil C m\rceil$ with any sufficiently large fixed $C$ this is
+$\exp(-O_{C,\epsilon}(\sqrt m))$. Even requiring $m/N\to0$, taking
+$N=\lceil m\log m\rceil$ rules out any exponent $m^{1/2+\eta}$ with
+fixed $\eta>0$. The construction concerns the bounded-norm class and
+makes no sharpness assertion for exact minimizers.
+
+\paragraph{Sharpness of the lower-tail exponent.}
+For $0<\epsilon<P_*-1/2$, plant an order-$m$ minimizer on the first
+$m$ vertices. Its $\infty\to1$ norm is at most $4F(m)\le3m^{3/2}$ for
+all large $m$. Choose the remaining signs by the same union bound,
+at norm cost at most $4N^{3/2}$. When $N\ge2m$ this again gives a
+signing of norm at most $6N^{3/2}$. The event of sampling exactly the
+planted set yields
+\[
+ \Pr\{M(A[S])<(P_*-\epsilon)m^{3/2}\}
+ \ge\binom Nm^{-1}\ge(m/(eN))^m .
+\]
+Thus the linear exponent in \eqref{eq:revexptail} is sharp up to
+constants at sufficiently small fixed densities, and taking again
+$N=\lceil m\log m\rceil$ excludes a power larger than one in the
+dilute regime.
+
+\section{A restriction on enlargement by local rules}\label{sec:decode}
+
+Partition $N$ coordinates into $n$ fixed nonempty groups with sizes $k_i$. Put $k=N/n$, and let $B$ be any signing of order $N$ with blocks $B_{ij}$. For $x=(x_1,\ldots,x_n)$, where $x_i$ consists of all spins in group $i$, consider
+\begin{equation}\label{eq:decode}
+ Q_B(x)=\sum_i h_i(x_i)+k^{3/2}\E_\omega
+ \sum_{i<j}a_{ij}(\omega) f_i(\omega,x_i) f_j(\omega,x_j)+R(x).
+\end{equation}
+The coefficients and decoders are real, measurable in $\omega$ and satisfy $\abs{a_{ij}},\abs{f_i}\le1$. The seed $\omega$ is independent of $x$, and the functions $h_i$ are arbitrary. The scale $k^{3/2}$ is the one required to preserve normalized scores.
+\begin{theorem}\label{thm:local}
+Suppose $n\to\infty$, $\max_i k_i=o(N)$ and $\liminf N/n>1$. Then $\max_x\abs{R(x)}/N^{3/2}$ is bounded away from zero.
+\end{theorem}
+
+In particular this rules out such a representation even for enlarging $2m^2$ to $3m^2$ by using $m^2$ groups of size one and $m^2$ of size two. The bound concerns approximation of the entire score function. A bound on its maximum alone could use different information.
+
+\begin{proof}
+Suppose on a subsequence that $\delta=\max_x\abs{R(x)}/N^{3/2}\to0$. Write $a_{ji}=a_{ij}$, $a_{ii}=0$ and $f_i^-(x)=(f_i(x)-f_i(-x))/2$, suppressing $\omega$.
+
+Put $\alpha=\sqrt{2/\pi}$. Independently of $\omega$, take $(G,G')$ jointly Gaussian with standard marginals in $\R^N$ and cross covariance $tI$, for $0<t<1$. Choose $H$ standard Gaussian in $\R^N$ independently of all three. For fixed $0<c\le1$ set
+\[
+ X=\operatorname{sgn}\left(c B G/\sqrt{N-1}+\sqrt{1-c^2}\, H\right),
+ \qquad Y=\operatorname{sgn}(G').
+\]
+Each coordinate prior to taking signs has variance one. The coordinates within each $X_i$ may have arbitrary dependence. Define
+\[
+ u_i(c)=\mathbb E_{G,H} G f_i^-(\omega,X_i),\quad
+ b_j=\mathbb E_y y f_j^-(\omega,y),
+\]
+where $y$ is uniform on group $j$, and extend $b_j$ by zeros to dimension $N$. Both vectors depend on $\omega$. We have $\norm{u_i(c)}\le\alpha$ by testing against any scalar standard Gaussian linear form, and $\norm{b_j}\le1$ by Bessel's inequality.
+
+Split the groups independently and fairly into two sets. Take the alternating sum of \eqref{eq:decode} on the first set with spins $\pm X$ and the second set with spins $\pm Y$, weighting by the product of the two overall signs and dividing by four. This removes the local terms and all interactions within each side of the split. Each cross term uses only the odd parts of the two decoders. Averaging over splits and Gaussians gives
+\[
+ \left\lvert \sum_{i\ne j}\mathbb E X_i^T B_{ij}Y_j
+ - k^{3/2}\mathbb E_\omega \sum_{i\ne j} a_{ij}
+ \mathbb E_{G,G',H}f_i^-(\omega,X_i) f_j^-(\omega,Y_j)\right\rvert
+ \le 4\delta N^{3/2}.
+\]
+Indeed each ordered pair of distinct groups occurs with probability $1/4$.
+
+For odd functions $p_i(G),q_j(G')$ bounded by one, with $q_j$ depending only on group $j$, write $p_{i,d},q_{j,d}$ for the orthogonal projections onto degree $d$ in the Gaussian Hermite expansion. Thus
+\[
+ \mathbb E p_i(G) q_j(G')=\sum_{d\ \mathrm{odd}}t^d\langle p_{i,d},q_{j,d}\rangle.
+\]
+This follows by expanding the Gaussian generating functions $\exp(z^T G-\norm{z}^2/2)$ and $\exp(w^T G'-\norm{w}^2/2)$, whose expected product is $\exp(tz^Tw)$, and using Hermite orthogonality and density. The total contribution from degrees $d\ge3$ to the sum with coefficients $a_{ij}$ is at most $t^3 n^{3/2}$. Indeed for each $i$, apply Cauchy to the vectors $(p_{i,d})_{d\ge3}$ and $(\sum_j a_{ij} t^d q_{j,d})_{d\ge3}$. The second has norm at most $t^3\sqrt n$ since projections from distinct input groups are orthogonal. No independence between the $p_i$ is used.
+
+Apply this to the decoder terms after averaging $H$ in $p_i$. Degree one contributes $t\alpha\langle u_i(c),b_j\rangle$ per pair. The original score terms have the same remainder bound $t^3 N^{3/2}$ by treating coordinates as singleton groups, setting coefficients inside original groups to zero. Their combined degree one contribution equals
+$t c\alpha^2 (N^2-\sum_i k_i^2)/\sqrt{N-1}$ by the sign entries of $B$.
+After dividing by $tN^{3/2}$, sending $n\to\infty$, then $t\downarrow0$, we obtain for each fixed $c$
+\[
+ \frac1{n^{3/2}}\mathbb E_\omega\sum_i
+ \left\langle u_i(c),\sum_{j\ne i}a_{ij} b_j\right\rangle
+ \longrightarrow c\alpha. \tag{A}
+\]
+
+\paragraph{Saturation under independent input signs.}
+
+At $c=1$, the left side of (A) is at most $\alpha\sqrt{\mathbb E_\omega\sum_j\norm{b_j}^2/n}$ by disjoint supports. Hence $\mathbb E_\omega\sum_j\norm{b_j}^2/n\to1$.
+
+For a bounded decoder with $\norm{b}_2^2\to1$ we have $\max_a\abs{b_a}\to1$ uniformly in the group size. Indeed $L=\sum b_a y_a$ satisfies $\mathbb E\abs{L}\ge\mathbb E L f^-=\norm{b}^2$, so $\abs{L}\to1$ in $L^2$. The sixth moments are uniformly bounded since $\mathbb E e^{sL}\le e^{s^2/2}$. Hence $\mathbb E L^4\to1$. Since $\mathbb E L^4=3\norm{b}^4-2\sum b_a^4$, the claim follows.
+
+Let $D_j$ be the nearest signed coordinate vector to $b_j$ within group $j$. Applying the preceding observation to a uniform random group and the seed gives $\mathbb E_\omega\sum_j\norm{b_j-D_j}^2/n\to0$. Therefore for each fixed $c$, disjoint supports and Cauchy give
+\[
+ \frac1n\mathbb E_\omega \sum_i\langle u_i(c),v_i\rangle\longrightarrow c\alpha,
+ \qquad v_i=n^{-1/2}\sum_{j\ne i}a_{ij}D_j. \tag{B}
+\]
+Notice that $\norm{v_i}\le1$ and its support has size at most $n-1$. There is no assumption that $f_i^-$ itself is close to a coordinate function under the dependent law of $X_i$.
+
+\paragraph{A small independent noise test.}
+
+We bound each summand of (B) uniformly, for $0<c<1/2$. If $v_i=0$ the summand vanishes. Otherwise put $w=v_i/\norm{v_i}$, $Z=w^T G$ and $G_0=G-wZ$. Then $G_0,Z$ are independent. Let $T$ be the $k_i$ rows belonging to group $i$ of $B/\sqrt{N-1}$. Set
+\[
+ r=c/\sqrt{1-c^2},\qquad \lambda=rTw,\qquad d=rTG_0.
+\]
+Every row of $T$ has norm one. Since $w$ is supported on at most $n-1$ entries, $\abs{\lambda_a}\le r\sqrt{(n-1)/(N-1)}\le r/\sqrt k$ and $\norm{\lambda}\le r\sqrt{k_i/k}$. Each $d_a$ is centered Gaussian of variance at most $r^2$. Conditional on $G_0$, the observed signs are
+\[
+ X_i=\operatorname{sgn}(H_i+d+\lambda Z).
+\]
+For fixed $d$ write $P(z)=\mathbb E_{H_i} f_i^-(\omega,\operatorname{sgn}(H_i+d+\lambda z))$. Gaussian density differentiation gives
+\[
+ P'(0)=\mathbb E_{H_i} f_i^-(\omega,\operatorname{sgn}(H_i+d))\,\lambda^T H_i,
+ \qquad \sup_z\abs{P''(z)}\le\sqrt2\,\norm{\lambda}^2.
+\]
+The second bound follows by integrating the absolute value of $(\lambda^T H_i)^2-\norm{\lambda}^2$. Thus $\mathbb E_Z ZP(Z)=P'(0)+O(r^2 k_i/k)$ uniformly.
+
+For a scalar standard normal $h$ define $m_s(h)=\mathbb E[h\mid\operatorname{sgn}(h+s)]$. Then $m_0(h)=\alpha\operatorname{sgn}h$, and
+$\psi(s)=\mathbb E\abs{m_s(h)-m_0(h)}^2$ is bounded by four and tends to zero as $s\to0$. Indeed the two values of $m_s$ are $\varphi(s)/\Phi(s)$ and $-\varphi(s)/\Phi(-s)$ for the standard normal density and distribution function. Independence of the $H_i$ coordinates and conditional expectation give
+\[
+ \abs{P'(0)}\le
+ \alpha\mathbb E\left\lvert \sum_a \lambda_a\epsilon_a\right\rvert
+ +\left(\sum_a\lambda_a^2\psi(d_a)\right)^{1/2}
+\]
+for independent fair signs $\epsilon_a$. Each difference between the two conditional means has mean zero. Averaging $G_0$, the second term is at most $\sqrt{k_i/k}\,r\sup_{0\le s\le r}(\mathbb E_h\psi(sh))^{1/2}=\sqrt{k_i/k}\,o_{r\downarrow0}(r)$ uniformly. Put $\mu_l=\E\abs{\epsilon_1+\cdots+\epsilon_l}$. By convexity in each coefficient the first term is at most $\alpha r\mu_{k_i}/\sqrt k$. Hence
+\[
+ \abs{\langle u_i(c),v_i\rangle}
+ \le \alpha r\mu_{k_i}/\sqrt k+\sqrt{k_i/k}\,o_{r\downarrow0}(r)+O(r^2 k_i/k).
+\]
+
+We have $\mu_1=1$ and $\mu_l\le\gamma\sqrt l$ for all $l\ge2$, with a constant $\gamma<1$. Indeed strict Cauchy--Schwarz holds at each such $l$, and $\mu_l/\sqrt l\to\alpha<1$ by the central limit theorem and uniform second moments. For a uniformly sampled group index $i$, Cauchy--Schwarz gives
+\[
+ \frac{\E_i\mu_{k_i}}{\sqrt k}
+ \le\sqrt{\frac{\E_i\mu_{k_i}^2}{k}}
+ \le\sqrt{\gamma^2+\frac{1-\gamma^2}{k}}.
+\]
+Thus the ratio is bounded above by some $\gamma'<1$ for all sufficiently large $n$. Average the preceding estimate on $\abs{\langle u_i(c),v_i\rangle}$ and use $\E_i k_i/k=1$, $\E_i\sqrt{k_i/k}\le1$. Passing to the limit in (B) gives $c\alpha\le\alpha r\gamma'+o(r)+O(r^2)$. Divide by $c$ and let $c\downarrow0$. Since $r/c\to1$, this is impossible.
+\end{proof}
+
+\paragraph{Scope and credit.}
+The first theorem explains the cost of choosing a typical small restriction, while the second excludes one way to represent scores after increasing the size. Neither proves or disproves convergence. Rob Sneiderman directed the research. The arguments and internal reviews were developed with Astra 6.3 and other agents in Codex. Independent review is pending.
+\end{document}

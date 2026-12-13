@@ -1,0 +1,100 @@
+# Quadratic sign discrepancy
+
+[Question on MathOverflow](https://mathoverflow.net/questions/413935/min-max-of-a-quadratic-form-of-plus-minus-ones) ·
+[Submit a bound or check](https://github.com/Robby955/mo-413935-research/issues/new?template=bound.yml) ·
+[Open submissions](https://github.com/Robby955/mo-413935-research/issues) ·
+[Citation data](CITATION.bib)
+
+**Does the sequence converge?** The question remains open. This page tracks
+bounds on two numbers that exist regardless of convergence.
+
+```math
+a_n=\frac{1}{n^{3/2}}\min_{a_{ij}\in\{-1,1\}}\max_{x\in\{-1,1\}^n}
+\left\lvert\sum_{1\le i<j\le n} a_{ij}x_i x_j\right\rvert,
+\qquad C_-=\liminf_{n\to\infty}a_n,\quad C_+=\limsup_{n\to\infty}a_n.
+```
+
+Each edge counts once. With a symmetric matrix and a zero diagonal, the
+quadratic form `xᵀAx` counts each edge twice. Divide that score by two.
+
+## Bounds recorded here
+
+```math
+\begin{array}{lcc}
+\text{Manuscript} & \text{Lower bound} & \text{Upper bound} \\
+\text{25 Jul 2026} & C_- \ge 1/\pi & C_+ \le 1/2 \\
+\text{12 Dec 2026} & C_- > 0.4550648 & C_+ \le 1/2-2^{-2^{291}}
+\end{array}
+```
+
+The December upper bound is strictly below one half. Its gap is too small
+to change the usual decimal display. The analytic proofs await independent
+review.
+
+### Upper bounds on the limsup
+
+- **25 Jul 2026** · [July note, Section 4][july]. Restrict a conference
+  matrix of slightly larger order to get the bound 1/2.
+- **12 Dec 2026** · [December draft, Sections 6–7 and Appendix C][dec].
+  A symmetric construction separates both eigenspaces from sign vectors.
+  [Python and Lean][checks] check the order-32 matrices and the finite
+  exclusion. The explicit gap uses further analysis.
+
+### Lower bounds on the liminf
+
+- **25 Jul 2026** · [July note, Section 3][july]. Gaussian signs give 1/π.
+- **12 Dec 2026** · [December draft, Sections 1–5][dec]. Repeated vertex
+  tests use both signs of the score. [Rational interval arithmetic][checks]
+  on 4,096 intervals gives a lower bound of 0.4550648768 on the test score.
+
+The December drafts credit Rob Sneiderman with Astra 6.3.
+Dates refer to manuscripts. The history covers the sources linked here
+and makes no claim of priority.
+
+## Which quantity does a construction bound?
+
+An upper bound along an infinite sequence of orders bounds C₋. To bound
+C₊ by the same number, one sufficient condition is that consecutive
+orders in that sequence have ratio tending to one.
+
+Indeed, suppose a design at order `N` has normalized score at most `u`.
+At any smaller order `n`, keep `n` vertices and fill the other spins with
+independent fair signs. The expected full score is the score on the kept
+vertices. Taking absolute values and maximizing gives
+
+```math
+a_n\le u\,(N/n)^{3/2}.
+```
+
+Choose the next available order above each `n`. If the ratios tend to
+one, the extra factor tends to one too. More generally, if the limiting
+upper ratio is `R` and the designs have scores at most `u + o(1)`, this
+gives `C₊ ≤ u R^(3/2)`. A finite example alone determines neither limit.
+
+## Work on convergence
+
+- [A single split][split] reduces equality of the two limits to convergence
+  of one signed series comparing orders `n`, `2n` and `3n`. Its convergence
+  remains unproved.
+- [Changing the order of a quadratic sign design](paper/mo-413935-changing-order.pdf)
+  treats random restrictions of vanishing density and enlargement by
+  local functions. It leaves room for exceptional restrictions and for
+  estimates that compare maxima directly. Both arguments await review.
+
+## Contributing
+
+[Open a submission](https://github.com/Robby955/mo-413935-research/issues/new?template=bound.yml)
+with a proof or a reproducible example. Give the exact inequality, its
+range of orders, the source and how to credit the result. For computations,
+include the input, command, precision and error control. If a proof or a
+check is missing, say which part remains open.
+
+Numerical leads can be discussed in issues. A table row needs a source
+with a checkable argument. Corrections and independent checks should link
+to the exact version reviewed. Keep older results visible when improving
+a bound and identify any withdrawn claim.
+
+[july]: https://github.com/Robby955/mo-413935-research/blob/61ac2268b6f9234c3ea268e7a7072ac72141f36b/paper/mo-413935-ai-attempt.pdf
+[dec]: https://github.com/Robby955/mo-413935-research/blob/f67692ecd8ff441cd98453bc5b0e680009cfe39b/paper/mo-413935-strict-bounds.pdf
+[checks]: https://github.com/Robby955/mo-413935-research/blob/f67692ecd8ff441cd98453bc5b0e680009cfe39b/verification/README.md#strict-asymptotic-bounds
+[split]: https://github.com/Robby955/mo-413935-research/blob/bb751c335bc77e429dc6c9213b5d35adc9bfc0a2/paper/mo-413935-one-split.pdf

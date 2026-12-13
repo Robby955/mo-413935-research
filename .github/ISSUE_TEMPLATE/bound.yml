@@ -1,0 +1,44 @@
+name: Bound, construction or independent check
+description: Share a result, numerical lead, correction or verification for MathOverflow 413935.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See the [bounds and normalization](https://github.com/Robby955/mo-413935-research/blob/main/BOUNDS.md). Each edge counts once. Numerical leads are welcome when labeled as such.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: What does the argument cover?
+      options:
+        - Upper bound for the limsup
+        - Lower bound for the liminf
+        - Bound along a subsequence
+        - Finite example or numerical estimate
+        - Convergence or nonconvergence
+        - Independent check or correction
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Claim and range of orders
+      description: Give the normalization, exact inequality and applicable orders. Identify rounded digits and any conjectural step.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Argument or source
+      description: Include the construction or proof here, or link to a specific version and section. For an infinite family, give the order sequence and how you handle gaps.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Verification
+      description: What was checked and what remains open? Include inputs, commands and error bounds for computations.
+  - type: input
+    id: credit
+    attributes:
+      label: Attribution
+      description: Give the preferred credit and any assistance used. Share only public information.

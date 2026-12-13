@@ -23,6 +23,8 @@ F(n)=\min_A M(A).
 < \frac12.
 ```
 
+[Bounds and their history](BOUNDS.md) ·
+[Submit a bound or check](https://github.com/Robby955/mo-413935-research/issues/new?template=bound.yml) ·
 [Read the paper](paper/mo-413935-strict-bounds.pdf) ·
 [Three-page convergence note](paper/mo-413935-one-split.pdf) ·
 [LaTeX source](paper/strict_bounds.tex) ·
@@ -88,6 +90,10 @@ asymptotic ceiling.
   game and constraints on possible proofs of convergence.
 - [A single split for the quadratic sign limit](paper/mo-413935-one-split.pdf)
   reduces convergence to a signed series and gives two sufficient tests.
+- [Changing the order of a quadratic sign design](paper/mo-413935-changing-order.pdf)
+  proves a Gaussian limit for small random restrictions and rules out
+  uniform score approximation by one class of local enlargement rules.
+  The [source](paper/changing_order.tex) includes both tail estimates.
 - [Finite structure in a min-max quadratic sign problem](paper/mo-413935-finite-results.pdf)
   covers the exact values through order 15, computational certificate
   boundaries, optimizer non-heredity, the weighted Bellman identity, and the
@@ -317,6 +323,9 @@ cc -std=c11 -O3 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
 Build the focused manuscripts with the following commands.
 
 ```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -jobname=mo-413935-changing-order \
+  -output-directory=paper paper/changing_order.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error \
   -jobname=mo-413935-one-split \
   -output-directory=paper paper/one_split.tex
