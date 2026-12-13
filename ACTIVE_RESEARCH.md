@@ -17,7 +17,22 @@ F(n) / n^(3/2)
 converges, or isolate a comparably decisive obstruction. The limit is not
 currently known to exist.
 
-The convergence target used in this phase is
+The [single-split note](paper/mo-413935-one-split.pdf) reduces the problem
+to convergence of the signed series with terms
+`(H(3n) - H(2n) - H(n)) / n^2`, where `H(n) = F(n)^(2/3)`.
+A concrete sufficient target, still unproved, is
+
+```text
+H(3m^2) <= H(2m^2) + H(m^2) + C m^2 / (log m)^2
+```
+
+for all sufficiently large integers `m` and a fixed constant `C`.
+A bound on the reverse difference would also suffice. The proof uses
+monotonicity to absorb the gaps between consecutive squares. An alternative
+criterion on page 3 permits the worse normalized score of the two pieces,
+averaged over balanced splits.
+
+The earlier all-pairs convergence target is
 
 ```text
 H(n + m) <= H(n) + H(m) + O((n + m)^(1 - delta)),
@@ -159,6 +174,8 @@ feeds the active cross-order target.
 
 ## Publication split
 
+- `paper/one_split.tex` contains the signed series equivalence, the
+  restriction to square indices and the balanced average criterion.
 - `paper/strict_bounds.tex` contains both strict asymptotic bounds, two
   composition obstructions, an explicit gap and a deletion theorem.
 - `paper/finite_results.tex` contains the exact finite results, certificate

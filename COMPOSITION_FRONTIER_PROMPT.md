@@ -13,6 +13,7 @@ Read the entire repository before beginning. Record the exact commit you read.
 The broad exploration frontier was frozen at tag
 `research-frontier-2026-08-05`. On the current default branch, prioritize:
 
+- `paper/one_split.tex`
 - `paper/strict_bounds.tex`
 - `ACTIVE_RESEARCH.md`
 - `paper/composition_framework.tex`
@@ -88,7 +89,19 @@ Put
 H(n) = F(n)^(2/3).
 ```
 
-The repository proves that the following estimate would settle the problem:
+The companion note reduces convergence to an estimate on a single family
+of splits. Try either sign of the defect. It would suffice to show that
+one fixed sign `s` and one constant `C` work for all large integers `m`.
+
+```text
+s * (H(3m^2) - H(2m^2) - H(m^2)) <= C m^2 / (log m)^2
+```
+
+Full convergence of the signed series in Theorem 1 is equivalent to the
+original question. Bounded partial sums alone are automatic. Theorem 3
+gives an alternative average criterion.
+
+The following stronger all-pairs estimate would also settle the problem.
 
 ```text
 H(n+k) <= H(n) + H(k) + O((n+k)^(1-delta))

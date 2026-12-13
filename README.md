@@ -24,6 +24,7 @@ F(n)=\min_A M(A).
 ```
 
 [Read the paper](paper/mo-413935-strict-bounds.pdf) ·
+[Three-page convergence note](paper/mo-413935-one-split.pdf) ·
 [LaTeX source](paper/strict_bounds.tex) ·
 [Verification](verification/README.md#strict-asymptotic-bounds) ·
 [BibTeX](CITATION.bib)
@@ -85,6 +86,8 @@ asymptotic ceiling.
 - [Strict asymptotic bounds for quadratic sign discrepancy](paper/mo-413935-strict-bounds.pdf)
   gives the new interval, bounds for the square Gale–Berlekamp switching
   game and constraints on possible proofs of convergence.
+- [A single split for the quadratic sign limit](paper/mo-413935-one-split.pdf)
+  reduces convergence to a signed series and gives two sufficient tests.
 - [Finite structure in a min-max quadratic sign problem](paper/mo-413935-finite-results.pdf)
   covers the exact values through order 15, computational certificate
   boundaries, optimizer non-heredity, the weighted Bellman identity, and the
@@ -206,16 +209,31 @@ Set
 H(n)=F(n)^{2/3}.
 ```
 
-A uniform estimate
+The [single-split note](paper/one_split.tex) proves that the limit exists
+if and only if this series converges.
+
+```math
+\sum_{n\ge1}\frac{H(3n)-H(2n)-H(n)}{n^2}
+```
+
+Its partial sums are bounded. Convergence of the series remains open.
+Corollary 2 shows that a one-sided bound at square indices alone would
+suffice. For example, it would be enough to have the following inequality
+for every sufficiently large integer `m` and some fixed `C`.
+
+```math
+H(3m^2)\le H(2m^2)+H(m^2)+\frac{C m^2}{(\log m)^2}.
+```
+
+The older approach asks for a uniform estimate
 
 ```math
 H(n+k)\le H(n)+H(k)+O\!\left((n+k)^{1-\delta}\right)
 ```
 
-for some `delta > 0` would force convergence. The missing theorem is not a
-separate bound on the internal blocks and the rectangular cross block. Such a
-bound loses the full leading scale because both contributions can cancel on
-the same spin assignment.
+for some `delta > 0`. Bounding the internal blocks and the rectangular
+cross block separately loses the leading scale because those contributions
+can cancel on the same spin assignment.
 
 The surviving exact state is the labeled relative-switching fiber. For a
 deficit threshold `s`, let `b_s(g)` count subthreshold product states in gauge
@@ -296,9 +314,12 @@ cc -std=c11 -O3 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
 /tmp/verify_framed_hadamard_lift_30
 ```
 
-Build the three focused manuscripts with the following commands.
+Build the focused manuscripts with the following commands.
 
 ```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -jobname=mo-413935-one-split \
+  -output-directory=paper paper/one_split.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error \
   -jobname=mo-413935-strict-bounds \
   -output-directory=paper paper/strict_bounds.tex

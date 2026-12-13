@@ -1,0 +1,150 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={A single split for the quadratic sign limit}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Companion note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\R}{\mathbb R}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A single split for the quadratic sign limit}\par\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft \quad / \quad Convergence remains open
+\end{center}
+
+For Paata Ivanisvili's problem put
+\[
+ F(n)=\min_{a_{ij}=\pm1}\max_{x_i=\pm1}\abs*{\sum_{1\le i<j\le n} a_{ij}x_ix_j},
+ \qquad H(n)=F(n)^{2/3}.
+\]
+The \href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/composition_framework.tex}{earlier composition argument} asks for an upper estimate on $H(n+k)-H(n)-H(k)$ for all pairs of sizes. An estimate at a single ratio suffices. Even an estimate at square values of the smaller size would do. The estimates below are sufficient conditions, and proving one of them for these sign matrices remains open.
+
+\begin{theorem}\label{thm:series}
+For any nonnegative nondecreasing $H(n)=O(n)$, set
+\[
+ D(n)=H(3n)-H(2n)-H(n).
+\]
+The ratio $H(n)/n$ converges if and only if the ordinary signed series
+\[
+ \sum_{n=1}^\infty \frac{D(n)}{n^2}
+\]
+converges. Its partial sums are always bounded. In particular it suffices that the series of positive parts or the series of negative parts be finite.
+\end{theorem}
+
+\noindent For the stated $F$, omitting a vertex by averaging over its two signs proves monotonicity. Independent uniform edge signs give $F(n)=O(n^{3/2})$. Indeed for each spin the sum has tail at level $2n^{3/2}$ at most $2e^{-4n}$ by the exponential moment bound $\cosh u\le e^{u^2/2}$, and there are $2^n$ spins. The original ratio is $(H(n)/n)^{3/2}$. Thus this reduction is independent of the sharper bounds in the \href{https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf}{companion paper}.
+
+\begin{proof}
+Write $a=\log 3$, $b=\log(3/2)$, $p=1/3$ and $q=2/3$. Set $H(0)=0$ and define
+\[
+ h(t)=e^{-t}H(\lfloor e^t\rfloor),\qquad
+ g(t)=p\int_{t-a}^t h(s)\,ds+q\int_{t-b}^t h(s)\,ds .
+\]
+Both functions are bounded. The window integral $g$ is absolutely continuous on compact intervals. With $x=e^t$, almost everywhere
+\[
+ g'(t)=h(t)-p h(t-a)-q h(t-b)
+ =\frac{H(\lfloor x\rfloor)-H(\lfloor x/3\rfloor)-H(\lfloor 2x/3\rfloor)}{x}.
+\]
+On $3n\le x<3n+3$ the numerator differs from $D(n)$ by at most
+\[
+ R_n=H(3n+2)-H(3n)+H(2n+1)-H(2n).
+\]
+Monotonicity gives $\sum_{n=N}^{2N-1}R_n=O(N)$ by disjoint increments within each progression. Hence $\sum R_n/n^2<\infty$. Since $dt=dx/x$, integration gives
+\[
+ g(\log(3n+3))-g(\log(3n))=\frac{D(n)}{3n(n+1)}+O(R_n/n^2).
+\]
+Replacing $n(n+1)$ by $n^2$ costs $O(n^{-2})$. Thus the partial sums are bounded, and the series converges exactly when $g(t)$ has a limit, since $g$ is Lipschitz and the sample spacing tends to zero.
+
+\newpage
+\noindent If $H(n)/n$ converges, then $h$ and $g$ have limits. Conversely suppose $g(t)\to G$. For any fixed $\eta>0$ smooth $h$ by setting
+\[
+ u(t)=\eta^{-1}\int_t^{t+\eta} h(s)\,ds .
+\]
+This bounded Lipschitz function satisfies
+\[
+ u(t)-p u(t-a)-q u(t-b)=\frac{g(t+\eta)-g(t)}{\eta}\longrightarrow 0 .
+\]
+From any sequence $t_j\to\infty$ extract a subsequence such that $u(t_j+\cdot)$ converges uniformly on compact sets, by Arzel\`a--Ascoli and diagonal extraction. Its limit $v$ on $\R$ satisfies
+\[
+ v(s)=p v(s-a)+q v(s-b).
+\]
+Put $d=a-b=\log 2$. After $k$ iterations,
+\[
+ v(s)=\sum_{j=0}^k w_j v(s-kb-jd),\qquad
+ w_j=\binom kj p^j q^{k-j}.
+\]
+Subtract the formula for $v(s-d)$. The sum of the absolute first differences of the weights extended by zero is $2\max_j w_j$, by unimodality. This tends to zero by Stirling's formula. Hence $d$ is a period. The functional equation now gives the period $b$ as well. Their ratio is irrational by unique factorization, so $v$ is constant by continuity.
+
+Applying the same window integral to $u$ gives $\eta^{-1}\int_t^{t+\eta}g(s)\,ds$ by Fubini. Passing to the subsequential limit shows $(pa+qb)v(0)=G$. Thus every subsequence has the same limiting value $C=G/(pa+qb)$, so $u(t)\to C$. Finally, $e^t h(t)$ is nondecreasing, whence
+\[
+ e^{-\eta}u(t-\eta)\le h(t)\le e^\eta u(t).
+\]
+Let $t\to\infty$, then $\eta\downarrow0$, to obtain $h(t)\to C$. Taking $t=\log n$ finishes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:square}
+It suffices to find one fixed sign $\sigma\in\{-1,1\}$ and some $\epsilon>0$ such that, for all large integers $m$,
+\[
+ \sigma\big[H(3m^2)-H(2m^2)-H(m^2)\big]
+ \le \frac{C m^2}{(\log m)^{1+\epsilon}} .
+\]
+\end{corollary}
+\begin{proof}
+On $N\le n<2N$ put $l=\lfloor\sqrt n\rfloor^2$. The assumed error contributes $O((\log N)^{-1-\epsilon})$ to $\sum(\sigma D(n))_+/n^2$ in this block. In replacing $D(l)$ by $D(n)$ the additional cost is at most
+\[
+ N^{-2}\sum_{r=1}^3\sum_{N\le n<2N}\big[H(rn)-H(rl)\big]=O(N^{-1/2}).
+\]
+Indeed each interval between consecutive squares has $O(\sqrt N)$ integers, and the full increments over those intervals telescope to $O(N)$ for each $r$. Sum over $N=2^j$ and apply Theorem~\ref{thm:series}.
+\end{proof}
+
+\paragraph{Why the rate matters.}
+The increasing sequence $H(n)=n(c+\alpha\sin(\log\log(n+3)))$ for $c>2\alpha>0$ has $D(n)=O(n/\log n)$ by the mean value theorem. Its ratio oscillates because the phase increases without bound with vanishing steps. This scalar example explains the limitation of a weaker error estimate. It makes no claim about actual sign designs.
+
+\newpage
+\section*{An alternative using the worse of two scores}
+
+A different sufficient condition permits the larger normalized score of the two pieces. It averages over balanced splits. One may choose a split for each order if its larger score is at most the indicated average.
+
+\begin{theorem}
+Set $f(0)=0$ and $f(N)=F(N)/N^{3/2}$ for $N>0$. For $N\ge 2$ let $I_N$ be the integers in $[N/3,2N/3]$ and put
+\[
+ e_N=\left(f(N)-\frac1{\abs{I_N}}\sum_{m\in I_N}
+          \max\{f(m),f(N-m)\}\right)_+ .
+\]
+If $\sum_{N\ge2} e_N/N<\infty$, then $f$ converges.
+\end{theorem}
+
+\begin{proof}
+For $N/2\le M<N$ we have $0\le F(N)-F(M)\le 2N\sqrt{N-M}$. To see the upper estimate, extend a minimizer by independent uniform signs on at most $N(N-M)$ new edges. For each spin the probability that their sum exceeds this bound in absolute value is at most $2e^{-2N}$. Take a union bound. Since $F(N)=O(N^{3/2})$, this yields
+\[
+ \abs{f(N)-f(M)}\le C\sqrt{1-M/N}.
+\]
+Consequently, from any sequence $n_j\to\infty$ one can extract a subsequence along which $f(\lfloor n_j t\rfloor)$ converges locally uniformly on $t>0$ to a continuous function $v(t)$. For instance, use piecewise linear interpolation, whose error on compact subintervals tends to zero, and Arzel\`a--Ascoli.
+
+On this subsequence $e_{\lfloor n_j t\rfloor}$ converges locally uniformly to
+\[
+ \left(v(t)-3\int_{1/3}^{2/3}\max\{v(tx),v(t(1-x))\}\,dx\right)_+ .
+\]
+This follows by uniform approximation on compact intervals and Riemann sums for a continuous integrand. A positive value on any open interval contradicts the vanishing tails of $\sum e_N/N$. The displayed limit is therefore identically zero. As the extraction works for every sequence, also $e_N\to0$.
+
+Suppose $U=\limsup f>\liminf f$, and start with a subsequence attaining the lower limit. Then $v\le U$ and $v<U$ on an open interval $(a,b)$ with $0<a<1<b$. In fact $v<U$ throughout $(ka,kb)$ for every positive integer $k$. Induct on $k$. For $k\ge2$ and $t\in(ka,kb)$ take $x=\lfloor k/2\rfloor/k$. The two arguments $tx,t(1-x)$ belong to the intervals for the two smaller integers. Thus the maximum is strictly below $U$ on a set of positive length by continuity, even at an endpoint of the integration range. The integral inequality gives $v(t)<U$.
+
+The intervals overlap for all large $k$, so for some $R>0$ and $\rho>0$ we have $v\le U-2\rho$ on $[R,4R]$. For large $j$ it follows that $f(l)\le U-\rho$ on the integers of $[A,4A]$, where $A=Rn_j$.
+
+Start at any integer $N>4A$. From state $s>4A$ sample $m$ uniformly from $I_s$ and move to the child $m$ or $s-m$ with larger $f$, breaking ties arbitrarily. Stop on first reaching a state at most $4A$. The final state exceeds $A$, and the expected next score is at least $f(s)-e_s$. Any given child $l$ has conditional probability at most $2/\abs{I_s}\le C/l$ and requires $3l/2\le s\le3l$. Every path visits this range at most three times since the size shrinks by a factor at most $2/3$. Summing conditional bounds and telescoping the expected scores gives
+\[
+ f(N)\le U-\rho+e_N+3C\sum_{l>4A} e_l/l.
+\]
+For sufficiently large $j$ this contradicts the definition of $U$.
+\end{proof}
+
+\noindent{\small Rob Sneiderman directed the research. The arguments were developed with Astra 6.3. Independent review is pending.}
+
+\end{document}
