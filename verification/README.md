@@ -1,5 +1,37 @@
 # Verification guide
 
+## Strict asymptotic bounds
+
+Run from the repository root. The scripts require Python 3.10 or newer
+with the standard library. The Lean file uses only Std.
+
+```bash
+python3 verification/verify_constant.py
+python3 verification/verify_frame.py --compare-lean
+lean +leanprover/lean4:v4.28.0 -j1 verification/Frame.lean
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -jobname=mo-413935-strict-bounds \
+  -output-directory=paper paper/strict_bounds.tex
+```
+
+- `verify_constant.py` bounds the Gaussian integral by rational intervals on
+  4,096 subintervals. The score lower bound truncated to ten decimal
+  places is 0.4550648768. It also checks the test ceiling and the
+  numerical comparisons in Appendices A and B.
+- `verify_frame.py` reconstructs the two matrices from four reflections and
+  nine rectangles, verifies the five linear identities, then excludes
+  sign vectors by an independent split into two halves. The two sets of
+  signed sums have sizes 60,224 and 41,232 and empty intersection.
+  The optional flag compares all 1,024 encoded cells with the Lean table.
+- `Frame.lean` proves the support partition, matrix products and exclusion
+  of an integer witness to 32x = Py for any sign vector x. The paper
+  derives the real image exclusion by taking y = Px. Lean reports only
+  propext, Classical.choice and Quot.sound across the three axiom checks.
+
+These checks leave the analytic proofs, including the entropy argument,
+the explicit asymptotic gap and the deletion theorem, to the reader.
+Convergence remains open.
+
 ## Focused manuscript builds
 
 The focused finite-results and composition-framework manuscripts are built

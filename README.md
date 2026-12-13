@@ -13,7 +13,48 @@ M(A)=\max_{x\in\{-1,1\}^n}|Q_A(x)|,
 F(n)=\min_A M(A).
 ```
 
-The question is whether `F(n) / n^(3/2)` converges. The limit remains open.
+**Does the normalized score converge?** This remains open. Our December
+2026 draft gives a narrower interval for every subsequential limit.
+
+```math
+0.4550648
+< \liminf_{n\to\infty}\frac{F(n)}{n^{3/2}}
+\le \limsup_{n\to\infty}\frac{F(n)}{n^{3/2}}
+< \frac12.
+```
+
+[Read the paper](paper/mo-413935-strict-bounds.pdf) ·
+[LaTeX source](paper/strict_bounds.tex) ·
+[Verification](verification/README.md#strict-asymptotic-bounds) ·
+[BibTeX](CITATION.bib)
+
+## What changed since July
+
+The [earlier work](https://github.com/Robby955/mo-413935-research/tree/61ac2268b6f9234c3ea268e7a7072ac72141f36b)
+gave the interval from 1/π to 1/2. We obtain the lower bound from
+repeated random tests at each vertex. Averaging the two signs of the
+quadratic form cancels a term that a one-sided test leaves behind.
+
+Our construction rules out 1/2 even along a subsequence. A score near
+that value in our construction would force a sign vector close to an
+eigenspace. A 32-by-32 matrix turns that event into an impossible match
+between two finite sets of coordinate values. Appendix C makes the gap
+explicit. Its size is too small to affect ordinary decimal rounding.
+
+![The symmetric construction uses 288 copies of a transform, 288 of its transpose and 448 of a symmetric transform. Signs are omitted.](figures/sign_frame.svg)
+
+The missing step is a comparison across sizes. A construction that
+beats a fixed constant can still fall short of the best normalized score
+at a smaller size. Appendices A and B show why counting or sampling block
+signs is difficult. Appendix D proves that a sequence attaining the lower
+limit must have exponentially many well-separated near-maximizers.
+
+**Review status**
+
+Rob Sneiderman with Astra 6.3, research draft v1, 12 December 2026.
+The analytic proofs await independent review. Exact arithmetic checks the
+lower-bound certificate. Lean verifies the finite matrix identities and
+sign exclusion. This work makes no claim to a solution of the limit problem.
 
 ## Film
 
@@ -28,29 +69,22 @@ frontier through `F(15) = 27`, and the still-undecided case
 
 ## The game
 
-The definition is exactly a two-move, zero-sum game, and this reading is a
-restatement, not a new formulation. A designer moves first and labels every
-edge of the complete graph on `n` vertices with `+1` (the endpoints want to
-agree) or `-1` (they want to disagree). A player moves second, sees the
-labels, and assigns `+1` or `-1` to every vertex; each edge scores the
-product of its label with its endpoints' signs. The player tries to push
-the total score as far from zero as possible, in either direction; the
-designer tries to make every assignment score near zero. `M(A)` is the
-player's best response to the wiring `A`, and `F(n)` is the value of the
-game under best play on both sides.
+A designer labels each edge of the complete graph on `n` vertices with
+`+1` or `-1`. A player sees the labels and assigns a sign to each vertex.
+Each edge scores the product of its label and its two endpoint signs.
+The player wants the total as far from zero as possible, in either
+direction. The designer wants it close to zero. `M(A)` is the player's
+best score against one design and `F(n)` is the score under best play.
 
-The two universal bounds have a game meaning. The lower bound
-`F(n) >= n sqrt(n-1) / pi` is proved by an averaging argument: a player who
-commits to a randomized assignment before seeing the wiring already forces
-this much imbalance against every design. The upper bound near
-`n^(3/2) / 2` comes from explicit conference-matrix designs against a fully
-informed player. The open convergence question asks, in these terms, how
-much seeing the board is worth in the limit.
+For any large design, a player can force at least the lower bound. The
+upper bound gives designs that hold every player strictly below the old
+asymptotic ceiling.
 
 ## Focused outputs
 
-The project is now split into two narrower manuscripts:
-
+- [Strict asymptotic bounds for quadratic sign discrepancy](paper/mo-413935-strict-bounds.pdf)
+  gives the new interval, bounds for the square Gale–Berlekamp switching
+  game and constraints on possible proofs of convergence.
 - [Finite structure in a min-max quadratic sign problem](paper/mo-413935-finite-results.pdf)
   covers the exact values through order 15, computational certificate
   boundaries, optimizer non-heredity, the weighted Bellman identity, and the
@@ -60,7 +94,7 @@ The project is now split into two narrower manuscripts:
   alignment form, the audited scalar obstructions, and the precise sufficient
   cross-order theorem that remains open.
 
-The [complete research note](paper/mo-413935-second-attempt.pdf) and its
+The [earlier research note](paper/mo-413935-second-attempt.pdf) and its
 [source](paper/second_attempt.tex) remain the broad archive. The tag
 `research-frontier-2026-08-05` freezes the exploration frontier before this
 publication split. Failed approaches have not been deleted.
@@ -99,16 +133,7 @@ below the maximum possible score of 6. The designer gains ground for the
 first time, and the rest of the table measures exactly how much ground the
 designer can keep gaining as `n` grows.
 
-## Current rigorous frontier
-
-The audited universal bounds are
-
-```math
-\frac1\pi
-\le \liminf_{n\to\infty}\frac{F(n)}{n^{3/2}}
-\le \limsup_{n\to\infty}\frac{F(n)}{n^{3/2}}
-\le \frac12.
-```
+## Finite results
 
 The exact finite sequence is
 
@@ -173,7 +198,7 @@ replica transport obstruction, scalar microcanonical profile, labeled Fourier
 occupancy hierarchy, Paley alignment, Hadamard lifts, and all failed
 amplification attempts.
 
-## The active wall
+## What would prove convergence
 
 Set
 
@@ -201,19 +226,19 @@ b_s(g)=0
 ```
 
 is exactly the assertion that gauge `g` achieves the desired composition
-gain. The next useful result must prove an empty fiber, preferably an
-abundance of good fibers, at the power-saving threshold. The complete Fourier
-factorization of `b_s` and the mixed four-cycle alignment Hamiltonian are the
-current starting points.
+gain. Existence of a good gauge for suitable blocks at every split would
+suffice. For proportional splits, Appendix B of the new paper shows that
+the fraction of good gauges is exponentially small, uniformly over the
+three fixed blocks. An exponentially small upper bound on this fraction
+allows both many successes and none.
 
-Scalar energy profiles, low moments, the weighted Hamming union bound, scalar
-negative-replica transport, and graph-plus-rectangular transport have audited
-leading-order obstructions. The Paley route still lacks a minimax rigidity
-lower bound; on the known dense aligned sequence that lower bound is
-equivalent to proving the full limit is `1/2`.
+A proof based on forcing the value 1/2 along any sequence would contradict
+the strict upper bound. The earlier alignment results still describe
+those particular designs.
 
 ## Repository map
 
+- [Citation metadata](CITATION.cff)
 - [Active research program](ACTIVE_RESEARCH.md)
 - [Composition-only frontier prompt](COMPOSITION_FRONTIER_PROMPT.md)
 - [Finite-results source](paper/finite_results.tex)
@@ -228,8 +253,16 @@ equivalent to proving the full limit is `1/2`.
 
 ## Reproduce the focused checks
 
-Use Python 3.10 or newer. The following checks use exact integer or rational
-arithmetic for their pass/fail decisions:
+For the new bounds use Python 3.10 or later and Lean 4.28.0. Both Python
+scripts use only the standard library.
+
+```bash
+python3 verification/verify_constant.py
+python3 verification/verify_frame.py --compare-lean
+lean +leanprover/lean4:v4.28.0 -j1 verification/Frame.lean
+```
+
+The following checks cover the earlier manuscripts.
 
 ```bash
 python3 verification/verify_attempt.py
@@ -263,9 +296,12 @@ cc -std=c11 -O3 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
 /tmp/verify_framed_hadamard_lift_30
 ```
 
-Build the two focused manuscripts with:
+Build the three focused manuscripts with the following commands.
 
 ```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -jobname=mo-413935-strict-bounds \
+  -output-directory=paper paper/strict_bounds.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error \
   -jobname=mo-413935-finite-results \
   -output-directory=paper paper/finite_results.tex
@@ -276,8 +312,9 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error \
 
 ## Provenance
 
-Rob Sneiderman directs and preserves the project. Proofs, computational
-certificates, nonclaims, and failed routes are retained for independent audit.
-The search programs were developed with AI assistance and independently
-verified as described above; the author is solely responsible for all results
-and claims.
+Rob Sneiderman selected the problem, directed the research and maintains
+the repository. The December arguments, code and internal reviews were
+generated in Codex using multiple agents including Astra 6.3. The
+model credit in [the suggested citation](CITATION.cff) identifies its role
+in that work. Earlier manuscripts and their audits remain available with
+their original scope.

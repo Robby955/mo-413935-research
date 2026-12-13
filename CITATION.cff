@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "For the bounds, cite the research draft below. Rob Sneiderman directed the project. GPT-6.3 Astra was a model used in the mathematical work."
+title: "Quadratic sign discrepancy for MathOverflow 413935"
+type: software
+authors:
+  - family-names: Sneiderman
+    given-names: Rob
+repository-code: "https://github.com/Robby955/mo-413935-research"
+preferred-citation:
+  type: unpublished
+  title: "Strict asymptotic bounds for quadratic sign discrepancy"
+  authors:
+    - family-names: Sneiderman
+      given-names: Rob
+    - name: "GPT-6.3 Astra"
+  year: 2026
+  month: 12
+  version: "1"
+  notes: "Research draft, 12 December 2026. GPT-6.3 Astra is a model credit. Convergence remains open."
+  url: "https://github.com/Robby955/mo-413935-research/blob/strict-bounds-v1/paper/mo-413935-strict-bounds.pdf"

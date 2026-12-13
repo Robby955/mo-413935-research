@@ -13,6 +13,7 @@ Read the entire repository before beginning. Record the exact commit you read.
 The broad exploration frontier was frozen at tag
 `research-frontier-2026-08-05`. On the current default branch, prioritize:
 
+- `paper/strict_bounds.tex`
 - `ACTIVE_RESEARCH.md`
 - `paper/composition_framework.tex`
 - `paper/finite_results.tex`
@@ -43,13 +44,15 @@ F(n) / n^(3/2)
 has a limit. Existence or nonexistence is enough; its value is not required.
 The question remains open.
 
-## Audited baseline
+## Baseline
 
-The repository proves
+The December 2026 draft sharpens the older interval. Review the analytic
+proofs independently before relying on them. The finite Lean certificate
+covers the order-32 frame only.
 
 ```text
-1/pi <= liminf F(n)/n^(3/2)
-     <= limsup F(n)/n^(3/2) <= 1/2,
+0.4550648 < liminf F(n)/n^(3/2)
+         <= limsup F(n)/n^(3/2) < 1/2,
 
 F(n) <= F(n+1) <= F(n) + n.
 ```
@@ -63,10 +66,10 @@ F(n) = choose(n,2) - 2 rho(D_n),
 and the exact values
 
 ```text
-F(2),...,F(14) = 1,3,4,4,5,9,10,12,13,17,18,20,21.
+F(2),...,F(15) = 1,3,4,4,5,9,10,12,13,17,18,20,21,27.
 ```
 
-The order-11 and order-13 lower bounds are computer-assisted and have an
+The order-11, order-13 and order-15 lower bounds are computer-assisted and have an
 explicit nauty completeness boundary. The pinned oriented-Hadamard
 construction proves only
 
@@ -272,9 +275,11 @@ materially changes the state retained:
     certificates cannot reliably detect an isolated empty fiber.
 11. Isolated Hadamard constructions without an iterable framed invariant do
     not imply convergence.
-12. Paley spectral alignment is only an upper construction. The missing
-    minimax rigidity lower bound on a dense sequence is equivalent in
-    difficulty to proving the full limit is 1/2.
+12. A lower bound forcing a limiting value of 1/2 conflicts with the
+    strict upper bound in Section 7 of the December draft.
+13. For proportional splits, the fraction of good gauges at the target
+    is exponentially small by Appendix B. An exponential lower bound
+    on the absolute count can still be compatible with that theorem.
 
 ## Active tasks, ranked
 

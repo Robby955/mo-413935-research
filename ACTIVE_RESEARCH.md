@@ -27,9 +27,29 @@ H(n) = F(n)^(2/3),
 for some fixed `delta > 0`. This power-saving near-subadditivity would force
 the convergence of `H(n) / n`, and hence of `F(n) / n^(3/2)`.
 
-## Only active asymptotic route
+## December 2026 research draft
 
-The active route is the exact labeled relative-gauge composition law.
+[Strict asymptotic bounds](paper/mo-413935-strict-bounds.pdf) gives
+
+```text
+0.4550648 < liminf F(n)/n^(3/2) <= limsup F(n)/n^(3/2) < 1/2.
+```
+
+The proof excludes a limit of one half. It leaves open whether any two
+subsequences can approach different values inside this interval. The
+finite order-32 certificate and arithmetic have separate checks. The
+analytic arguments await independent review.
+
+One sufficient next step would be to start with arbitrarily large
+near-minimizers along a sequence attaining the lower limit, then construct
+designs of all sufficiently large orders with normalized loss tending to
+zero as the starting order grows. Section 7 beats the spectral ceiling, but
+has no such dependence on the smaller optimum. Appendix D gives a necessary
+condition on the starting designs through random vertex deletion.
+
+## Relative-gauge composition
+
+A second sufficient route uses the exact labeled relative-gauge composition law.
 
 For fixed internal signings `A`, `B`, and rectangular cross signing `C`, the
 product of their local state spaces maps onto a relative-switching group with
@@ -49,7 +69,12 @@ at the deficit needed for the power-saving inequality above. A stronger and
 more stable theorem would prove that exponentially many fibers are empty or
 good.
 
-The next acceptable theorem must therefore be one of the following:
+Appendix B proves a uniform exponential upper bound on the fraction of
+successful choices for proportional splits. This rules out a positive
+density. It allows a large absolute number of successes. The proof still
+needs to distinguish one success from zero.
+
+Three ways forward are
 
 1. A direct character-sum or Fourier argument proving an empty relative-gauge
    fiber at the required threshold.
@@ -126,7 +151,7 @@ but are not independent research programs in this phase:
 - scalar negative-replica transport and graph-plus-rectangular transport;
 - the weighted Hamming-ball union-bound composition certificate;
 - isolated Hadamard lifts without an iterable framed state;
-- Paley alignment without a minimax rigidity lower bound.
+- Paley alignment as a route to a limit of one half, excluded by the new bound.
 
 These results are documented in the archive and in the focused finite-results
 manuscript. They should not be reproved unless a materially different mechanism
@@ -134,6 +159,8 @@ feeds the active cross-order target.
 
 ## Publication split
 
+- `paper/strict_bounds.tex` contains both strict asymptotic bounds, two
+  composition obstructions, an explicit gap and a deletion theorem.
 - `paper/finite_results.tex` contains the exact finite results, certificate
   boundaries, Bellman state, non-heredity, and framed order-16 theorem.
 - `paper/composition_framework.tex` contains the exact relative-gauge

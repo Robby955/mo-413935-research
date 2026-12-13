@@ -1,0 +1,1098 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174F58}
+\definecolor{frameU}{HTML}{146B73}
+\definecolor{frameT}{HTML}{C95E2A}
+\definecolor{frameP}{HTML}{C9D0D3}
+\newcommand{\layoutrow}[1]{\expandafter\layoutcell#1.\par\nointerlineskip}
+\def\layoutcell#1{\ifx#1.\let\nextcell\relax\else
+  {\color{frame#1}\rule{3.7pt}{3.7pt}}\kern.28pt\let\nextcell\layoutcell\fi\nextcell}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Rob Sneiderman with Astra 6.3},pdftitle={Strict asymptotic bounds for quadratic sign discrepancy}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Quadratic sign discrepancy}\rhead{\small Research note \enspace / \enspace 12 December 2026}
+\cfoot{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Strict asymptotic bounds for quadratic sign discrepancy}\par
+\vspace{7pt}
+{\large Rob Sneiderman \enspace with Astra 6.3}\par
+\vspace{5pt}
+\href{https://mathoverflow.net/questions/413935/}{MathOverflow 413935} \quad / \quad Research draft v1 \quad / \quad Convergence remains open
+\end{center}
+
+Let $A$ be a symmetric $n\times n$ matrix with zero diagonal and off-diagonal entries in $\{-1,1\}$. Write
+\[
+ Q_A(x)=\tfrac12 x^{\mathsf T}Ax,\qquad M(A)=\max_{x\in\{-1,1\}^n}\abs{Q_A(x)},
+ \qquad F(n)=\min_A M(A).
+\]
+Ivanisvili asks whether $F(n)/n^{3/2}$ converges. We obtain strict bounds on both ends of the range. Neither bound implies convergence.
+\begin{theorem}\label{thm:main}
+\[
+ 0.4550648 < \liminf_{n\to\infty}\frac{F(n)}{n^{3/2}}
+ \le \limsup_{n\to\infty}\frac{F(n)}{n^{3/2}}<\tfrac12 .
+\]
+\end{theorem}
+\noindent The lower bound uses centered random tests, iterated a fixed number of times at the vertices. Their fields become Gaussian for every sequence with $M(A)=O(n^{3/2})$. The absolute value in the problem allows us to average over two orientations. This cancels a term that the Gaussian limit at one vertex alone does not control.
+
+For the upper bound, we build orthogonal sign transforms that keep large vectors over one finite alphabet away from a second finite alphabet. A pair of order-32 matrices then gives symmetric transforms with both eigenspaces uniformly separated from the sign cube after normalization. Appendix~\ref{sec:explicit} gives an explicit, very small gap below $1/2$.
+
+Section~\ref{sec:bilinear} gives related bounds for the square switching game. Appendices A and B show that simple counting fails for the proposed composition law, and that successful relative sign choices are exponentially rare for proportional splits. Appendix D uses random deletion to prove that designs attaining the lower limit have exponentially many well-separated near-maximizers.
+
+\paragraph{Available orders.} For completeness, there are symmetric Hadamard matrices of orders $2$ and $12$. Use the usual two-by-two Walsh matrix and, for the second, take the symmetric conference matrix $C$ indexed by $\{\infty\}\cup\mathbb F_5$ with zero diagonal, ones from $\infty$ to the finite indices, and $C_{ij}=\chi(i-j)$ on the finite block, where $\chi$ is the quadratic character. Direct multiplication gives $C^2=5I$. Thus
+\[
+ \begin{pmatrix}C+I&C-I\\ C-I&-C-I\end{pmatrix}
+\]
+is symmetric with square $12I$. Tensor products give orders $m=2^a12^b$ with $a,b\ge0$. For any fixed $\varepsilon>0$ a finite initial segment of $b\log_2 12$ modulo one is an $\varepsilon$-net with forward gaps at most $\varepsilon$, by irrationality. Hence for all large $n$ one may choose $n\le m\le 2^\varepsilon n$. Restrict to $n$ indices and zero the diagonal. Then $M(A)\le n(\sqrt m+1)/2$, giving the preliminary bound needed below.
+
+\paragraph{Two inequalities.} By multilinearity $\abs{Q_A}\le M(A)$ on $[-1,1]^n$. Polarization gives
+\begin{equation}\label{eq:pol}
+ \abs{s^{\mathsf T}At}\le M(A)\quad (\abs{s_i}+\abs{t_i}\le1),\qquad
+ \norm{A}_{\infty\to1}=\max_{x,y\in[-1,1]^n}\abs{x^{\mathsf T}Ay}\le4M(A).
+\end{equation}
+Use $Q_A(s+t)-Q_A(s-t)=2s^{\mathsf T}At$ and then take $s=x/2$, $t=y/2$. In the rest of the proof take any sequence with $M(A)=O(n^{3/2})$, put $B=A/\sqrt n$, and let $U_i$ be independent uniform variables on $[-1,1]$. Independently, choose one common orientation $\tau\in\{-1,1\}$ uniformly.
+
+\newpage
+\section{Gaussian fields at one vertex}
+
+Take a fixed list of polynomials $p_j(u,y_{<j})$ in one seed and $j-1$ field variables. Require
+\begin{equation}\label{eq:center}
+ \E_U p_j(U,y)=0\ \text{for each }y,\qquad p_j(-u,-y)=-p_j(u,y).
+\end{equation}
+For a fixed orientation $\tau$, define the fields recursively at each vertex $v$ by
+\begin{equation}\label{eq:rec}
+ Y_j(v)=\sum_w\tau B_{vw}p_j(U_w,Y_{<j}(w)).
+\end{equation}
+Let $Z$ be centered Gaussian, independent of a uniform $U$ on $[-1,1]$, with covariance
+\begin{equation}\label{eq:cov}
+ \E Z_j Z_k=\E[p_j(U,Z_{<j})p_k(U,Z_{<k})].
+\end{equation}
+This defines the law recursively. At step $j$ the enlarged covariance is a Gram matrix of functions of the already defined variables, with its old block unchanged.
+\begin{lemma}\label{lem:tree}
+For either orientation, $(U_v,Y(v))$ converges in moments and in distribution to $(U,Z)$, uniformly in $v$.
+\end{lemma}
+\begin{proof}
+Expand a fixed mixed moment at a root $v$ as a sum over trees. Each use of \eqref{eq:rec} makes a child with label $w$ of a parent labeled $i$ and contributes $\tau A_{iw}/\sqrt n$. The chosen monomial in field variables at the child gives its own children. Its coefficient is a polynomial in $U_w$. A monomial of degree $h$ in fields has a centered coefficient of parity $(-1)^{h+1}$ in the seed by \eqref{eq:center}. There are only finitely many shapes, with all factor occurrences distinguished.
+
+For $m$ edges, group the index sums by equalities of the labels. Every label other than $v$ must appear at least twice, by centering. With $d$ distinct labels other than $v$ the contribution is $O(n^{d-m/2})$. The only leading patterns have $m=2d$, each nonroot label used twice and no child labeled $v$. Any external power of $U_v$ now factors out. Loops contribute zero.
+
+In the quotient by equal labels, every nonroot vertex has two incoming edges and an even number of outgoing edges, since the two seed coefficients must have matching parity. The root degree is even by the degree sum. Thus the simple graph of unordered edges of odd multiplicity has even degrees. If nonempty, it contains an edge between two nonroot labels, as a nonempty star has leaves. Fix all other labels. The sign product depends on these two labels $i,j$ only through
+\[
+ A_{ij}u_i w_j,\qquad \abs{u_i},\abs{w_j}\le1.
+\]
+Previously used indices are excluded by zeros and $A_{ii}=0$ enforces $i\ne j$. By \eqref{eq:pol} the sum costs $O(n^{3/2})$ in place of $n^2$. This pattern contributes $O(n^{-1/2})$ uniformly in $v$.
+
+If all multiplicities are even, connectedness and $2d$ edges on $d+1$ vertices force a tree with each edge doubled. Both copies point away from the root. Indeed, the subtree below an edge with $b$ vertices has $2b$ incoming incidences, of which $2(b-1)$ are internal. Both boundary copies must enter it. The sign product is one and the normalized count of injective labels tends to one.
+
+Consequently the root factors pair up. For a pair of types $j,k$ the two copies use one common seed, and their combined children pair up at the next level. Inducting on the largest type, their summed weight is precisely $\E[p_j(U,Z_{<j})p_k(U,Z_{<k})]$. Different pairs have disjoint descendant labels. This is Wick's moment recursion with \eqref{eq:cov}, including multiplicities. Moment determinacy gives weak convergence, uniformly since the argument holds along any sequence of roots.
+\end{proof}
+
+\section{Using both signs of the quadratic form}
+
+A terminal polynomial has the form $r(U,Y)=m(Y)+f(U,Y)$, with $m$ odd and $f$ satisfying \eqref{eq:center}. Evaluate these functions at all vertices and use the same letters for the vectors. Write $Y_f=\tau Bf$ for one more field, with Gaussian counterpart $Z_f$.
+\begin{lemma}\label{lem:two}
+With expectation over both seeds and orientation,
+\[
+ \lim_{n\to\infty}\frac1{2n}\E[\tau r^{\mathsf T}Br]=\E[m(Z)Z_f].
+\]
+\end{lemma}
+\begin{proof}
+The two terms involving $f$ are $n^{-1}m^{\mathsf T}Y_f$ and $(2n)^{-1}f^{\mathsf T}Y_f$. Their expectations converge by Lemma~\ref{lem:tree}. The second limit is zero by centering over the independent seed.
+
+For $n^{-1}m^{\mathsf T}\tau Bm$, join two expansion roots $i,j$ by the edge $\tau B_{ij}$. If their two trees contain $k$ other edges in total, the orientation contributes $\tau^{k+1}$, so only odd $k$ remain. Each distinct child label must occur at least twice among the children, since neither root has an external seed factor. There are at most $(k-1)/2$ distinct child labels. Including both roots the normalization is $n^{-(k+3)/2}$, so leading terms require exactly $(k-1)/2$ such labels, all distinct from the two roots. The joining edge is then the only edge between $i,j$. Fixing all child labels leaves a sum of $A_{ij}u_i w_j$ as before. By \eqref{eq:pol} this saves $n^{1/2}$ and the entire term tends to zero.
+\end{proof}
+
+\paragraph{A vector estimate for clipping.}
+For vectors $a_i,b_j$ in a real Hilbert space one has
+\begin{equation}\label{eq:groth}
+ \left\lvert\sum_{ij}B_{ij}\ip{a_i}{b_j}\right\rvert
+ \le 2\norm B_{\infty\to1}\max_i\norm{a_i}\max_j\norm{b_j}.
+\end{equation}
+Here is a short proof of the needed form of Grothendieck's inequality. Normalize to norms at most one. Set $c=\pi/4$. In a direct sum of odd tensor powers use weights $\sqrt{c^{2h+1}/(2h+1)!}$ on both sides and the extra sign $(-1)^h$ on the second. The squared norms are at most $\sinh c<1$ and cross inner products become $\sin(c\ip{a_i}{b_j})$. Pad to unit vectors in orthogonal directions on the two sides. Intersect with a random Gaussian hyperplane in their finite-dimensional span. The expected product of the resulting signs is $2/\pi$ times the arcsine of the new inner product, by the angle formula, hence $\ip{a_i}{b_j}/2$. The definition of the norm proves \eqref{eq:groth}.
+
+\paragraph{Terminal clipping.}
+Put $\bar r_i=\max(-1,\min(1,r_i))$ and let $\eta=\norm{\operatorname{dist}(r(U,Z),[-1,1])}_{L^2}$. By Lemma~\ref{lem:tree} and uniform integrability from the fourth moments, $\max_i\norm{r_i-\bar r_i}_{L^2}\le\eta+o(1)$. Apply \eqref{eq:groth} in the probability space of seeds and orientation to $a_i=r_i-\bar r_i$ and $b_j=\tau(r_j+\bar r_j)$. Since $\norm B_{\infty\to1}=O(n)$, replacing $r$ by $\bar r$ in Lemma~\ref{lem:two} costs at most $O(\eta(2+\eta))+o(1)$, with the big-O constant independent of the polynomials.
+
+\section{A Gaussian inequality for the lower limit}
+
+From here on $Z_1,\ldots,Z_k$ are independent standard Gaussians, independent of $U$. All inner products below use their joint probability law. Set $L=\liminf_n F(n)/n^{3/2}$.
+\begin{proposition}\label{prop:test}
+Let $e_1,\ldots,e_k$ be orthonormal in $L^2$, with $e_j$ a function of $(U,Z_{<j})$ satisfying \eqref{eq:center} almost everywhere. For any measurable odd function $R(U,Z)$ with $\abs{R}\le1$, put $m(Z)=\E_U R(U,Z)$ and $f=R-m$. Then
+\begin{equation}\label{eq:test}
+ L\ \ge\ \sum_{j=1}^k \E[f e_j]\,\E[m Z_j].
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take minimizers for $A$. First suppose the $e_j$ are polynomials. With $p_j=e_j$, \eqref{eq:cov} gives independent standard normals by induction. For a polynomial terminal value $r=m_r+f_r$ the orthogonal projection of $Z_{f_r}$ on $Z$ is $\sum_j\E[f_r e_j]Z_j$. Its residual is independent of $Z$ by joint Gaussianity. Thus Lemma~\ref{lem:two} gives the right side for $r$. After clipping, $\tau \bar r^{\mathsf T}B\bar r/(2n)\le M(A)/n^{3/2}$ for each realization.
+
+Approximate $R$ in $L^2$ by odd polynomials $r$, using density of polynomials for the product of uniform and Gaussian measures and antisymmetrization. Each $f_r=r-\E_U r$ satisfies \eqref{eq:center}. The clipping error tends to zero since $\eta\le\norm{r-R}_2$. The right side converges by continuity of conditional expectation and inner products.
+
+For general $e_j$ approximate each in its own arguments by odd polynomials and subtract its seed mean. Apply Gram--Schmidt in increasing order. Only earlier arguments are used and \eqref{eq:center} is preserved. The resulting orthonormal polynomials converge to the desired list by continuity at orthonormal lists. Apply the preceding case and pass to the limit. Each use of the moment lemma was at fixed depth and degree.
+\end{proof}
+
+\paragraph{A choice of terminal sign.}
+Put $u=1.313$, $p(x)=\max(-1,\min(1,x/u))$. For a partition $0=r_0<r_1<\dots<r_k=1$, let $\Delta r_j=r_j-r_{j-1}$ and set
+\[
+ G=\sum_{j=1}^k\sqrt{\Delta r_j}\,Z_j,\quad R=\sgn(p(G)-U),\quad
+ m=p(G),\quad f=R-p(G).
+\]
+The value of the sign at zero is immaterial. With $P(x)=2\Phi(x)-1$, $d(x)=2\phi(x)$ for the standard normal distribution and density, integration by parts gives
+\begin{equation}\label{eq:p}
+ \E[mZ_j]=\sqrt{\Delta r_j}\,\E[Gp(G)]=\sqrt{\Delta r_j}\,P(u)/u.
+\end{equation}
+Define $f_*(U,x)=\sgn(p(x)-U)-p(x)$. For two standard normals $X,Y$ of correlation $r\in[0,1]$, independent of the shared seed, put
+\begin{equation}\label{eq:K}
+ K(r)=\E[f_*(U,X)f_*(U,Y)]=1-\E\abs{p(X)-p(Y)}-\E[p(X)p(Y)].
+\end{equation}
+Indeed the signs disagree with conditional probability $\abs{p(X)-p(Y)}/2$. The Hermite expansion in the normal variable, with coefficients depending on $U$, gives $K(r)=\sum_{h\ge0}a_h r^h$ with $a_h\ge0$ and $\sum a_h=\E f^2$. To see this, expand in orthonormal Hermites, whose pairwise expectations across $X,Y$ equal $\delta_{ij}r^i$ by the Gaussian exponential generating function, and average the squared coefficients over $U$. Thus $K$ is continuous, convex and strictly increasing, since $f_*$ varies with the normal variable. Also $K(0)>0$ since $\E_X f_*(U,X)$ varies with $U$.
+
+\paragraph{Constructing the tests.}
+Set $D_0=0$, $D_j=\E[f\mid U,Z_1,\ldots,Z_{j-1}]$ for $1\le j\le k$, and $t_j=\E D_j^2$. In particular $t_0=0$. Using two independent continuations after the shared prefix gives $t_j=K(r_{j-1})$ for $j\ge1$. The increments are orthogonal, and each $D_j$ is odd and centered over $U$ at every fixed history, up to null sets. Thus
+\[
+ e_j=\frac{D_j-D_{j-1}}{\sqrt{t_j-t_{j-1}}},\qquad
+ \E[f e_j]=\sqrt{t_j-t_{j-1}} .
+\]
+Note that $D_1$ uses the seed alone. By \eqref{eq:test} and \eqref{eq:p},
+\begin{equation}\label{eq:mesh}
+ L\ge \frac{P(u)}u\sum_{j=1}^k \sqrt{(r_j-r_{j-1})(t_j-t_{j-1})}.
+\end{equation}
+
+\section{Passing from finite partitions to an integral}
+
+Choose $0<c<1$ such that $c K'(c)<K(c)$ and set $s=K(c)/c$. Convexity gives $K(r)>sr$ for $0\le r<c$ by taking the tangent at $c$. Start with $r_0=0$ and iterate $r_{j+1}=K(r_j)/s$. The iterates increase strictly to $c$, by strict increase and continuity of $K$. While following this recursion, $t_j=s r_j$, so the partial sum in \eqref{eq:mesh} through $r_J$ equals $r_J\sqrt s$.
+
+Append $c$ and then a uniform mesh from $c$ to $1$ to this finite prefix. Discard the nonnegative terms for the step to $c$ and the first step past it. For each subsequent interval of length $h$, the increment in $t$ equals the increment in $K$ on the \emph{preceding} interval. On any compact subinterval ending before $1$, the sums therefore converge to the integral of $\sqrt{K'}$ there. Let the compact endpoint increase to $1$ using nonnegativity. The integral is finite by Cauchy--Schwarz since $K(1)<\infty$. Finally let $J\to\infty$. This proves
+\begin{equation}\label{eq:b}
+ L\ge\frac{P(u)}u\,b,\qquad
+ b=\sqrt{cK(c)}+\int_c^1\sqrt{K'(r)}\,dr .
+\end{equation}
+No rate of Gaussian approximation uniform over partitions is needed. Every finite inequality holds for the same lower limit.
+
+\section{An exact certificate for the lower bound}
+
+Let $T(r)=\pr(\abs{X}\le u,\abs{Y}\le u)$ for the normal pair in \eqref{eq:K}. For $0<r<1$,
+\begin{align}
+ K(1)&=(1-u^{-2})P(u)+d(u)/u,\label{eq:k1}\\
+ K'(r)&=\frac{P(u\sqrt{2/(1+r)})}{u\sqrt{\pi(1-r)}}-\frac{T(r)}{u^2},\label{eq:kprime}\\
+ T'(r)&=\frac{e^{-u^2/(1+r)}-e^{-u^2/(1-r)}}{\pi\sqrt{1-r^2}}.\label{eq:tp}
+\end{align}
+Identity \eqref{eq:k1} follows from $K(1)=1-\E p(X)^2$. The bivariate density $q_r$ satisfies $\partial_r q_r=\partial_x\partial_y q_r$ by differentiation. Integration on the square gives \eqref{eq:tp}. Integrating by parts in the product term of \eqref{eq:K} gives $T(r)/u^2$ before subtraction. For the absolute difference use
+\[
+ \abs{p(X)-p(Y)}=u^{-1}\int_{-u}^u\abs{\ind_{X>a}-\ind_{Y>a}}\,da .
+\]
+The derivative of the disagreement probability is $-2q_r(a,a)$. Integrating this density along the diagonal gives the first term in \eqref{eq:kprime}. All density differentiations are dominated locally on $0<r<1$ by integrable Gaussian tails times polynomials.
+
+Set $z_0=0.40163$, $c=1-z_0^2$, $y=2-z^2$, and on $0\le z\le z_0$ put
+\[
+ G_0(z)=T(1-z^2),\quad H(z)=\frac{P(u\sqrt{2/y})}{u\sqrt\pi},\quad
+ V(z)=H(z)-zG_0(z)/u^2=zK'(1-z^2)
+\]
+with continuous extension at zero. The substitution $r=1-z^2$ gives
+\[
+ K(c)=K(1)-2\int_0^{z_0} V(z)\,dz,\qquad
+ \int_c^1\sqrt{K'(r)}\,dr=2\int_0^{z_0}\sqrt{zV(z)}\,dz .
+\]
+To enclose these integrals define $A_0(z)=2e^{-u^2/y}/(\pi\sqrt y)$. Then
+\[
+ H'=z A_0/y,\qquad G_0'=-A_0+2e^{-u^2/z^2}/(\pi\sqrt y).
+\]
+The last term lies between zero and $0.00002$, using the first 26 terms of the positive exponential series at $u^2/z_0^2$. The function $A_0$ is decreasing since $2u^2>y$. Thus $G_0\ge P(u)-z_0 A_0(0)$, and
+\[
+ V'\le z_0 A_0(0)\left(\frac1{2-z_0^2}+\frac1{u^2}\right)
+       -\frac{P(u)-z_0 A_0(0)}{u^2}<0.
+\]
+The accompanying \texttt{verify\_constant.py} uses 4096 equal intervals. It bounds $A_0$ and $1/y$ by endpoints, integrates the factor $z$ in $H'$ exactly, and propagates upper and lower bounds from $G_0(0)=P(u)$ and $H(0)=P(u)/(u\sqrt\pi)$. On each interval $[l,r]$ the upper rectangle for $V$ uses the left endpoint. The lower integral for $2\sqrt{zV}$ uses $\frac43(r^{3/2}-l^{3/2})\sqrt{V(r)}$. Alternating Taylor bounds, Machin's identity for $\pi$, integer square roots and directed rational rounding give
+\[
+ \begin{aligned}
+ K'(c)&\le 0.4605642194,& K(c)&\ge0.3863071510,\\
+ \int_c^1\sqrt{K'(r)}\,dr&\ge0.1677071833,& b&\ge0.7369112205 .
+ \end{aligned}
+\]
+In particular $cK'(c)<K(c)$ and $P(u)b/u>0.4550648$. This proves the lower bound of Theorem~\ref{thm:main}.
+
+\paragraph{A ceiling for the Gaussian tests.}
+
+The right side of \eqref{eq:test} has a ceiling strictly below $0.480$, independent of depth or the choice of tests. In fact let $y=\E m^2$. Bessel's inequality gives $\sum_j(\E f e_j)^2\le\E f^2\le1-y$. The Euclidean norm of $(\E mZ_j)_j$ equals $\E mW$ for a standard normal linear combination $W$ of the $Z_j$ chosen in that direction, with the zero case immediate. For $w=6/5$, pointwise maximization over $\abs{a}\le1$ gives
+\[
+ \E mW-\tfrac w2 y
+ \le\E\max_{\abs{a}\le1}(aW-wa^2/2)
+ =\tfrac12\big((w+w^{-1})P(w)+d(w)-w\big)<0.377 .
+\]
+The maximum occurs at the clipped value of $W/w$. Hence \eqref{eq:test} can certify at most
+\[
+ \max_{0\le y\le1}(0.377+0.6y)\sqrt{1-y}
+ =\sqrt{\frac{(2\cdot0.977/3)^3}{1.2}}<0.480 .
+\]
+The script verifies the two decimal inequalities as well. This ceiling applies to the test functional alone. It gives no upper bound on $F(n)$.
+
+
+\newpage
+\section{Separating two finite alphabets}\label{sec:alph}
+
+Call an orthogonal matrix of order $N$ with entries $\pm N^{-1/2}$ a normalized Hadamard matrix. All distances below are Euclidean. We use natural logarithms for both discrete entropy $H$ and differential entropy $h$. Write $I$ for mutual information and $h_2$ for binary entropy in the same units.
+
+\begin{theorem}\label{thm:alph}
+For nonempty finite $D,F\subset\R$ and $\lambda>0$ there exist $c>0$ and $t_0$ such that, for all integers $b\ge0$ and $t\ge t_0$, some normalized Hadamard matrix $A$ of order $N=12^b2^t$ satisfies
+\[
+ x\in D^N,\quad \norm{x}_2\ge\lambda\sqrt N
+ \quad\Longrightarrow\quad \operatorname{dist}(Ax,F^N)>c\sqrt N.
+\]
+\end{theorem}
+
+The proof has two steps. Random permutations in a sequence of binary Hadamard transforms make the number of exceptions small on an exponential scale. One further transform of fixed order eliminates the exceptions of substantial norm.
+
+\begin{lemma}\label{lem:rare}
+For nonempty finite $D,F\subset\R$ and $\epsilon>0$ there are $a>0$ and $t_0$ such that every order $N=12^b2^t$ as above admits a normalized Hadamard matrix $U$ with
+\[
+ \#\{x\in D^N:\operatorname{dist}(Ux,F^N)\le a\sqrt N\}\le e^{\epsilon N}.
+\]
+\end{lemma}
+
+\begin{proof}
+We may scale both alphabets so that $D\subset[-1,1]$, rescaling $a$ at the end. A singleton $D$ is immediate. Let $\Delta_D$ be the least distance between distinct input symbols.
+
+\paragraph{One merge.}
+For a vector $z$ let $\mu_z$ be the law of a uniformly sampled coordinate multiplied by an independent fair sign. For a law $\mu$ of second moment at most one and a joint law $\nu$ define, with independent standard Gaussian noises,
+\begin{align*}
+ H_d(\mu)&=I(X;X+dG)=h(X+dG)-h(dG),\quad X\sim\mu,\quad d>0,\\
+ I_d(\nu)&=I(X+dG;Y+dG'),\quad (X,Y)\sim\nu.
+\end{align*}
+The Gaussian maximum entropy bound gives $0\le H_d(\mu)\le L_d=\frac12\log(1+d^{-2})$.
+
+Choose a base size $s_0=12^b2^{t_*}$ with $t_*$ to be fixed. Start with any normalized Hadamard transform on each input block of size $s_0$. Such orders exist by the construction at the start of the paper. Merge adjacent blocks of length $s$ in pairs, doubling $s$ until one block remains. For two child outputs $v,w$ take a fresh uniform permutation matrix $P$ of order $s$ and form
+\[
+ z=2^{-1/2}(v+Pw,v-Pw).
+\]
+All permutation choices are independent. Each merge again gives a normalized Hadamard transform because the two child inputs are disjoint. Every block has mean square at most one.
+
+For the realized pairing let $\nu$ be the law of $(\xi\abs{v_j},\xi'\abs{(Pw)_j})$ for a uniform index $j$ and two independent fair signs. The signs are auxiliary variables. Its marginals are $\mu_v,\mu_w$. Both marginals after the orthogonal change of coordinates $R(x,y)=2^{-1/2}(x+y,x-y)$ equal $\mu_z$. This uses the presence of both outputs at the merge. Invariance of isotropic Gaussian noise and joint entropy under $R$ gives
+\begin{equation}\label{eq:merge}
+ 2H_d(\mu_z)=H_d(\mu_v)+H_d(\mu_w)-I_d(\nu)+I_d(R_*\nu).
+\end{equation}
+
+\paragraph{Information paid for by a permutation.}
+Let $Q_s$ bin nonnegative magnitudes by a mesh of width $s^{-1/8}$ up to $s^{1/8}$, with one overflow bin. There are $M_s\le s^{1/4}+2$ bins. Write
+\[
+ \eta_s(d)=\tfrac12\log(1+s^{-1/4}/d^2)
+       +\tfrac12s^{-1/4}\log(1+s^{1/4}/d^2).
+\]
+If $V\ge0$ has second moment at most one and $L=Q_s(V)$, then for an independent fair sign $\xi$,
+\begin{equation}\label{eq:binnoise}
+ I(\xi V+dG;V\mid L)\le I(V+dG;V\mid L)\le\eta_s(d).
+\end{equation}
+For the first inequality reveal $\xi$. On an ordinary bin the conditional variance is at most $s^{-1/4}$. The overflow probability $p$ is at most $s^{-1/4}$ and the conditional second moment there is at most $1/p$ when $p>0$. Apply the Gaussian entropy bound and the monotonicity of $p\log(1+1/(pd^2))$.
+
+At a merge put $J=I(L;K)$ for $L=Q_s(\abs{X}),K=Q_s(\abs{Y})$ under $\nu$. Then
+\begin{equation}\label{eq:binpair}
+ I_d(\nu)\le J+2\eta_s(d).
+\end{equation}
+Indeed, adjoin $L,K$ on their respective sides. The chain rule adds to $J$ the terms $I(X+dG;K\mid L)$ and $I(Y+dG';L,X+dG\mid K)$. Each is bounded by \eqref{eq:binnoise} since the two sign and noise channels are independent given the magnitudes.
+
+Conditionally on $v,w$,
+\begin{equation}\label{eq:typeperm}
+ \E_P e^{sJ}\le(s+1)^{M_s^2+M_s}.
+\end{equation}
+The second sequence of bin labels is uniform on the strings with its histogram. Their number is at least $(s+1)^{-M_s}e^{sH(K)}$. For a fixed joint histogram at most $e^{sH(K\mid L)}$ strings are possible. There are at most $(s+1)^{M_s^2}$ joint histograms. These multinomial bounds follow by taking the independent sampling law given by the histogram frequencies. Each string in the class has probability $e^{-sH(K)}$, and the specified counts are a mode among at most $(s+1)^{M_s}$ histograms, as is seen by moving one count at a time toward those counts.
+
+\paragraph{Decoding at the base.}
+Fix $d$ small enough that $e_d=2\Phi(-\Delta_D/(2d))<1/2$, where $\Phi$ is the standard Gaussian distribution function. Set $\beta_d=h_2(e_d)+e_d\log\abs{D}$. For every orthogonal matrix $W$ of order $s$,
+\begin{equation}\label{eq:basecount}
+ \sum_{x\in D^s}\exp(-sH_d(\mu_{Wx}))
+ \le(s+1)^{M_s}\exp\big(s[\eta_s(d)+\beta_d]\big).
+\end{equation}
+Partition inputs by the histogram of $Q_s(\abs{(Wx)_j})$. Take any random input $X$ on one class. From $WX+dG_s$ with standard Gaussian vector $G_s$, apply $W^{\mathsf T}$ and decode each coordinate to its nearest input symbol. Each error probability is at most $e_d$, so revealing the error indicators gives
+\[
+ H(X)\le I(X;WX+dG_s)+s\beta_d
+ \le sH_d(\bar\mu)+s\beta_d,\qquad \bar\mu=\E_X\mu_{WX}.
+\]
+The last inequality uses entropy subadditivity and concavity, averaging over coordinates and signs. For $V$ the magnitude of a uniformly sampled coordinate of $WX$,
+\[
+ H_d(\bar\mu)-\E_X H_d(\mu_{WX})=I(X;\xi V+dG)\le\eta_s(d).
+\]
+Indeed $Q_s(V)$ is independent of $X$ by the class definition, so we can reveal it and use \eqref{eq:binnoise}. In each class take probabilities proportional to $\exp(-sH_d(\mu_{Wx}))$. The resulting bound on $H(X)-s\E_X H_d(\mu_{WX})$ bounds the log of the sum of these weights on the class. Summing over classes proves \eqref{eq:basecount}.
+
+\paragraph{Counting across levels.}
+Let $\bar H_{s,d}$ denote the average of $H_d(\mu_z)$ over blocks at level $s$, and define
+\[
+ T=\frac1N\sum_{\text{merges}}sJ,
+\]
+where $s$ is the child size at each merge. Successive conditioning using \eqref{eq:typeperm}, then \eqref{eq:basecount} on disjoint base blocks, gives
+\begin{equation}\label{eq:weighted}
+ \E_U\sum_{x\in D^N}\exp\!\big(N(T-\bar H_{s_0,d})\big)
+ \le\exp\big(N[\beta_d+o_{s_0\to\infty}(1)]\big).
+\end{equation}
+For fixed $d$ this error is uniform in the number of levels. The contribution of all merges per coordinate is bounded by
+\[
+ \sum_{s=s_0,2s_0,\ldots}
+ \frac{(M_s^2+M_s)\log(s+1)}{2s}=o(1).
+\]
+Also $\sum_{s=s_0,2s_0,\ldots}\eta_s(d)=o(1)$ since its terms are $O_d(s^{-1/4}\log(2s))$.
+
+\paragraph{Two noise scales.}
+Fix $0<\theta<L_d$. We claim that for sufficiently small fixed $a>0$, sufficiently large $s_0$ and sufficiently many merges in depth, every realization with $\operatorname{dist}(Ux,F^N)\le a\sqrt N$ satisfies
+\begin{equation}\label{eq:trajectory}
+ \bar H_{s_0,d}-T\le\theta.
+\end{equation}
+Put $p=\theta/(4L_d)$ and $C=\log(2\abs{F})+L_d+2$. Choose $0<d'<d$ so small that
+\[
+ \tfrac12\log\big(1+d^2(e^{\theta/2}-1)/d'^2\big)>2C/p.
+\]
+Take $a\le d'$ and make the dyadic tails of $\eta_s$ at both scales smaller than $\min(\theta/2,1)$.
+
+If \eqref{eq:trajectory} fails, then $T\le L_d$. At either scale $q=d,d'$, the sum of $I_q(\nu)$ over merges with weights $s/N$ is at most $T+\sum_s\eta_s(q)$ by \eqref{eq:binpair}. By telescoping \eqref{eq:merge} the corresponding sum of $I_q(R_*\nu)$ is at most this plus $L_q$. The same identity gives at every level
+\[
+ \bar H_{s,d}\ge\theta/2,\qquad \bar H_{s,d'}\le C.
+\]
+For the first inequality telescope forward from the base. For the second telescope backwards from
+$\bar H_{N,d'}\le\log(2\abs{F})+\tfrac12\log(1+a^2/d'^2)$.
+This last estimate follows by revealing a nearest point of $F\cup(-F)$ to a uniform signed output coordinate and bounding the conditional noise channel using its mean squared residual.
+
+At any child level at least a fraction $p$ of blocks have $H_d\ge\theta/4$ since $H_d\le L_d$. At most a fraction $p/2$ have $H_{d'}>2C/p$. Thus at least a fraction $p/2$ of merges have a child with $H_d\ge\theta/4$ and $H_{d'}\le2C/p$.
+
+For these merges $I_d(\nu)+I_d(R_*\nu)$ has a uniform strictly positive lower bound. Otherwise take a weakly convergent subsequence of joint laws with this sum tending to zero, using the second moment bounds and keeping the selected child on the same side. Differential entropy after fixed positive Gaussian smoothing is continuous here. Indeed, the smoothed densities converge pointwise and are uniformly bounded. Integrate $f\log f$ by dominated convergence on a ball. Outside radius $r$ the tail mass $p_r$ is $O(r^{-2})$. Bounded density controls the positive part of the tail integral of $f\log f$ by $O(p_r)$. The Gaussian entropy bound for the conditional tail law, whose second moment is $O(1/p_r)$, bounds the negative of the tail integral by $O(p_r\log(1/p_r)+p_r)$. This works in dimensions one and two, including after $R$.
+
+Consequently in the limit the two smoothed variables are independent, and so are their sum and difference. For their even characteristic functions $f,g$ this gives
+\[
+ f(u+v)g(u-v)=f(u)g(u)f(v)g(v).
+\]
+Taking $v=u$ and $v=-u$ gives $f(2u)=g(2u)=f(u)^2g(u)^2$. Thus $f=g$ and iteration from zero using the finite variance expansion gives a centered Gaussian law. Removing the Gaussian noise shows that the original limiting marginals are Gaussian, possibly degenerate. The selected child's $H_d\ge\theta/4$ forces variance at least $d^2(e^{\theta/2}-1)$, giving $H_{d'}>2C/p$, a contradiction.
+
+The weights $s/N$ at each level sum to $1/2$. The positive cost just proved contradicts the bounded cumulative information once the depth exceeds a fixed constant. This proves \eqref{eq:trajectory}.
+
+Finally take $d$ with $\beta_d<\epsilon/3$, then $\theta<\epsilon/3$, and choose the scales and base threshold as above with the error in \eqref{eq:weighted} below $\epsilon/3$. On each exceptional input the weight in \eqref{eq:weighted} is at least $e^{-N\theta}$. Hence the expected count is at most $e^{\epsilon N}$. The base threshold holds for every $b\ge0$ once $2^{t_*}$ exceeds it, and the depth is $t-t_*$. All choices are uniform in $b$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alph}]
+Enlarge both alphabets by their negatives and zero, adding $\pm1$ if needed to have at least two symbols in each. Let $M=\max_{z\in D}\abs{z}$, $B=\max_{z\in F}\abs{z}$, and let $\Delta$ be the minimum separation of $F$. Choose a fixed power of two $m$ with
+\[
+ \frac{m\lambda^2}{4(M+1)^2}>\frac{2B}{\Delta}.
+\]
+Let $R_m$ be a normalized Walsh matrix of order $m$, and let $E$ be the union of the coordinate projections of $R_m^{\mathsf T}F^m$. This alphabet is finite and symmetric.
+
+Consider independent variables $Z_j$ with symmetric laws on $E$ satisfying
+\begin{equation}\label{eq:streamnorm}
+ \E Z_j^2\le(M+1)^2,\qquad \sum_{j=1}^m\E Z_j^2\ge m\lambda^2/4.
+\end{equation}
+For some uniform $0<\kappa\le1$,
+\begin{equation}\label{eq:incompatible}
+ \pr(R_m Z\notin F^m)\ge\kappa.
+\end{equation}
+If the family is empty, this holds vacuously. Otherwise it is compact and the probability is continuous. If the probability were zero, every tuple of supported symbols would be compatible. For each coordinate take its largest supported magnitude $a_j$. Every sign pattern of these magnitudes is possible. Flipping a nonzero coordinate changes the first output by $2a_j/\sqrt m$, so $a_j\ge\Delta\sqrt m/2$ when positive. Aligning all signs in that row gives $\sum_j a_j/\sqrt m\le B$. At most $2B/\Delta$ coordinates are active, contradicting \eqref{eq:streamnorm}.
+
+Take $\epsilon>0$ with $m\epsilon<\kappa/16$. Apply Lemma~\ref{lem:rare} at size $l=N/m$ to $D,E$, obtaining $U$ and $a$. For independent uniform signed permutations $P_j$ of $l$ coordinates set
+\[
+ A=(R_m\otimes I_l)\operatorname{diag}(P_1U,\ldots,P_mU).
+\]
+Each entry is a product of an entry of $R_m$ and a signed entry of $U$, so $A$ is a normalized Hadamard matrix.
+
+Write $x=(x_1,\ldots,x_m)$. Suppose $\norm{x}_2\ge\lambda\sqrt N$ and $\operatorname{dist}(Ax,F^N)\le c\sqrt N$. Put $\alpha=c\sqrt m$. Applying the inverse Walsh transform to a nearest target gives $\operatorname{dist}(Ux_j,E^l)\le\alpha\sqrt l$ for every $j$, by symmetry of $E$. Let $w_j$ be a deterministic nearest vector in $E^l$ to $Ux_j$, before permutation. Require $\alpha\le\min(a,1,\lambda/2)$. Each $x_j$ then has at most $e^{\epsilon l}$ possibilities. Also $\norm{w_j}_2\le(M+1)\sqrt l$ and $\sum_j\norm{w_j}_2^2\ge m\lambda^2 l/4$ by the triangle inequality. Thus \eqref{eq:streamnorm} holds for the signed empirical laws $\mu_{w_j}$.
+
+Let $\gamma$ be the minimum of $1$ and all positive distances of $R_m z$ from $F^m$ for $z\in E^m$. This fixed number is positive by finiteness. The rounded vector $(R_m\otimes I_l)(P_jw_j)_{j=1}^m$ has distance at most $(c+\alpha)\sqrt{ml}$ from $F^{ml}$. At most $(c+\alpha)^2ml/\gamma^2$ of its $m$-tuples can therefore be incompatible. Fix $c>0$ small enough to meet the earlier constraints and make this at most $\kappa l/2$.
+
+For fixed candidates sample $l$ independent tuples from the product of the signed empirical laws. By \eqref{eq:incompatible} and the multiplicative Chernoff bound, the probability of at most $\kappa l/2$ incompatible tuples is at most $e^{-\kappa l/8}$. Conditioning each stream on its original histogram of absolute values gives exactly the independent signed permutation model. This event has probability at least $(l+1)^{-m\abs{E}}$ by the multinomial bound used in \eqref{eq:typeperm}. A union bound over at most $e^{m\epsilon l}$ possible inputs gives probability strictly less than one for all sufficiently large $l$. This proves the theorem, with only the fixed factor $m$ removed from the orders in the lemma.
+\end{proof}
+
+\section{A symmetric construction}\label{sec:frame}
+
+Theorem~\ref{thm:alph} gives a transform $U$ which need not be symmetric. The symmetric block matrix with $U$ and $U^{\mathsf T}$ in opposite corners has zero blocks. Simply filling those blocks can change the leading constant. We instead assign the blocks of a larger matrix to three different transforms. The only part left free of the separation constraint will lie in a fixed subspace that contains no sign vector.
+
+\begin{lemma}\label{lem:frame}
+For $q=32$ there are matrices $D,P$ with entries in $\{0,1,-1\}$ such that
+\begin{align}
+ &P=P^{\mathsf T},\qquad \abs{D_{ij}}+\abs{D_{ji}}+\abs{P_{ij}}=1\quad\text{for all } i,j,\label{eq:partition}\\
+ &D^2=PD=DP=0,\qquad DD^{\mathsf T}+D^{\mathsf T}D+P^2=qI,\label{eq:framerel}\\
+ &\operatorname{im}P\ \cap\ \{-1,1\}^q=\varnothing .\label{eq:nosign}
+\end{align}
+\end{lemma}
+\begin{proof}
+Number the rows and columns from 0 to 31. Begin with $S_{ij}=(-1)^{i\cdot j}$, where the dot product uses the five binary digits. For each of the following four vectors $w$, replace $S$ by $(I-ww^{\mathsf T}/2)S(I-ww^{\mathsf T}/2)$. The displayed signs are the entries on the listed support, in order.
+\[
+\begin{array}{cc@{\qquad}cc}
+ (1,14,18,29)&(+,-,-,+)&(2,9,23,28)&(+,-,-,+)\\
+ (16,21,26,31)&(+,+,-,-)&(6,13,19,24)&(+,+,+,+)
+\end{array}
+\]
+For each pair $(I,j_0)$ in the table set $J=\{j:S_{I,j}=\pm S_{I,j_0}\}$, with a single common sign on the indicated rows. Copy the entries of $S$ on $I\times J$ into $D$, initially zero. Set $P=S-D-D^{\mathsf T}$.
+\[
+\begin{array}{cc|cc|cc}
+ I&j_0&I&j_0&I&j_0\\\hline
+ (2,6)&3&(11,29)&0&(21,26)&1\\
+ (0,5,10,15)&3&(22,25)&1&(3,12)&1\\
+ (7,8,17,30)&0&(4,18)&0&(5,10)&1
+\end{array}
+\]
+Direct substitution gives a sign matrix $S$ and disjoint rectangles including their transposes, with $I\cap J=\varnothing$ and $\abs{I}\abs{J}=32$. Thus \eqref{eq:partition} holds. To see \eqref{eq:framerel}, each rectangle is $uv^{\mathsf T}$ with supported signs $u,v$ on $I,J$. As $S$ is symmetric with $S^2=qI$, we have $Sv=\abs{J}u$ and $Su=\abs{I}v$. Indeed, the indicated entries already account for the full squared norms. The normalized vectors from distinct rectangles and their transposes are mutually orthogonal. For any two left vectors either their supports are disjoint or their corresponding right supports are disjoint, in which case use the orthogonal transformation $S/\sqrt q$. On each such two-dimensional space $D$ acts by sending the normalized $v$ to $\sqrt q$ times the normalized $u$ and vanishes on $u$. On the orthogonal complement only $P$ acts. This proves the identities.
+
+For \eqref{eq:nosign}, every $x\in\operatorname{im}P$ satisfies the following five identities, checked by substituting the columns of $P$. Put $a=x_0-x_5$.
+\[
+\begin{aligned}
+ 2x_5&=x_0+x_{15},\\
+ x_{14}&=2a-x_1+2x_2-x_9-x_{13},\\
+ 2x_{22}&=2a-2x_1+2x_2-2x_3+2x_7-3x_9+x_{13},\\
+ x_{27}+x_{31}&=2x_2+x_9+x_{13}+x_{16}-x_{20},\\
+ 3x_{27}&=-4a+2x_1-2x_3-4x_7+4x_9+2x_{13}+2x_{16}
+             +2x_{17}-2x_{19}-x_{20}-2x_{21}.
+\end{aligned}
+\]
+If all entries are signs, negate $x$ if needed so that $x_2=1$. The first identity gives $a=0$. The second permits at most one minus among $x_1,x_9,x_{13}$. If $x_9=-x_{13}$, the right side of the third identity is divisible by four, which is impossible. Hence $x_9=x_{13}=1$. The fourth forces $x_{27}=x_{31}=x_{20}=1$ and $x_{16}=-1$. The last then gives
+\[
+ x_1-x_3-2x_7+x_{17}-x_{19}-x_{21}=0,
+\]
+whose left side is odd. The accompanying \texttt{verify\_frame.py} checks the matrices and independently excludes sign vectors by splitting the coordinates into two halves.
+\end{proof}
+
+\begin{proof}[Upper bound in Theorem~\ref{thm:main}]
+Use Theorem~\ref{thm:alph} for the fixed alphabets
+\[
+ \mathcal D=[-q,q]\cap\mathbb Z,\qquad
+ \mathcal F=([-q^2,q^2]\cap\mathbb Z)/\sqrt q,\qquad
+ \lambda=1/(2\sqrt q).
+\]
+Decrease its separation constant $c$ if needed so $0<c\le1/4$. For each allowed order $h$ let $U$ be the resulting transform, and let $H$ be any symmetric normalized Hadamard matrix of order $h$. Put $N=qh$ and
+\[
+ W=q^{-1/2}\left(D\otimes U+D^{\mathsf T}\otimes U^{\mathsf T}+P\otimes H\right).
+\]
+All entries have modulus $1/\sqrt N$ by \eqref{eq:partition}, $W$ is symmetric, and $W^2=I$ by \eqref{eq:framerel}.
+
+Arrange a sign vector $x$ in $q$ rows of length $h$. Set $a=\norm{(D\otimes I)x}_2$, $b=\norm{(D^{\mathsf T}\otimes I)x}_2$. On each column $z$ of $x$, $Dz$ and $D^{\mathsf T}z$ cannot both vanish, as then $P^2 z=qz$, contradicting \eqref{eq:nosign}. Integrality gives $a^2+b^2\ge h$.
+
+For $\tau=\pm1$ set $r=\norm{Wx-\tau x}_2$. Project onto the range of $D$ in the first factor. Its orthogonal projector is $DD^{\mathsf T}/q$ by \eqref{eq:framerel}. Multiplying the projected residual by $\sqrt q$ gives
+\[
+ \left\lVert(D\otimes U)x-\frac{\tau}{\sqrt q}(DD^{\mathsf T}\otimes I)x\right\rVert_2
+ \le \sqrt q\,r .
+\]
+The two terms have norms $a$ and $b$, respectively. If $\sqrt q\,r\le c\sqrt h$, then $\abs{a-b}\le\sqrt h/4$, hence $a\ge\sqrt h/2$ since $a^2+b^2\ge h$. Some row of $(D\otimes I)x$ has norm at least $\lambda\sqrt h$. It has entries in $\mathcal D$, and $U$ takes it within $c\sqrt h$ of a vector in $\mathcal F^h$, a contradiction.
+
+Thus $r>(c/q)\sqrt N$ for both signs, and $r^2=2N-2\tau x^{\mathsf T}Wx$ implies
+\[
+ \max_x \abs{x^{\mathsf T}Wx}< N\big(1-c^2/(2q^2)\big).
+\]
+Multiplying by $\sqrt N$ and removing the diagonal gives a signing with $M\le (1/2-c^2/(4q^2)) N^{3/2}+N/2$. The orders $N=q12^b2^t$ with $t\ge t_0$ are multiplicatively dense by the argument at the start of the paper. Any smaller principal restriction has maximum at most that of the signing by zero extension in the cube. Taking $N/n\to1$ from above yields
+\[
+ \limsup_{n\to\infty} F(n)/n^{3/2}\le 1/2-c^2/4096<1/2.
+\]
+\end{proof}
+
+\newpage
+\begin{center}
+\begin{minipage}[c]{130pt}
+\parindent=0pt\parskip=.28pt\raggedright
+\layoutrow{PPPUTPPTTUPTUUPPPTTPPPUPUUPPUTTP}
+\layoutrow{PPPTTTPPPPTTTPPPPPTPPTTPPTTPPTPP}
+\layoutrow{PPPUTTPUUPTTUPPPUUTUUUTUUTUUUTUU}
+\layoutrow{TUTPUTTUUUTUPUUTPUUPUPPPUPPUUUUP}
+\layoutrow{UUUTPTUUUUTPTUUUUPPUPTTUUTTPUPPU}
+\layoutrow{PUUUUPUUUUPUUUUPPUUUUPUUUUPUUUUP}
+\layoutrow{PPPUTTPUUPTTUPPPUUTUUUTUUTUUUTUU}
+\layoutrow{UPTTTTTPPUTTTUPUUPTPPTTPUTTPUTPU}
+\layoutrow{UPTTTTTPPUTTTUPUUPTPPTTPUTTPUTPU}
+\layoutrow{TPPTTTPTTPTTTPPTPTTPPTPPPPTPPTTP}
+\layoutrow{PUUUUPUUUUPUUUUPPUUUUPUUUUPUUUUP}
+\layoutrow{UUUTPTUUUUTPTUUUUPPUPTTUUTTPUPPU}
+\layoutrow{TUTPUTTUUUTUPUUTPUUPUPPPUPPUUUUP}
+\layoutrow{TPPTTTPTTPTTTPPTPTTPPTPPPPTPPTTP}
+\layoutrow{PPPTTTPPPPTTTPPPPPTPPTTPPTTPPTPP}
+\layoutrow{PPPUTPPTTUPTUUPPPTTPPPUPUUPPUTTP}
+\layoutrow{PPTPTPTTTPPTPPPPPTTPPPPPPPPPPTTP}
+\layoutrow{UPTTPTTPPUTPTUPUUPPPPTTPUTTPUPPU}
+\layoutrow{UUUTPTUUUUTPTUUUUPPUPTTUUTTPUPPU}
+\layoutrow{PPTPTTTPPPTTPPPPPPTPPPTPPTPPPTPP}
+\layoutrow{PPTTPTTPPPTPTPPPPPPPPTTPPTTPPPPP}
+\layoutrow{PUTPUPTUUUPUPUUPPUUPUPPPUPPUUUUP}
+\layoutrow{TUUPUTUUUPTUPPUTPUUUUPPUPPPUPUUP}
+\layoutrow{PPTPTTTPPPTTPPPPPPTPPPTPPTPPPTPP}
+\layoutrow{TPTTTTTTTPTTTPPTPTTPPTPPPPTPPTTP}
+\layoutrow{TUUPUTUUUPTUPPUTPUUUUPPUPPPUPUUP}
+\layoutrow{PUTPUPTUUUPUPUUPPUUPUPPPUPPUUUUP}
+\layoutrow{PPTTPTTPPPTPTPPPPPPPPTTPPTTPPPPP}
+\layoutrow{TPTTTTTTTPTTTPPTPTTPPTPPPPTPPTTP}
+\layoutrow{UUUTPTUUUUTPTUUUUPPUPTTUUTTPUPPU}
+\layoutrow{UPTTPTTPPUTPTUPUUPPPPTTPUTTPUPPU}
+\layoutrow{PPTPTPTTTPPTPPPPPTTPPPPPPPPPPTTP}
+\end{minipage}\hspace{1.2em}
+\begin{minipage}[c]{.59\linewidth}
+\textbf{How the 32-by-32 matrix routes the blocks}\par\smallskip
+Each square selects one transform in $W$. The sign of each copy is suppressed. The two colored patterns are transposes of one another.\par\medskip
+{\color{frameU}\rule{8pt}{8pt}}\enspace $D$ selects $U$ in 288 positions.\\[3pt]
+{\color{frameT}\rule{8pt}{8pt}}\enspace $D^{\mathsf T}$ selects $U^{\mathsf T}$ in 288 positions.\\[3pt]
+{\color{frameP}\rule{8pt}{8pt}}\enspace $P$ selects $H$ in the other 448 positions.
+\end{minipage}
+\end{center}
+
+\noindent The companion \texttt{Frame.lean} uses the Lean 4.28 standard library to verify the support, matrix identities, five column relations and the impossibility of $32x=Py$ for signs $x$ and integer $y$. This suffices for the real image exclusion because $P^3=32P$ and $y=Px$ would be an integer witness. The entropy and asymptotic arguments are outside this formalization.
+
+\section{The square switching game}\label{sec:bilinear}
+
+For comparison, let $B(n)=\min_C\max_{x,y}\abs{x^{\mathsf T}Cy}$ for arbitrary $n\times n$ sign matrices and independent choices of row and column signs. This is the square Gale--Berlekamp switching game in the signed-sum convention. The preceding arguments imply
+\[
+ 0.9101296<\liminf_n B(n)/n^{3/2}\le\limsup_n B(n)/n^{3/2}<1 .
+\]
+For the upper bound take both alphabets in Theorem~\ref{thm:alph} equal to $\{-1,1\}$ and $\lambda=1$. Expanding $\norm{Ux-y}_2^2$ gives the gap, and restriction to arbitrary orders uses zero extension separately on each side.
+
+For the lower bound apply the first two sections to
+$A=\left(\begin{smallmatrix}0&C\\C^{\mathsf T}&0\end{smallmatrix}\right)$,
+with $C$ minimizing $B(n)$. Now $M(A)=B(n)=O(n^{3/2})$. Normalize the fields by $A/\sqrt n$ since each vertex has $n$ neighbors. In the rooted tree calculation the side of each descendant is forced by the root, so the injective labeling count of a doubled tree with $d$ nonroot labels is $n^d(1+o(1))$. For all other patterns the same bounds hold, since the number of vertices doubled by a fixed factor, and zero entries can only remove terms of an absolute bound. In the signed cancellation sum the fixed side restrictions can be absorbed into the two one-variable factors. The same applies to the joining edge in Lemma~\ref{lem:two}. Average now over $2n$ vertices, so the normalized quadratic score in that lemma is $\tau Q_A(r)/(2n\sqrt n)$. The clipping estimate is unchanged up to absolute constants. Proposition~\ref{prop:test} and its certificate thus give $\liminf B(n)/(2n^{3/2})>0.4550648$.
+
+\paragraph{Scope and credit.}
+The question is due to \href{https://mathoverflow.net/questions/413935/}{Paata Ivanisvili}. The \href{https://github.com/Robby955/mo-413935-research/tree/61ac2268b6f9234c3ea268e7a7072ac72141f36b}{prior project archive} records the earlier $1/\pi$ and $1/2$ bounds and the composition framework. Rob Sneiderman selected the problem, directed the research, and maintains the project. The arguments, code and internal reviews were generated in Codex with multiple agents, including Astra 6.3. The numerical checks certify the indicated finite inequalities and matrix identities. The analytic proofs await independent review. This draft makes no claim of priority or prize eligibility.
+\newpage
+\appendix
+\section{A counting obstruction for the proposed composition law}
+
+This section is independent of the lower bound. It addresses the approach to convergence in the \href{https://github.com/Robby955/mo-413935-research/blob/61ac2268b6f9234c3ea268e7a7072ac72141f36b/paper/composition_framework.tex}{composition manuscript}. Set
+\[
+ T=(F(n)^{2/3}+F(k)^{2/3})^{3/2},\qquad n\ge k.
+\]
+A uniform bound $F(n+k)\le T+O((n+k)^{3/2-\delta})$ for fixed $\delta>0$ would suffice. Indeed, for $H=F^{2/3}$ it gives $H(n+k)\le H(n)+H(k)+O((n+k)^{1-\delta})$ by the mean value theorem and $T\asymp(n+k)^{3/2}$. Merging equal pieces of size $m$ by a balanced binary tree costs $O(m^{-\delta})$ per vertex in total, by summing the geometric series over levels. For an arbitrary number of pieces, pair adjacent groups at each level and carry an unpaired group to the next level. Append a final remainder of size less than $m$. Taking the total size to infinity, then $m$ along a lower-limit subsequence, gives convergence of $H(n)/n$.
+
+For signings $A,D$ of orders $n,k$ and any rectangular sign matrix $C$ of size $n\times k$, use projective spins $[v]=\{v,-v\}$ and two signs $\sigma,\eta$. Sort the states
+\[
+ (\sigma,[z],\eta,[w],[x],[y]),\qquad
+ E=\sigma Q_A(z)+\eta Q_D(w)+\abs{x^{\mathsf T}Cy}
+\]
+into bins $g=([zx],[wy],\sigma\eta)$, with coordinatewise products. There are $J=2^{n+k-1}$ bins of $J$ states each, since $[x],[y],\sigma$ are free in a bin. For $g=([\alpha],[\beta],\lambda)$ write
+\[
+ W_g=\begin{pmatrix}
+ D_\alpha A D_\alpha&C\\ C^{\mathsf T}&\lambda D_\beta D D_\beta
+ \end{pmatrix},\qquad D_v=\operatorname{diag}(v).
+\]
+The maximum of $E$ in this bin equals $M(W_g)$. Maximize first over $\sigma$ to take the absolute value of the sum of internal terms, then use the free relative sign between the two spin blocks to align the cross term. Thus a bin containing no state above a threshold gives the desired signing.
+\begin{proposition}\label{prop:count}
+For all sufficiently large $k$, uniformly in $n\ge k$ and all three signings, the number of states with
+\[
+ E>T+0.003\, k\sqrt n
+\]
+is at least $J\,2^{0.006k}$.
+\end{proposition}
+\begin{proof}
+Write $t=k/n$, $a=F(n)/n^{3/2}$ and $b=F(k)/k^{3/2}$. Both $a,b\le1/2+o(1)$ uniformly. Write $h$ for binary entropy in bits. All spheres used below are uniform at the indicated Hamming distance rounded down. Passing to projective spins loses at most a factor $16$. Write $S_l$ for a sum of $l$ independent uniform signs, so $\E\abs{S_l}/\sqrt l\to\sqrt{2/\pi}>0.7978$ by the central limit theorem and bounded second moments.
+
+\paragraph{When $t\le 1/5$.}
+Fix a maximizing $\sigma,z$ for $A$, use all $w$, and choose $\eta$ so that $\eta Q_D(w)\ge0$. Choose $x$ uniformly and take $y$ at distance $\lfloor0.002k\rfloor$ from $\sgn(C^{\mathsf T}x)$, with zeros assigned $+1$. The variable $X=\abs{x^{\mathsf T}Cy}$ has $\E X\ge0.996 k\E\abs{S_n}$ and $\E X^2\le k^2 n$, the latter by Cauchy--Schwarz applied to $\norm{C^{\mathsf T}x}_1$.
+The increment $(a^{2/3}+tb^{2/3})^{3/2}-a$ increases in $a,b$. Therefore
+\[
+ \frac{T-F(n)}{k\sqrt n}\le(1/2+o(1))\frac{(1+t)^{3/2}-1}{t}<0.787
+\]
+eventually, since the quotient increases in $t$. A fixed positive fraction has $X>0.790k\sqrt n$, by $\E X\le0.790 k\sqrt n+\sqrt{\E X^2\,\pr(X>0.790 k\sqrt n)}$. The sample count before projection is $2^{n+k}\binom{k}{\lfloor0.002 k\rfloor}$, and $h(0.002)>0.020$. This proves the assertion even for arbitrarily slow growth of $k$.
+
+\paragraph{When $1/5\le t\le1$.}
+Fix maximizing internal states and keep the smaller block unchanged. Move $z$ on the sphere of radius $\lfloor p n\rfloor$ about its maximizer. Independently take $y$ uniform and $x$ at distance $\lfloor q n\rfloor$ from $\sgn(Cy)$. Use
+\[
+\begin{array}{c|cc|c}
+ t & p & q & h(p)+h(q)\\ \hline
+ {[0.2,0.5]}&0.06&0.18&>1.007\\
+ {[0.5,1]}&0.09&0.135&>1.007
+\end{array}
+\]
+At distance $l$ each edge retains expected multiplier $1-4l(n-l)/(n(n-1))$. This is positive for large $n$, so the expected internal contribution is at least $((1-2p)^2-O(1/n))F(n)+F(k)$. For the expected cross contribution use $(1-2q)n\E\abs{S_k}$ as a lower bound. Since
+$(a^{2/3}+tb^{2/3})^{3/2}-(1-2p)^2a-t^{3/2}b$
+is increasing in both arguments, $\E(E-T)/n^{3/2}$ is at least $D(t)-o(1)$, where
+\[
+ D(t)=\tfrac12\big((1-2p)^2+t^{3/2}-(1+t)^{3/2}\big)
+         +0.7978(1-2q)\sqrt t .
+\]
+On both ranges $D(t)>0.004 t$. Indeed, $D$ is concave since $t(1-\sqrt{t/(1+t)})$ increases to $1-1/\sqrt2$ on $[0,1]$ and $\frac32(1-1/\sqrt2)<0.7978(1-2q)$. Check the two endpoints in each row. Since $E=O(n^2)$, a fraction $\Omega(n^{-1/2})$ exceeds the claimed threshold. The sample has $2^k\binom{n}{\lfloor p n\rfloor}\binom{n}{\lfloor q n\rfloor}$ elements. Stirling's formula now gives the result.
+\end{proof}
+
+\paragraph{Consequences for the labels.}
+For proportional splits the excess $0.003k\sqrt n$ is of leading order. At any smaller allowance, the mean occupancy $\mu$ above threshold is at least $2^{0.006k}$. This rules out the unlabeled pigeonhole test. It also rules out certifying a vacancy from the particular bound $\min b_g\le\mu-\sqrt{\operatorname{Var}(b_g)/(J-1)}$ in the manuscript. Indeed $0\le b_g\le J$ implies $\operatorname{Var}(b_g)\le \mu(J-\mu)$, so the right side is much larger than one. Neither observation rules out an empty bin. A proof must use more about the distribution of states among bins.
+
+\paragraph{Stability of a good bin.}
+There is a complementary positive estimate. For any bin $g$ choose $l<n/2$ coordinates in the first block to flip in $\alpha$. At least half of the $\binom nl$ distinct resulting bins $g'$ satisfy
+\[
+ M(W_{g'})\le M(W_g)+32\sqrt{l/n}\, M(A).
+\]
+Indeed, for a uniform subset $S$ of size $l$, the change in energy is bounded by twice the maximum absolute bilinear sum of $A$ across $S$ and its complement. For each $S$ choose maximizing signs and regard them as random variables on the space of subsets, supported respectively on $i\in S$ and $j\notin S$, choosing their sign to make the sum nonnegative. Their norms are at most $\sqrt{l/n}$ and $1$. By \eqref{eq:groth} and \eqref{eq:pol} the expected absolute change in the maximum is at most $16\sqrt{l/n}\,M(A)$. Apply Markov's inequality. Distinct subsets give distinct projective labels since $l<n/2$.
+
+In particular, for $0<\delta<1/2$ take $l=\lfloor n^{1-2\delta}\rfloor$. If $M(W_g)=O(n^{3/2})$, then $M(A)\le M(W_g)$ by averaging out the second block. We obtain at least $\exp(\Omega_\delta(n^{1-2\delta}\log n))$ bins at additive cost $O(n^{3/2-\delta})$. Establishing the first good bin at the required threshold remains the missing step.
+
+\newpage
+\section{Good gauges are exponentially rare}\label{sec:rarity}
+
+Keep the notation of Appendix~A. A gauge is a bin label
+$g=([\alpha],[\beta],\lambda)$. We can sample the two projective signs by
+sampling all their coordinates independently. The next statement bounds
+the fraction of good labels directly, for each choice of the relative sign.
+
+\begin{theorem}\label{thm:rarity}
+For every $\gamma\in(0,1]$ there are $\kappa>0$ and $n_0$ such that for
+$n\ge n_0$, $\gamma n\le k\le n$, all signings $A,D,C$ and either $\lambda$,
+\[
+ \pr_{\alpha,\beta}\big\{M(W_g)\le T+0.0005\,k\sqrt n\big\}
+ \le e^{-\kappa n}.
+\]
+\end{theorem}
+This still allows individual good gauges. For example, along a subsequence
+realizing the lower limit $L$, split a minimizer of order $n+k$ into any
+two blocks of proportional sizes. Then $T\ge (L-o(1))(n+k)^{3/2}$, so the
+original gauge is good for large orders. The theorem shows how exceptional
+it is among the gauges of those same blocks.
+
+\paragraph{Width of a signing.}
+Write $\mathcal W(D)=(\max Q_D-\min Q_D)/2$, taking extrema over signs.
+For every sequence with $M(D)=O(k^{3/2})$,
+\begin{equation}\label{eq:width}
+ \liminf_{k\to\infty}\mathcal W(D)/k^{3/2}\ge 0.4550648 .
+\end{equation}
+Indeed, the only use of minimizers in Proposition~\ref{prop:test} was to
+bound the clipped score and ensure the growth hypothesis. For the two
+orientations bound the clipped scores separately by $\max Q_D$ and
+$-\min Q_D$ before averaging. Multilinearity permits these bounds on the
+whole cube. Thus the same test inequality holds with this lower limit
+in place of $L$, and the same certificate applies.
+
+\begin{proof}[Proof of Theorem~\ref{thm:rarity}]
+Absorb $\lambda$ into $D$. By conjugating by the two diagonal sign matrices
+the score can be written as the maximum absolute value of
+\begin{equation}\label{eq:gauge}
+ Q_A(r)+Q_D(s)+(D_\alpha r)^{\mathsf T}C(D_\beta s),
+ \qquad r\in[-1,1]^n,\quad s\in[-1,1]^k .
+\end{equation}
+Suppose the conclusion fails. Along a sequence with $n\to\infty$ the good
+event has probability $\exp(-o(n))$. Pass to a subsequence with
+$k/n\to t\in[\gamma,1]$. The existence of even one good gauge implies
+\[
+ M(A),\ M(D),\ \norm C_{\infty\to1}=O(n^{3/2}).
+\]
+Set either block to zero for the first two bounds. For the third take
+half the difference upon reversing the second spin block.
+
+\paragraph{Coupling and deletion.}
+Couple a uniform gauge to one conditioned on being good, using full sign
+representatives and keeping the relative sign fixed. In a fixed coordinate
+order let $p_i$ be the conditional probability of a positive sign in the
+good law given its previously sampled prefix. Use a fresh uniform variable
+on $[0,1]$ at each step, with thresholds $p_i$ and $1/2$ for the two laws.
+The coordinate mismatch probabilities are $q_i=\E\abs{p_i-1/2}$. By the chain
+rule for relative entropy in natural units,
+\[
+ 2\sum_i q_i^2
+ \le \sum_i \E\big[p_i\log(2p_i)+(1-p_i)\log(2(1-p_i))\big]
+ =-\log\pr\{\text{good}\}=o(n).
+\]
+The inequality follows by Jensen and the lower bound $4$ on the second
+derivative of the binary divergence. The equality follows by factoring
+the likelihood ratio into successive conditional ratios.
+
+Delete deterministically the coordinates with
+$q_i>(n^{-1}\sum_j q_j^2)^{1/4}$. This removes $o(n)$ coordinates and
+leaves maximum mismatch probability $q=o(1)$. In \eqref{eq:gauge} set
+deleted spins to zero. For any random choice of the remaining spins and
+orientation $\tau\in\{-1,1\}$, changing the uniform gauge to the coupled
+good gauge changes the expected oriented score by $o(n^{3/2})$. Indeed,
+telescope the two changes in the cross term. For each, the random factors
+on one side have $L^2$ norms at most $2\sqrt q$, those on the other at most
+one, with $\tau$ absorbed into either side. Apply \eqref{eq:groth} to $C$
+in this probability space. The spins can depend on the uniform gauge and
+extra randomness and are held fixed during the comparison. Consequently
+every such expected score under the uniform law satisfies the bound
+\begin{equation}\label{eq:rareupper}
+ T+0.0005\,k\sqrt n+o(n^{3/2}).
+\end{equation}
+
+We now reuse $n,k,A,D,C$ for the remaining sizes and submatrices, with
+the same limiting ratio and norm bounds. This also preserves
+\eqref{eq:rareupper} with $T$ recomputed. To see this, deleting $l=o(m)$
+vertices from order $m$ changes $F$ by $o(m^{3/2})$. Monotonicity follows
+by zeroing vertices. Conversely, extend a minimizer on $m-l$ vertices by
+independently signing the missing edges. For each spin the new sum has
+at most $ml$ independent sign terms. The exponential moment bound
+$\cosh u\le e^{u^2/2}$ and a union bound over $2^m$ spins give an extension
+with all changes at most $2m\sqrt l$ for $l\ge1$. Continuity of the
+normalized expression for $T$ proves the assertion.
+
+\paragraph{The range $0<t\le0.26$.}
+Choose $\tau,r$ with $\tau Q_A(r)=M(A)$ and put
+$s=\tau D_\beta\sgn(C^{\mathsf T}D_\alpha r)$, using $+1$ at ties.
+The expected oriented $D$ term is zero by independence of $\beta$.
+The cross term has oriented expectation $k\E\abs{S_n}$, with $S_n$ as in
+Appendix~A. Thus the expected score is at least
+$F(n)+(\sqrt{2/\pi}+o(1))k\sqrt n$. By the monotonicity argument in
+Appendix~A,
+\[
+ \limsup\frac{T-F(n)}{k\sqrt n}
+ \le\frac{1.26^{3/2}-1}{2\cdot0.26}<0.7978-0.0005 .
+\]
+This contradicts \eqref{eq:rareupper}.
+
+\paragraph{Random external fields for $0.26\le t\le1$.}
+Take a fair orientation $\tau$ and a maximizing sign $s_\tau$ for
+$\tau Q_D$. The mean oriented contribution of the smaller block is
+$\mathcal W(D)$. Set
+\[
+ x=\tau D_\beta s_\tau,\qquad h=Cx/\sqrt k .
+\]
+Then $x$ is a uniform sign vector independent of $\tau,\alpha$. The
+oriented cross term is $\sqrt k\sum_i h_i\alpha_i r_i$.
+
+We record why the empirical distribution of these marks $h_i$ tends to
+the standard normal law. For $B=A,C$, taking unit top singular vectors
+and bounding their coordinates by the row or column lengths divided by
+$\norm B_{\rm op}$ gives
+\[
+ \norm B_{\rm op}^3\le n\norm B_{\infty\to1}=O(n^{5/2}),
+ \qquad \norm B_{\rm op}=o(n).
+\]
+Here \eqref{eq:pol} supplies the bound for $A$. In particular, writing
+$\norm{\cdot}_{\rm F}$ for the Frobenius norm,
+\[
+ \norm{CC^{\mathsf T}/k}_{\rm F}
+ \le \norm C_{\rm op}\norm C_{\rm F}/k=o(n).
+\]
+Thus the row correlations tend to zero in mean absolute value over pairs.
+Each $h_i$ has law $S_k/\sqrt k$. Along any sequence of pairs with
+correlation tending to zero, the pair tends in law to independent standard
+normals by the central limit theorem for bounded infinitesimal summands
+(applied to each linear combination). The variance of the empirical
+average of any bounded continuous function therefore tends to zero.
+Indeed all but a vanishing fraction of pairs have correlations below a
+threshold tending to zero, and convergence is uniform on those pairs by
+the sequence argument. Consequently for $G$ standard normal,
+\begin{equation}\label{eq:marks}
+ n^{-1}\sum_i b(h_i)\longrightarrow \E b(G)\quad\text{in }L^1
+\end{equation}
+for continuous $b$ of at most linear growth, by truncation using
+$\E h_i^2=1$.
+
+\paragraph{A single field on the larger block.}
+Let $G,Z$ be independent standard normals. Define
+\[
+ c=0.64,\quad d(h)=\E_Z\sgn(h+cZ),\quad
+ \rho=(\E d(G)^2)^{1/2},\quad e(h)=d(h)/\rho .
+\]
+The function $e$ is bounded and continuous and $\E e(G)^2=1$.
+Fix a smooth odd function $\psi$ bounded by one with bounded derivatives
+through order four. Take
+\[
+ Y_i=\frac1{\sqrt n}\sum_j A_{ij}\alpha_j e(h_j),
+ \qquad r_i=\psi(\alpha_i h_i+c\tau Y_i).
+\]
+Conditional on the marks, let
+\[
+ m_i(y)=\tfrac12\big(\psi(h_i+cy)+\psi(-h_i+cy)\big),\qquad
+ d_i(y)=\tfrac12\big(\psi(h_i+cy)-\psi(-h_i+cy)\big).
+\]
+Then $r_i=\tau m_i(Y_i)+\alpha_i d_i(Y_i)$, since $m_i$ is odd and
+$d_i$ even in $y$. Averaging over $\tau$ kills both like terms in
+$\tau Q_A(r)$. Write $\E_\alpha$ for expectation conditional on the marks
+over the independent first-block signs. The remaining normalized internal
+score has conditional mean
+\[
+ \frac1{n^{3/2}}\sum_{i\ne j} A_{ij}
+ \E_\alpha[m_i(Y_i)\alpha_j d_j(Y_j)]
+ =
+ \frac1{n^2}\sum_{i\ne j} e(h_j)
+ \E_\alpha[m_i'(Y_i^{(-j)})d_j(Y_j)]+O(n^{-1/2}),
+\]
+where $Y_i^{(-j)}$ omits summand $j$. Indeed $Y_j$ and $Y_i^{(-j)}$
+do not involve $\alpha_j$, so averaging over that sign gives the first
+derivative by Taylor expansion, with uniform error $O(n^{-1})$ per pair.
+
+For clarity, the Gaussian replacements in this expression hold for
+deterministic marks with $n^{-1}\sum e(h_i)^2\to1$. Replacing each
+$\alpha_l$ in the pair of sums by a standard normal changes the indicated
+expectation by $O(n^{-1/2})$ in total, uniformly in $i,j$. The coefficient
+vectors have length $O(n^{-1/2})$, and the Taylor terms through degree two
+agree while the third derivatives of the test are bounded. The variances
+equal $n^{-1}\sum e(h_i)^2+O(n^{-1})$, and the covariances are the
+off-diagonal entries of
+\[
+ R=n^{-1}A\operatorname{diag}(e(h_l)^2)A,\qquad
+ \norm R_{\rm F}\le n^{-1}\norm A_{\rm op}\norm e_\infty^2
+                      \norm A_{\rm F}=o(n).
+\]
+The omitted summand does not affect the covariance since $A_{jj}=0$.
+Thus on all but a vanishing fraction of pairs the Gaussian covariance
+matrices tend uniformly to the identity. Coupling via their positive
+square roots and using the uniform Lipschitz bounds replaces the pair
+by independent standard normals in the average, with error $o(1)$.
+For random marks the variance condition holds in probability by
+\eqref{eq:marks}, and all these averaged errors are bounded, so the
+replacement also holds in expectation.
+
+Write $m_h,d_h^\psi$ for the two displayed half-sum and half-difference
+functions with mark $h$. The resulting double average factors, up to
+$O(n^{-1})$ for the omitted diagonal. By \eqref{eq:marks} its limit is
+\[
+ \lim\frac{\E[\tau Q_A(r)]}{n^{3/2}}
+ =\E[m_G'(Z)]\,\E[e(G)d_G^\psi(Z)] .
+\]
+The oriented cross term divided by $n^{3/2}$ has expectation
+$\sqrt{k/n}\,\E[n^{-1}\sum_i h_i d_i(Y_i)]$ after averaging $\tau$.
+The same one-dimensional Gaussian replacement gives limiting value
+$\sqrt t\,\E[Gd_G^\psi(Z)]$. Here one can truncate the marks in the
+outside factor first, with uniformly small tail by their second moments.
+
+\newpage\paragraph{Evaluation.}
+Take $\psi(v)=\tanh(av)$ and send $a\to\infty$ after taking the order
+limit. Integration by parts first replaces $\E[m_G'(Z)]$ by
+$\E[Zm_G(Z)]$, so dominated convergence applies throughout. By Gaussian
+regression and symmetry,
+\[
+ \E[Z\sgn(G+cZ)]=\frac{c\sqrt{2/\pi}}{\sqrt{1+c^2}},\qquad
+ \E[G\sgn(G+cZ)]=\frac{\sqrt{2/\pi}}{\sqrt{1+c^2}} .
+\]
+The middle factor $\E[e(G)d_G^\psi(Z)]$ tends to $\rho$. Using two
+independent copies of $Z$ with the same $G$ and the Gaussian angle
+formula gives $\rho^2=(2/\pi)\arcsin(1/(1+c^2))$. Thus by
+\eqref{eq:width} and \eqref{eq:rareupper},
+\[
+ 0.4550648\,t^{3/2}+b\sqrt t+bc\rho
+ \le \tfrac12(1+t)^{3/2}+0.0005\,t,\qquad
+ b=\frac{\sqrt{2/\pi}}{\sqrt{1+c^2}} .
+\]
+We used the upper bound on $F$ from Theorem~\ref{thm:main} on both blocks.
+
+In fact $b>0.672$ and $bc\rho>0.3047$, using the first eight terms of
+the positive series for $\arcsin$ at $1/(1+c^2)$. With these lower bounds
+substituted, the left side minus the right is strictly positive at
+$0.26$ and $1$. It is concave between them, since its second derivative
+times $4t^{3/2}$ is bounded above by
+\[
+ \tfrac32 t(1-\sqrt{t/(1+t)})-0.672
+ \le \tfrac32(1-1/\sqrt2)-0.672<0 .
+\]
+This is the required contradiction.
+\end{proof}
+
+\paragraph{What a convergence proof still needs.}
+These estimates constrain the fraction of successful labels. Neither an exponentially small upper bound on that fraction nor a large count conditional on one success decides whether the count can be zero. A sufficient construction would supply, for each $n,k$, some $A,D,C$ and one choice of the two sign changes and relative sign with
+\[
+ M(W_g)\le (F(n)^{2/3}+F(k)^{2/3})^{3/2}+O((n+k)^{3/2-\delta})
+\]
+for a fixed $\delta>0$. The finite-alphabet construction in Section~\ref{sec:frame} instead bounds $M$ against the spectral value $N^{3/2}/2$. It has no dependence on the smaller optima and gives no such comparison.
+
+\newpage
+\section{An explicit separation from the spectral bound}\label{sec:explicit}
+
+The gap is very small. We give numbers to distinguish the size of the gap from the threshold order, which still depends on compactness. We show
+\[
+ \limsup_{n\to\infty} F(n)/n^{3/2}\le \tfrac12-2^{-2^{291}} .
+\]
+
+\paragraph{Use the individual rectangles.}
+In Section~\ref{sec:frame} write $D=\sum_{i=1}^9 u_i v_i^{\mathsf T}$ using unnormalized signed indicators on $I_i,J_i$. Let $b_u,b_v$ be the norms of the projections of $x$ onto the spans of the respective normalized vectors in the first factor. Their squared sum is at least $h/4$. Indeed on each column at least one of the eighteen dot products is nonzero by the sign exclusion. It is an even integer and its normalizing divisor is at most $4$.
+
+As $W$ exchanges the two spaces isometrically, $\abs{b_u-b_v}\le r$ for $r=\norm{Wx-\tau x}_2$. Suppose $r\le\sqrt h/16$. Some row $y=v_i^{\mathsf T}x/2$ has norm at least $\sqrt h/8$. Otherwise, since $\abs{J_i}\ge8$, we would have $b_v^2\le9h/128$ and $b_v^2+b_u^2\le[9/128+(\sqrt{9/128}+1/16)^2]h<h/4$. Projecting the residual onto $u_i/\sqrt{\abs{I_i}}$ and multiplying by $\sqrt{\abs{J_i}}/2$ gives
+\[
+ \left\lVert Uy-\frac{\tau}{2}\sqrt{\abs{J_i}/\abs{I_i}}\,u_i^{\mathsf T}x\right\rVert_2\le 2r .
+\]
+The input belongs to $D_0^h$ for $D_0=\{-8,\ldots,8\}$. The target belongs to $F_0^h$ for $F_0=\sqrt2\,\{-2,-1,0,1,2\}$, by the two possible rectangle sizes.
+
+\paragraph{An explicit probability.}
+Use the proof of Theorem~\ref{thm:alph} with $D_0,F_0$, $\lambda=1/8$ and $m=2^{17}$. Both alphabets are already symmetric and contain zero with at least two symbols, so omit the optional adjunction of $\pm1$. Here $M=8$, $B=2\sqrt2$ and $\Delta=\sqrt2$. The intermediate alphabet $E$ lies in $2^{-8}(\mathbb Z\cap[-2m,2m])$. Thus $\abs{E}<2^{20}$, its elements have square at most $2^{20}$ and $\gamma\ge1/m$ by the output lattice $\frac{\sqrt2}{m}\mathbb Z$.
+
+For laws satisfying \eqref{eq:streamnorm}, ignore atoms of probability below $2^{-50}$ in each law, keeping the original weights. This loses at most $2^{-10}$ of second moment per law. At least $512-128=384$ remains in total. Since $384>4\cdot81$, at least five laws retain nonzero atoms. If some retained nonzero magnitude is less than $\sqrt{m/2}$, flipping its sign changes the first output by less than $\Delta$. Given all other coordinates, at least one of its signs forces failure. Otherwise fix five such atoms with signs aligned in the first row. Their contribution is at least $5/\sqrt2>B$, and the independent remainder is nonnegative with probability at least $1/2$. Hence $\kappa=2^{-251}$ works in \eqref{eq:incompatible}.
+
+\paragraph{The two scales.}
+Take $\epsilon=2^{-273}$, so $m\epsilon<\kappa/16$. In Lemma~\ref{lem:rare} scale $D_0,E$ by $1/8$, take $d=2^{-10}$ and $\theta=2^{-275}$. The decoding tail is at most $2e^{-64^2/2}$, giving $\beta_d<2^{-280}$ by $h_2(z)\le z\log(e/z)$. Then $L_d<7$, $C<32$ and $p>2^{-280}$. With $d'=2^{-2^{288}}$, the left side of the scale condition exceeds $(2^{288}-148)\log 2>2^{286}>2C/p$ by $e^{\theta/2}-1\ge\theta/2$. Thus $a=d'$ works even before restoring the factor eight. The required base size and depth may now depend on these fixed choices.
+
+Take $c=2^{-2^{289}}$. Then $c\sqrt m\le\min(d',1/16)$ and $(c+c\sqrt m)^2m/\gamma^2\le4m^4c^2<\kappa/2$. Thus $r>c\sqrt h/2$ for either sign. The final restriction argument of Section~\ref{sec:frame} yields a gap at least $c^2/(16q)=2^{-2^{290}-9}>2^{-2^{291}}$.
+
+\newpage
+\section{A deletion argument for separated near-maximizers}
+
+Write $L=\liminf F(n)/n^{3/2}$. We show that every sequence attaining this
+lower limit has many far-apart near-maximizers. The separation is much
+larger than the relative energy loss. The projective Hamming distance
+$d_\pm(x,y)$ is the smaller of the two Hamming distances from $x$ to
+$y,-y$.
+
+\begin{theorem}\label{thm:pack}
+Suppose $n\to\infty$ along any sequence and
+$M(A)/n^{3/2}\to L$. There are absolute constants $c,\theta_0>0$ such
+that for each fixed $0<\theta<\theta_0$, at all sufficiently large
+orders in this sequence, there are at least $\exp(c\theta n)$ signs
+$y\in\{-1,1\}^n$ with
+\[
+ \abs{Q_A(y)}\ge (1-1.6\theta)Ln^{3/2},
+ \qquad
+ d_\pm(y,y')\ge c n\sqrt{\frac{\theta}{\log(2/\theta)}}\quad(y\ne y').
+\]
+\end{theorem}
+\begin{proof}
+Put $K=\norm A_{\infty\to1}=O(n^{3/2})$ by \eqref{eq:pol}, and
+$h_i(y)=(Ay)_i/\sqrt n$. All implicit constants are absolute. We will
+use independent, slightly nonuniform deletions so that no exceptional
+row can dominate a lower-tail estimate.
+
+\paragraph{Weights.}
+There are numbers $w_i\ge 1/2$ of sum $n$ such that
+\begin{equation}\label{eq:piet}
+ \sup_{y\in\{-1,1\}^n}\sum_i h_i(y)^2/w_i\le Cn.
+\end{equation}
+Indeed, for any law on signs $Y$, let $b_i=\norm{h_i(Y)}_{L^2}$.
+Apply \eqref{eq:groth} to $A$ with vectors $h_i(Y)/b_i$ (zero if
+$b_i=0$) and $Y_j$ in $L^2$. This yields $\sum b_i\le 2K/\sqrt n$.
+Taking $w_i=1/2+nb_i/(2\sum b_j)$ (all $w_i=1$ if $\sum b_j=0$) gives
+$\sum b_i^2/w_i\le 2(\sum b_i)^2/n$. The convex minimax theorem exchanges
+the minimum over these weights subject to the lower bound and sum with the
+maximum over probability laws on signs, proving \eqref{eq:piet}.
+
+\paragraph{A uniform thinning estimate.}
+For a set $T$ retaining each vertex independently with probability
+$\theta$, we claim
+\begin{equation}\label{eq:thin}
+ \E M(A[T])=O(\theta^{3/2} n^{3/2}).
+\end{equation}
+First take independent Bernoulli-$\theta$ row and column sets $I,J$.
+Conditional on $J$, symmetrization with an independent $I'$ followed by
+Rademacher contraction gives
+\[
+ \E_I\norm{A_{I,J}}_{\infty\to1}
+ \le \theta\norm{A_{:,J}}_{\infty\to1}
+     +\E\sup_{x\in\{-1,1\}^J}\sum_i\varepsilon_i
+       \ind_{i\in I\triangle I'}\sum_{j\in J}A_{ij}x_j
+ \le \theta\norm{A_{:,J}}_{\infty\to1}+\abs{J}\sqrt{2\theta n}.
+\]
+Indeed the row norm is a supremum of sums of absolute values.
+Contraction inside an expected supremum follows by averaging one sign
+at a time. For any 1-Lipschitz $f$, the expression
+$\sup_{v,w}(a_v+a_w+f(t_v)-f(t_w))$ is bounded by
+$\sup_{v,w}(a_v+a_w+t_v-t_w)$ by exchanging $v,w$ if needed.
+The last inequality sums the expected absolute column sums, bounded
+by their root mean squares. Repeating for columns gives
+$\E\norm{A_{I,J}}_{\infty\to1}\le\theta^2K+2\sqrt2(\theta n)^{3/2}$.
+For fixed $T$ split all vertices by independent fair coins into $U,V$.
+The expected directed sum from $T\cap U$ to $T\cap V$ for a fixed spin
+is $Q_{A[T]}/2$. Thus $M(A[T])$ is at most twice the expected rectangular
+norm. Conditional on $U,V$, the two retained sets have the law of
+$I\cap U,J\cap V$. Rectangular restriction only decreases the norm,
+proving \eqref{eq:thin}.
+
+\paragraph{Lower deviations on a Hamming ball.}
+Take independent indicators $B_i$ with probabilities
+$p_i=\min(1,\theta(1+w_i/64))$. Set $S=\{i:B_i=1\}$ and
+$a_i=\theta/p_i$. For any fixed Hamming ball $\mathcal B$ of radius
+$\lfloor\delta n\rfloor$ about a sign vector $v$, $0<\delta<1/2$, let
+\[
+ Z=\sup_{y\in\mathcal B}\sum_i(\theta-a_iB_i)\abs{h_i(y)}.
+\]
+We claim
+\begin{align}
+ \E Z&\le C\delta n\sqrt{\theta\log(2/\delta)},\label{eq:locmean}\\
+ \pr\{Z\ge\E Z+u\}&\le\exp(-u^2/(C\theta n))\qquad(u>0).
+ \label{eq:loctail}
+\end{align}
+For \eqref{eq:locmean} subtract the centered random sum at $v$.
+Symmetrize with an independent $B'$, then contract the functions
+$t\mapsto \abs{h_i(v)+t}-\abs{h_i(v)}$ as above. This gives
+\[
+ \E Z\le\E\sup_{y\in\mathcal B}\sum_j(y_j-v_j)R_j,
+ \qquad R_j=n^{-1/2}\sum_i\varepsilon_i a_i\abs{B_i-B'_i}A_{ij}.
+\]
+Conditional on $B,B'$, each $R_j$ is subgaussian with variance proxy
+$D=n^{-1}\sum a_i^2\abs{B_i-B'_i}$. Twice the sum of the largest
+$\lfloor\delta n\rfloor$ magnitudes has mean at most
+$C\delta n\sqrt{D\log(2/\delta)}$ by integrating the tail above
+$\sqrt{2D\log(2/\delta)}$. Now $\E D\le 2\theta$.
+
+To prove \eqref{eq:loctail}, resample coordinate $i$ independently to get
+$Z^{(i)}$. If $y_*$ attains the original supremum, then, conditional
+on $B$,
+\[
+ \sum_i \E'[(Z-Z^{(i)})_+^2]
+ \le \sum_{i:p_i<1}p_i a_i^2 \abs{h_i(y_*)}^2
+ \le 64\theta\sum_i \abs{h_i(y_*)}^2/w_i\le C\theta n.
+\]
+Here and below $\E'$ averages only the fresh samples. For completeness,
+entropy tensorization and Jensen's inequality for each conditional entropy
+give, for $\lambda>0$,
+\begin{align*}
+ \operatorname{Ent}(e^{\lambda Z})
+ &\le \lambda\sum_i\E[e^{\lambda Z}(Z-Z^{(i)})]\\
+ &=\lambda\sum_i\E[(e^{\lambda Z}-e^{\lambda Z^{(i)}})_+
+                (Z-Z^{(i)})_+]
+ \le C\theta n\lambda^2\E e^{\lambda Z}.
+\end{align*}
+The equality uses exchangeability of each resampled pair.
+Integrating the resulting upper bound on the derivative of
+$\lambda^{-1}\log\E e^{\lambda Z}$ from zero and applying the exponential
+Markov inequality gives \eqref{eq:loctail}.
+
+\paragraph{A large deviation forced by deletion.}
+With probability tending to one, $\abs{S}\le(33/32)\theta n$, since
+$\sum p_i\le(65/64)\theta n$. Take $x$ zero on $S$ and maximizing the
+absolute energy on the remaining coordinates. Thin $S$ independently,
+keeping $i\in S$ with probability $a_i$ to obtain $T$ as in
+\eqref{eq:thin}. On $T$ choose the signs of the fields with the
+orientation of $Q_A(x)$ and leave $S\setminus T$ zero. Then
+\[
+ \sqrt n\sum_i a_iB_i \abs{h_i(x)}
+ \le M(A)-\abs{Q_A(x)}+\E[M(A[T])\mid S].
+\]
+By \eqref{eq:thin} and Markov's inequality the last term is
+$O(\theta^{3/2}n^{3/2})$ with probability at least $3/4$.
+Also
+\[
+ \abs{Q_A(x)}\ge F(n-\abs{S})
+ \ge [L-(99/64)L\theta-o(1)]n^{3/2}
+\]
+on the size event, by convexity and the definition of $L$.
+
+Complete $x$ by independent uniform signs on $S$, obtaining $y$.
+Conditional on $S$, the energy change has mean zero and variance at most
+$\norm{Ax}_2^2+\binom{\abs{S}}2\le nK+n^2=o(n^3)$.
+The expected positive part of the increase in the sampled sum of absolute fields
+is at most $\abs{S}\sqrt{\abs{S}/n}$ by the triangle inequality and the second moment
+bound on each added field. Applying Markov's inequality at four times this
+bound and Chebyshev's inequality to the energy change, we see that for a set of samples $S$ of probability at least $1/2$
+there exists a completion $y$ with
+\[
+ \abs{Q_A(y)}\ge (1-1.6\theta)Ln^{3/2},\qquad
+ \sum_i a_iB_i \abs{h_i(y)}\le 1.65L\theta n,
+\]
+first fixing $\theta$ small and then taking $n$ large.
+But $\sum_i \abs{h_i(y)}\ge 2\abs{Q_A(y)}/\sqrt n\ge 1.9Ln$.
+Thus any ball containing this $y$ has $Z\ge L\theta n/4$.
+
+Choose $\delta=c_0\sqrt{\theta/\log(2/\theta)}$ with $c_0$ a sufficiently
+small absolute constant. By \eqref{eq:locmean} and \eqref{eq:loctail}
+the probability of this event for a fixed ball is at most $e^{-c_1\theta n}$.
+A fixed maximal projectively separated family among the stated near-maximizers
+covers them by ordinary balls about its elements and their negatives.
+The union bound gives at least $e^{c_1\theta n}/4$ elements, as required.
+\end{proof}
+
+\paragraph{Sensitivity to independent perturbations.}
+The separation has a consequence for attempts to change dimension by adding independent randomness. Extend $M$ to arbitrary real symmetric zero-diagonal matrices by the same maximum. Let $G$ have independent standard Gaussian entries above its diagonal, reflected below it, with the diagonal zero. Alternatively use independent uniform signs above the diagonal. In either case, for the sequences in Theorem~\ref{thm:pack} and all sufficiently small fixed $\lambda>0$, an absolute $c'>0$ satisfies
+\[
+ \liminf_n \frac{\E M(A+\lambda G)}{n^{3/2}}
+ \ \ge\ L+c'\frac{\lambda^4}{\log(2/\lambda)} .
+\]
+This statement concerns additive perturbations. The perturbed matrix can have entries outside the sign alphabet.
+
+\begin{proof}
+Start with Gaussian noise. For each member $y$ of the separated family set $\tau_y=\sgn Q_A(y)$ and $X_y=\tau_y Q_G(y)$. Put $\delta=c\sqrt{\theta/\log(2/\theta)}$. If $j=d_\pm(y,y')$ then the two edge products disagree on $j(n-j)$ edges. Upon including the orientations, the number of disagreements is either this or $\binom n2-j(n-j)$. Both are at least $\delta n^2/2$ for small fixed $\theta$ and large $n$. Hence $\E(X_y-X_{y'})^2\ge 2\delta n^2$.
+
+Compare with independent $Y_y$ of law $N(0,\delta n^2)$, independent also of $X$. For $s>0$ and $f_s(z)=s^{-1}\log\sum_y e^{s z_y}$, Gaussian integration by parts gives
+\[
+ \frac{d}{dt}\E f_s(\sqrt t X+\sqrt{1-t}Y)
+ =\frac{s}{4}\sum_{y,y'}\E[p_y p_{y'}]\big(\E(X_y-X_{y'})^2-\E(Y_y-Y_{y'})^2\big)\ge0 ,
+\]
+where $p_y$ are the exponential weights normalized to sum to one, evaluated at the interpolated vector. This follows by differentiating the weights, with $\partial_{y'}p_y=s p_y(\ind_{y=y'}-p_{y'})$. Letting $s\to\infty$ gives $\E\max X_y\ge\E\max Y_y\ge c_2 n^{3/2}\sqrt{\delta\theta}$. Indeed, among $m\ge e^{c\theta n}$ independent standard normals the maximum exceeds $\sqrt{\log m}$ with probability tending to one by integrating the density over the next unit interval. Its negative part is bounded in mean by that of one normal.
+
+Evaluate the perturbed maximum on these oriented signs. After normalization the gain over $L$ is at least
+\[
+ c_3\lambda\,\theta^{3/4}/\log(2/\theta)^{1/4}-1.6 L\theta .
+\]
+Take $\theta=b\lambda^4/\log(2/\lambda)$. For fixed small $b>0$ and then small $\lambda$, $\log(2/\theta)\le 6\log(2/\lambda)$, so the first coefficient, proportional to $b^{3/4}$, dominates the loss proportional to $b$.
+
+For sign noise, smooth the maximum of $\tau Q_{A+\lambda G}(y)/\sqrt n$ over all $y,\tau$ by $f_s$ and divide by $n$. The error is at most $(n+1)\log 2/(ns)$. The third derivative in any one noise entry is at most $8s^2\lambda^3/n^{5/2}$ in absolute value, by the centered third moment of slopes bounded by $\lambda/\sqrt n$ before division by $n$. Replace entries one at a time using Taylor expansion through degree two at zero. The first two moments match and both third absolute moments are bounded, so the total error is $O(s^2\lambda^3/\sqrt n)$. Take $n\to\infty$ first, then $s\to\infty$.
+\end{proof}
+
+\end{document}
